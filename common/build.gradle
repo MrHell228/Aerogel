@@ -12,11 +12,11 @@ sponge {
 		name("java_plain")
 		version("1.0")
 	}
-	plugin("spongetools") {
+	plugin("aerogel") {
 		displayName(project(":").plugin_name)
 		version(project(":").plugin_version)
-		entrypoint("net.hellheim.spongetools.common.SpongeToolsPlugin")
-		description("SpongeTools plugin")
+		entrypoint("net.hellheim.aerogel.common.AerogelPlugin")
+		description("Aerogel plugin")
 		dependency("spongeapi") {
 			//loadOrder(PluginDependency.LoadOrder.AFTER)
 			optional(false)

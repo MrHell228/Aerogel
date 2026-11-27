@@ -1,2 +1,2 @@
-# SpongeTools
-Various useful utilities for SpongeAPI
+# Aerogel
+Minecraft server-side modding library that uses SpongeAPI

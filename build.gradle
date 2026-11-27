@@ -42,7 +42,7 @@ project(":$sub_common") {
 	//apply plugin: 'org.spongepowered.gradle.vanilla'
 	
 	dependencies {
-		// SpongeToolsAPI
+		// AerogelAPI
 		implementation project(":$sub_api")
 		
 		// SpongeCommon
@@ -60,7 +60,7 @@ project(":$sub_common") {
 		from project(":$sub_api").sourceSets.main.output
 		
 		manifest {
-			attributes "MixinConfigs": "mixins.spongetools.json"
+			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
 	
@@ -77,7 +77,7 @@ project(":$sub_vanilla") {
 		from project(":$sub_common").sourceSets.main.output
 		
 		manifest {
-			attributes "MixinConfigs": "mixins.spongetools.json"
+			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
 	
@@ -94,7 +94,7 @@ project(":$sub_forge") {
 		from project(":$sub_common").sourceSets.main.output
 		
 		manifest {
-			attributes "MixinConfigs": "mixins.spongetools.json"
+			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
 	
@@ -111,7 +111,7 @@ project(":$sub_neoforge") {
 		from project(":$sub_common").sourceSets.main.output
 		
 		manifest {
-			attributes "MixinConfigs": "mixins.spongetools.json"
+			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
 	
