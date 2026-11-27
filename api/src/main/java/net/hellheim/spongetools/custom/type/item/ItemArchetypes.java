@@ -1,6 +1,7 @@
 package net.hellheim.spongetools.custom.type.item;
 
 import org.spongepowered.api.Sponge;
+import org.spongepowered.api.item.ItemTypes;
 import org.spongepowered.api.registry.DefaultedRegistryReference;
 import org.spongepowered.api.registry.Registry;
 import org.spongepowered.api.registry.RegistryKey;
@@ -24,6 +25,26 @@ public final class ItemArchetypes {
 	 * - TODO
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> BLOCK = ItemArchetypes.key("block");
+	
+	/**
+	 * {@link ItemTypes#BOW Bow-like} item. <br>
+	 * Parent Archetype: {@link #DEFAULT}. <br>
+	 * <br>
+	 * Supported behaviour: <br>
+	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_ALL} <br>
+	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_HELD}
+	 */
+	public static final DefaultedRegistryReference<ItemTypeArchetype> BOW = ItemArchetypes.key("bow");
+	
+	/**
+	 * {@link ItemTypes#CROSSBOW Crossbow-like} item. <br>
+	 * Parent Archetype: {@link #DEFAULT}. <br>
+	 * <br>
+	 * Supported behaviour: <br>
+	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_ALL} <br>
+	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_HELD}
+	 */
+	public static final DefaultedRegistryReference<ItemTypeArchetype> CROWWBOW = ItemArchetypes.key("bow");
 	
 	/**
 	 * Regular item without any specific behaviour. <br>

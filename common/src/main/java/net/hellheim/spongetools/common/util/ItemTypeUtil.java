@@ -27,6 +27,8 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ScaffoldingBlockItem;
@@ -35,7 +37,7 @@ import net.minecraft.world.level.block.ScaffoldingBlock;
 
 public final class ItemTypeUtil {
 	
-	private static final DefaultedRegistryReference<ItemType> NETWORK_ITEM = ItemTypes.RABBIT_FOOT;
+	private static final DefaultedRegistryReference<ItemType> DEFAULT_NETWORK_ITEM = ItemTypes.RABBIT_FOOT;
 	
 	public static Supplier<DataComponentPatch> componentPatch(final ItemType baseType, final ValueContainer data) {
 		return Suppliers.memoize(() -> {
@@ -64,6 +66,7 @@ public final class ItemTypeUtil {
 	}
 	
 	public static <I extends Item> ItemTypeArchetype archetype(
+		final DefaultedRegistryReference<ItemType> networkItem,
 		final Optional<ItemTypeArchetype> parent,
 		final Class<I> baseClass,
 		final Set<TypedKey<?>> requiredKeys,
@@ -71,15 +74,16 @@ public final class ItemTypeUtil {
 		final BiFunction<TypedKeyMap, Item.Properties, I> assembler
 	) {
 		return ItemTypeArchetype.of(parent, baseClass, requiredKeys, contextExtractor,
-				(data, context, behaviour) -> assembler.apply(context, properties(NETWORK_ITEM, data, context, behaviour)));
+				(data, context, behaviour) -> assembler.apply(context, properties(networkItem, data, context, behaviour)));
 	}
 	
 	public static <I extends Item> ItemTypeArchetype simpleArchetype(
+		final DefaultedRegistryReference<ItemType> networkItem,
 		final Optional<ItemTypeArchetype> parent,
 		final Class<I> baseClass,
 		final Function<Item.Properties, I> assembler
 	) {
-		return archetype(parent, baseClass, Set.of(),
+		return archetype(networkItem, parent, baseClass, Set.of(),
 				(item, context) -> {},
 				(context, properties) -> assembler.apply(properties));
 	}
@@ -87,6 +91,7 @@ public final class ItemTypeUtil {
 	public static final class Archetypes {
 		
 		public static final ItemTypeArchetype DEFAULT = archetype(
+				DEFAULT_NETWORK_ITEM,
 				Optional.empty(),
 				Item.class,
 				Set.of(ItemTypeKeys.ID),
@@ -101,6 +106,7 @@ public final class ItemTypeUtil {
 				(context, properties) -> new Item(properties));
 		
 		public static final ItemTypeArchetype BLOCK = archetype(
+				DEFAULT_NETWORK_ITEM,
 				Optional.of(DEFAULT),
 				BlockItem.class,
 				Set.of(ItemTypeKeys.BLOCK),
@@ -108,9 +114,30 @@ public final class ItemTypeUtil {
 				(context, properties) -> new BlockItem((Block) context.require(ItemTypeKeys.BLOCK), properties)
 				);
 		
-		public static final ItemTypeArchetype FISHING_ROD = simpleArchetype(Optional.of(DEFAULT), FishingRodItem.class, FishingRodItem::new);
+		public static final ItemTypeArchetype BOW = archetype(
+				ItemTypes.BOW,
+				Optional.of(DEFAULT),
+				BowItem.class,
+				Set.of(),
+				(item, context) -> {},
+				(context, properties) -> new BowItem(properties));
+		
+		public static final ItemTypeArchetype CROSSBOW = archetype(
+				ItemTypes.CROSSBOW,
+				Optional.of(DEFAULT),
+				CrossbowItem.class,
+				Set.of(),
+				(item, context) -> {},
+				(context, properties) -> new CrossbowItem(properties));
+		
+		public static final ItemTypeArchetype FISHING_ROD = simpleArchetype(
+				DEFAULT_NETWORK_ITEM,
+				Optional.of(DEFAULT),
+				FishingRodItem.class,
+				FishingRodItem::new);
 		
 		public static final ItemTypeArchetype SCAFFOLDING = archetype(
+				DEFAULT_NETWORK_ITEM,
 				Optional.of(BLOCK),
 				ScaffoldingBlockItem.class,
 				Set.of(),

@@ -142,7 +142,7 @@ public interface BehaviourCallbackHolder<H> {
 		}
 		
 		default <R, A extends BehaviourArgs> M appendBefore(
-		final BehaviourLayer layer,
+			final BehaviourLayer layer,
 			final BehaviourType<? extends Behaviour<R, A>> type,
 			final Function<A, R> behaviour,
 			final BinaryOperator<R> resultMerger

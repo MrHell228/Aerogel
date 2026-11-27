@@ -4,15 +4,18 @@ import org.spongepowered.api.Server;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.event.Listener;
 import org.spongepowered.api.event.lifecycle.StartingEngineEvent;
+import org.spongepowered.api.item.ItemType;
 
 import net.hellheim.spongetools.bridge.BlockStateBaseBridge;
+import net.hellheim.spongetools.bridge.ItemBridge;
 import net.hellheim.spongetools.common.behaviour.BehaviourManagerImpl;
+import net.hellheim.spongetools.common.event.RegisterBehaviourCallbackEventImpl;
 import net.hellheim.spongetools.common.event.RegisterBehaviourDataEventImpl;
-import net.hellheim.spongetools.common.event.RegisterBlockStateBehaviourEventImpl;
 import net.hellheim.spongetools.common.util.BucketUtil;
 import net.hellheim.spongetools.common.util.Converter;
 import net.hellheim.spongetools.custom.behaviour.BehaviourManager;
 import net.hellheim.spongetools.custom.behaviour.type.BlockStateBehaviours;
+import net.hellheim.spongetools.custom.type.item.ItemTypeExtension;
 import net.hellheim.spongetools.event.RegisterBehaviourDataEvent;
 import net.hellheim.spongetools.mixin.world.level.block.state.BlockBehaviourAccessor;
 import net.hellheim.spongetools.mixin.world.level.block.state.BlockBehaviour_PropertiesAccessor;
@@ -27,13 +30,23 @@ public final class BehaviourEventListener {
 		final var manager = (BehaviourManagerImpl) BehaviourManager.get();
 		Sponge.eventManager().post(new RegisterBehaviourDataEventImpl(e.cause(), e.game(), manager));
 		
-		final var event = new RegisterBlockStateBehaviourEventImpl(e.cause(), e.game(), manager);
-		Sponge.eventManager().post(event);
-		event.steps.forEach((state, step) -> {
+		final var blockStateEvent = new RegisterBehaviourCallbackEventImpl.BlockStatesImpl(e.cause(), e.game());
+		Sponge.eventManager().post(blockStateEvent);
+		blockStateEvent.steps.forEach((state, step) -> {
 			if (!step.callbacks.callbacks().isEmpty()) {
 				((BlockStateBaseBridge) state).spongetools$bridge$set(step.callbacks);
 			}
 		});
+		
+		final var itemTypeEvent = new RegisterBehaviourCallbackEventImpl<>(e.cause(), e.game(), ItemTypeExtension.class, ItemType.class);
+		Sponge.eventManager().post(itemTypeEvent);
+		itemTypeEvent.steps.forEach((itemType, step) -> {
+			if (!step.callbacks.callbacks().isEmpty()) {
+				((ItemBridge) itemType).spongetools$bridge$set(step.callbacks);
+			}
+		});
+		
+		// TODO entity behaviour
 	}
 	
 	@Listener

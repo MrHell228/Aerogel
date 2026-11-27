@@ -106,6 +106,8 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
         this.spongetools$callbacks = Objects.requireNonNull(callbacks, "callbacks").asImmutable();
     }
 
+    // Behaviour modifying
+
     @Override
     public @Nullable BlockEntity spongetools$bridge$newBlockEntity(
             final BlockGetter getter, final BlockPos pos
