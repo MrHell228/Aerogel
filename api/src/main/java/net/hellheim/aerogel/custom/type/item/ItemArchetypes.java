@@ -20,7 +20,7 @@ public final class ItemArchetypes {
 	 * Required Context: <br>
 	 * - {@link ItemTypeKeys#BLOCK} <br>
 	 * <br>
-	 * Supported behaviour: <br>
+	 * Supported behavior: <br>
 	 * - TODO
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> BLOCK = ItemArchetypes.key("block");
@@ -29,9 +29,9 @@ public final class ItemArchetypes {
 	 * {@link ItemTypes#BOW Bow-like} item. <br>
 	 * Parent Archetype: {@link #DEFAULT}. <br>
 	 * <br>
-	 * Supported behaviour: <br>
-	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_ALL} <br>
-	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_HELD}
+	 * Supported behavior: <br>
+	 * - {@link ItemTypeBehaviors#SUPPORTED_PROJECTILE_ALL} <br>
+	 * - {@link ItemTypeBehaviors#SUPPORTED_PROJECTILE_HELD}
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> BOW = ItemArchetypes.key("bow");
 	
@@ -39,14 +39,14 @@ public final class ItemArchetypes {
 	 * {@link ItemTypes#CROSSBOW Crossbow-like} item. <br>
 	 * Parent Archetype: {@link #DEFAULT}. <br>
 	 * <br>
-	 * Supported behaviour: <br>
-	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_ALL} <br>
-	 * - {@link ItemTypeBehaviours#SUPPORTED_PROJECTILE_HELD}
+	 * Supported behavior: <br>
+	 * - {@link ItemTypeBehaviors#SUPPORTED_PROJECTILE_ALL} <br>
+	 * - {@link ItemTypeBehaviors#SUPPORTED_PROJECTILE_HELD}
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> CROWWBOW = ItemArchetypes.key("bow");
 	
 	/**
-	 * Regular item without any specific behaviour. <br>
+	 * Regular item without any specific behavior. <br>
 	 * <br>
 	 * Required Context: <br>
 	 * - {@link ItemTypeKeys#ID} <br>
@@ -54,7 +54,7 @@ public final class ItemArchetypes {
 	 * Supported Context: <br>
 	 * - {@link ItemTypeKeys#CONTAINER} <br>
 	 * <br>
-	 * Supported behaviour: <br>
+	 * Supported behavior: <br>
 	 * - TODO
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> DEFAULT = ItemArchetypes.key("item");
@@ -63,7 +63,7 @@ public final class ItemArchetypes {
 	 * Item that can cast a bobber. <br>
 	 * Parent Archetype: {@link #DEFAULT}. <br>
 	 * <br>
-	 * Supported behaviour: <br>
+	 * Supported behavior: <br>
 	 * - TODO
 	 */
 	public static final DefaultedRegistryReference<ItemTypeArchetype> FISHING_ROD = ItemArchetypes.key("fishing_rod");

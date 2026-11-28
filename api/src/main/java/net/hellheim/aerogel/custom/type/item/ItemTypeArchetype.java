@@ -12,7 +12,7 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.annotation.CatalogedBy;
 
 import net.hellheim.aerogel.Aerogel;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
 import net.hellheim.aerogel.custom.type.CustomTypeArchetype;
 import net.hellheim.aerogel.function.TriFunction;
 import net.hellheim.aerogel.object.TypedKey;
@@ -27,7 +27,7 @@ public record ItemTypeArchetype(
 		Class<?> baseClass,
 		Set<TypedKey<?>> requiredKeys,
 		BiConsumer<ItemType, TypedKeyMap.Mutable> contextExtractor,
-		TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<ItemType>, ItemType> assembler
+		TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<ItemType>, ItemType> assembler
 		) implements CustomTypeArchetype.TypeBased<ItemType, ItemStack, ItemTypeArchetype> {
 	
 	public ItemTypeArchetype(
@@ -35,7 +35,7 @@ public record ItemTypeArchetype(
 		final Class<?> baseClass,
 		final Set<TypedKey<?>> requiredKeys,
 		final BiConsumer<ItemType, TypedKeyMap.Mutable> contextExtractor,
-		final TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<ItemType>, ItemType> assembler
+		final TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<ItemType>, ItemType> assembler
 	) {
 		CustomTypeArchetype.validate(ItemType.class, baseClass, parent);
 		this.parent = parent;
@@ -64,12 +64,12 @@ public record ItemTypeArchetype(
 		final Class<I> baseClass,
 		final Set<TypedKey<?>> requiredKeys,
 		final BiConsumer<I, TypedKeyMap.Mutable> contextExtractor,
-		final TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<ItemType>, I> assembler
+		final TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<ItemType>, I> assembler
 	) {
 		return new ItemTypeArchetype(
 				parent, baseClass, requiredKeys,
 				(item, context) -> contextExtractor.accept((I) item, context),
-				(data, context, behaviour) -> (ItemType) assembler.apply(data, context, behaviour)
+				(data, context, behavior) -> (ItemType) assembler.apply(data, context, behavior)
 				);
 	}
 }

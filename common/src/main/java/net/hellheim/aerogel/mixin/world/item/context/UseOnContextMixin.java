@@ -1,8 +1,8 @@
 package net.hellheim.aerogel.mixin.world.item.context;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
-import net.hellheim.aerogel.custom.behaviour.util.UseContext;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.UseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.UseOnContext;

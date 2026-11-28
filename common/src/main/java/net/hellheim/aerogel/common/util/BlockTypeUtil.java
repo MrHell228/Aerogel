@@ -50,7 +50,7 @@ public final class BlockTypeUtil {
 	
 	public static BlockBehaviour.Properties properties(
 		final DefaultedRegistryReference<BlockType> networkBlockKey,
-		final ValueContainer data, final TypedKeyMap context, final Object behaviour
+		final ValueContainer data, final TypedKeyMap context, final Object behavior
 	) {
 		final BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
 				.setId(ResourceKey.create(Registries.BLOCK, Converter.asVanilla(networkBlockKey.location())))
@@ -101,7 +101,7 @@ public final class BlockTypeUtil {
 		final BiFunction<TypedKeyMap, BlockBehaviour.Properties, I> assembler
 	) {
 		return BlockTypeArchetype.of(parent, baseClass, requiredKeys, contextExtractor,
-				(data, context, behaviour) -> assembler.apply(context, properties(NETWORK_BLOCK, data, context, behaviour)));
+				(data, context, behavior) -> assembler.apply(context, properties(NETWORK_BLOCK, data, context, behavior)));
 	}
 	
 	public static final class Archetypes {

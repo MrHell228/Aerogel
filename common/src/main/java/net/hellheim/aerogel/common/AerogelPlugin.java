@@ -18,7 +18,7 @@ import com.google.gson.GsonBuilder;
 import com.google.inject.Inject;
 
 import net.hellheim.aerogel.Aerogel;
-import net.hellheim.aerogel.common.event.listener.BehaviourEventListener;
+import net.hellheim.aerogel.common.event.listener.BehaviorEventListener;
 import net.hellheim.aerogel.common.event.listener.BlockStateEventListener;
 import net.hellheim.aerogel.common.event.listener.EntityEventListener;
 import net.hellheim.aerogel.common.event.listener.RegistryEventListener;
@@ -55,7 +55,7 @@ public final class AerogelPlugin implements PluginProxy {
 		
 		final var eventManager = Sponge.game().eventManager();
 		final var lookup = MethodHandles.lookup();
-		eventManager.registerListeners(this.plugin, new BehaviourEventListener(), lookup);
+		eventManager.registerListeners(this.plugin, new BehaviorEventListener(), lookup);
 		eventManager.registerListeners(this.plugin, new BlockStateEventListener(), lookup);
 		eventManager.registerListeners(this.plugin, new EntityEventListener(), lookup);
 		eventManager.registerListeners(this.plugin, new RegistryEventListener(this.logger, this.assetsToLoad), lookup);

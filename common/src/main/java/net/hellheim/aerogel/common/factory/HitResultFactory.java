@@ -5,8 +5,8 @@ import java.util.Objects;
 import org.spongepowered.api.entity.Entity;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult.EntityHitResult;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.HitResult.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class HitResultFactory implements HitResult.Factory {

@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.mixin.world.phys;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.api.util.Direction;

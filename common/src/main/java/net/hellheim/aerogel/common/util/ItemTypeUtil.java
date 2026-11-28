@@ -49,7 +49,7 @@ public final class ItemTypeUtil {
 	
 	public static Item.Properties properties(
 		final DefaultedRegistryReference<ItemType> networkItemKey,
-		final ValueContainer data, final TypedKeyMap context, final Object behaviour
+		final ValueContainer data, final TypedKeyMap context, final Object behavior
 	) {
 		final Item.Properties properties = new Item.Properties();
 		final ItemType networkItem = networkItemKey.get();
@@ -74,7 +74,7 @@ public final class ItemTypeUtil {
 		final BiFunction<TypedKeyMap, Item.Properties, I> assembler
 	) {
 		return ItemTypeArchetype.of(parent, baseClass, requiredKeys, contextExtractor,
-				(data, context, behaviour) -> assembler.apply(context, properties(networkItem, data, context, behaviour)));
+				(data, context, behavior) -> assembler.apply(context, properties(networkItem, data, context, behavior)));
 	}
 	
 	public static <I extends Item> ItemTypeArchetype simpleArchetype(

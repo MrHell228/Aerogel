@@ -46,16 +46,16 @@ public final class EntityFlags {
 	/**
 	 * Makes {@link Entity} a {@link Ranger}. <br>
 	 * Allows using some {@link Goal}s. <br.
-	 * Supported behaviour: <br>
-	 * - {@link EntityBehaviours#PERFORM_RANGED_ATTACK}
+	 * Supported behavior: <br>
+	 * - {@link EntityBehaviors#PERFORM_RANGED_ATTACK}
 	 */
 	public static final ResourceKey RANGER = Aerogel.key("ranger");
 	
 	/**
 	 * Makes {@link Entity} an RideableInventory. TODO add interface <br>
 	 * Allows riding player to open entity inventory with 'E' button. <br>
-	 * Supported behaviour: <br>
-	 * - {@link EntityBehaviours#OPEN_INVENTORY}
+	 * Supported behavior: <br>
+	 * - {@link EntityBehaviors#OPEN_INVENTORY}
 	 * 
 	 * @implNote player MUST ride vehicle that implements it client-side (boats/horses)
 	 */
@@ -64,9 +64,9 @@ public final class EntityFlags {
 	/**
 	 * Makes {@link Entity} a RideableJumper. TODO add interface <br>
 	 * Adds riding player jump strength bar on client. <br>
-	 * Supported behaviour: <br>
-	 * - {@link EntityBehaviours#JUMP_READY} <br>
-	 * - {@link EntityBehaviours#JUMP_START}
+	 * Supported behavior: <br>
+	 * - {@link EntityBehaviors#JUMP_READY} <br>
+	 * - {@link EntityBehaviors#JUMP_START}
 	 * 
 	 * @implNote player MUST ride vehicle that implements it client-side (horses)
 	 */

@@ -3,9 +3,9 @@ package net.hellheim.aerogel.mixin.world.entity;
 import net.hellheim.aerogel.bridge.EntityTypeBridge;
 import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
 import net.hellheim.aerogel.common.util.EntityTypeUtil;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderProxy;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderProxy;
 import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeExtension;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -21,11 +21,11 @@ public abstract class EntityTypeMixin implements
         EntityTypeBridge,
         FakeableNetworkValueBridge,
         EntityTypeExtension,
-        BehaviourCallbackHolderProxy<Entity> {
+        BehaviorCallbackHolderProxy<Entity> {
 
     @Unique private EntityTypeUtil.@Nullable AdditionalData aerogel$data;
     @Unique private List<EntityDisplayType> aerogel$display = List.of();
-    @Unique private BehaviourCallbackHolderLogic<Entity> aerogel$callbacks;
+    @Unique private BehaviorCallbackHolderLogic<Entity> aerogel$callbacks;
 
     @Override
     public EntityType<?> owner() {
@@ -38,7 +38,7 @@ public abstract class EntityTypeMixin implements
     }
 
     @Override
-    public BehaviourCallbackHolder<Entity> getAsBehaviourCallbackHolder() {
+    public BehaviorCallbackHolder<Entity> getAsBehaviorCallbackHolder() {
         return this.aerogel$callbacks;
     }
 
@@ -58,7 +58,7 @@ public abstract class EntityTypeMixin implements
     }
 
     @Override
-    public void aerogel$bridge$setCallbacks(final BehaviourCallbackHolderLogic<Entity> callbacks) {
+    public void aerogel$bridge$setCallbacks(final BehaviorCallbackHolderLogic<Entity> callbacks) {
         this.aerogel$callbacks = callbacks.asImmutable();
     }
 

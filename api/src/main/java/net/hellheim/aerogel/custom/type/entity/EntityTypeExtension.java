@@ -5,9 +5,9 @@ import java.util.List;
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.entity.EntityType;
 
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
 
-public interface EntityTypeExtension extends BehaviourCallbackHolder<Entity> {
+public interface EntityTypeExtension extends BehaviorCallbackHolder<Entity> {
 	
 	static EntityTypeExtension getFor(final EntityType<?> type) {
 		return (EntityTypeExtension) type;

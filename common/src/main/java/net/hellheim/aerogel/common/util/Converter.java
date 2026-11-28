@@ -39,12 +39,12 @@ import org.spongepowered.common.util.VecHelper;
 import org.spongepowered.math.vector.Vector3d;
 import org.spongepowered.math.vector.Vector3i;
 
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
-import net.hellheim.aerogel.custom.behaviour.util.InteractionResult;
-import net.hellheim.aerogel.custom.behaviour.util.SignalBias;
-import net.hellheim.aerogel.custom.behaviour.util.SignalOrientation;
-import net.hellheim.aerogel.custom.behaviour.util.SwingType;
-import net.hellheim.aerogel.custom.behaviour.util.UseContext;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
+import net.hellheim.aerogel.custom.behavior.util.SignalBias;
+import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
+import net.hellheim.aerogel.custom.behavior.util.UseContext;
 import net.hellheim.aerogel.resourcepack.block.StatePropertyValue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;

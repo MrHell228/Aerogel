@@ -1,8 +1,8 @@
 package net.hellheim.aerogel.mixin.world.level.redstone;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.SignalBias;
-import net.hellheim.aerogel.custom.behaviour.util.SignalOrientation;
+import net.hellheim.aerogel.custom.behavior.util.SignalBias;
+import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
 import net.minecraft.world.level.redstone.Orientation;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.asm.mixin.Mixin;

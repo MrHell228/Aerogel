@@ -4,14 +4,7 @@ import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
 import net.hellheim.aerogel.bridge.ItemBridge;
 import net.hellheim.aerogel.bridge.ItemPropertiesBridge;
 import net.hellheim.aerogel.common.util.ItemTypeUtil;
-import net.hellheim.aerogel.custom.behaviour.Behaviour;
-import net.hellheim.aerogel.custom.behaviour.BehaviourArgs;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallback;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderProxy;
-import net.hellheim.aerogel.custom.behaviour.BehaviourLayer;
-import net.hellheim.aerogel.custom.behaviour.BehaviourType;
+import net.hellheim.aerogel.custom.behavior.*;
 import net.hellheim.aerogel.custom.type.item.ItemTypeExtension;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -33,15 +26,15 @@ public abstract class ItemMixin implements
 		ItemBridge,
 		FakeableNetworkValueBridge,
 		ItemTypeExtension,
-		BehaviourCallbackHolderProxy<ItemTypeExtension> {
+        BehaviorCallbackHolderProxy<ItemTypeExtension> {
 
-    @Unique private static final BehaviourCallbackHolderLogic<ItemTypeExtension> AEROGEL$EMPTY_HOLDER = BehaviourCallbackHolderLogic.immutable();
+    @Unique private static final BehaviorCallbackHolderLogic<ItemTypeExtension> AEROGEL$EMPTY_HOLDER = BehaviorCallbackHolderLogic.immutable();
 
     @Shadow @Final @org.spongepowered.asm.mixin.Mutable protected String descriptionId;
 
     private @Unique ItemTypeUtil.@Nullable AdditionalData aerogel$data;
     private @Unique @MonotonicNonNull ResourceKey<Item> aerogel$id;
-    private @Unique @MonotonicNonNull BehaviourCallbackHolderLogic<ItemTypeExtension> aerogel$callbacks;
+    private @Unique @MonotonicNonNull BehaviorCallbackHolderLogic<ItemTypeExtension> aerogel$callbacks;
 
     @Override
     public ItemType owner() {
@@ -49,7 +42,7 @@ public abstract class ItemMixin implements
     }
     
     @Override
-    public BehaviourCallbackHolder<ItemTypeExtension> getAsBehaviourCallbackHolder() {
+    public BehaviorCallbackHolder<ItemTypeExtension> getAsBehaviorCallbackHolder() {
         return this.aerogel$callbacks == null ? AEROGEL$EMPTY_HOLDER : this.aerogel$callbacks;
     }
     
@@ -69,7 +62,7 @@ public abstract class ItemMixin implements
     }
 
     @Override
-    public void aerogel$bridge$set(final BehaviourCallbackHolderLogic<ItemTypeExtension> callbacks) {
+    public void aerogel$bridge$set(final BehaviorCallbackHolderLogic<ItemTypeExtension> callbacks) {
         this.aerogel$callbacks = Objects.requireNonNull(callbacks, "callbacks").asImmutable();
     }
 
@@ -109,12 +102,12 @@ public abstract class ItemMixin implements
         }
     }
 
-    // Behaviour modifying
+    // Behavior modifying
 
     @Unique
-    protected <R, A extends BehaviourArgs> @Nullable BehaviourCallback<ItemTypeExtension, R, A> aerogel$impl$callback(
-            final BehaviourType<? extends Behaviour<R, A>> type
+    protected <R, A extends BehaviorArgs> @Nullable BehaviorCallback<ItemTypeExtension, R, A> aerogel$impl$callback(
+            final BehaviorType<? extends Behavior<R, A>> type
     ) {
-        return this.aerogel$callbacks == null ? null : this.aerogel$callbacks.callbackOrNull(BehaviourLayer.TOP, type);
+        return this.aerogel$callbacks == null ? null : this.aerogel$callbacks.callbackOrNull(BehaviorLayer.TOP, type);
     }
 }

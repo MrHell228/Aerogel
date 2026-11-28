@@ -33,7 +33,7 @@ public final class EntityArchetypes {
 	 * - {@link EntityTypeKeys#TRANSIENT} <br>
 	 * - {@link EntityTypeKeys#LOOT_TABLE} <br>
 	 * <br>
-	 * Supported behaviour: <br>
+	 * Supported behavior: <br>
 	 * - TODO
 	 */
 	public static final DefaultedRegistryReference<EntityTypeArchetype> ENTITY = EntityArchetypes.key("entity");

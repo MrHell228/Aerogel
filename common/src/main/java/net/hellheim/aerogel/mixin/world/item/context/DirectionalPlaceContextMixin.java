@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.mixin.world.item.context;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.UseContext;
+import net.hellheim.aerogel.custom.behavior.util.UseContext;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.asm.mixin.Final;

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.math.vector.Vector3d;
 
 @Mixin(HitResult.class)
-public abstract class HitResultMixin implements net.hellheim.aerogel.custom.behaviour.util.HitResult {
+public abstract class HitResultMixin implements net.hellheim.aerogel.custom.behavior.util.HitResult {
 
     @Shadow @Final protected Vec3 location;
 

@@ -39,7 +39,7 @@ public final class ItemTypeBuilderImpl
 	
 	@Override
 	protected ItemType build0() {
-		// TODO Pass behaviour
+		// TODO Pass behavior
 		return this.archetype.assembler().apply(this.data.asImmutableManipulator(), this.context, null);
 	}
 }

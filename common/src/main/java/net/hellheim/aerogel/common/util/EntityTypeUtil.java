@@ -15,7 +15,7 @@ import org.spongepowered.api.data.value.ValueContainer;
 import org.spongepowered.api.entity.EntityCategory;
 import org.spongepowered.api.entity.EntityTypes;
 import net.hellheim.aerogel.bridge.EntityTypeBridge;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeArchetype;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeKeys;
 import net.hellheim.aerogel.mixin.world.entity.EntityType_BuilderAccessor;
@@ -41,14 +41,14 @@ public final class EntityTypeUtil {
 	public static <E extends Entity> EntityType<E> type(
 		final Class<E> baseClass,
 		final ValueContainer data, final TypedKeyMap context,
-		final BehaviourCallbackHolderLogic<org.spongepowered.api.entity.Entity> behaviour
+		final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
 	) {
 		@SuppressWarnings("unchecked")
 		final EntityType.Builder<E> builder = EntityType.Builder.of(
 				EntityFactoryUtil.create(
 						baseClass,
 						context.getOrElse(EntityTypeKeys.FLAGS, Collections.emptyList()),
-						(BehaviourCallbackHolderLogic<Entity>) (Object) behaviour), 
+						(BehaviorCallbackHolderLogic<Entity>) (Object) behavior),
 				(MobCategory) (Object) context.require(EntityTypeKeys.CATEGORY));
 		
 		final EntityType_BuilderAccessor accessor = (EntityType_BuilderAccessor) builder;
@@ -77,7 +77,7 @@ public final class EntityTypeUtil {
 						? context.getOrElse(EntityTypeKeys.ATTRIBUTES, null)
 						: null));
 		
-		((EntityTypeBridge) type).aerogel$bridge$setCallbacks(behaviour);
+		((EntityTypeBridge) type).aerogel$bridge$setCallbacks(behavior);
 		
 		return type;
 	}
@@ -86,10 +86,10 @@ public final class EntityTypeUtil {
 	public static org.spongepowered.api.entity.EntityType<?> type(
 		final EntityTypeArchetype archetype,
 		final ValueContainer data, final TypedKeyMap context,
-		final BehaviourCallbackHolderLogic<org.spongepowered.api.entity.Entity> behaviour
+		final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
 	) {
 		return (org.spongepowered.api.entity.EntityType<?>) EntityTypeUtil.type(
-				(Class<Entity>) archetype.baseClass(), data, context, behaviour);
+				(Class<Entity>) archetype.baseClass(), data, context, behavior);
 	}
 	
 	public static <E extends Entity> EntityTypeArchetype archetype(

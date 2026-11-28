@@ -6,11 +6,11 @@ import java.util.Optional;
 import org.spongepowered.api.item.inventory.ItemStack;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.SwingType;
-import net.hellheim.aerogel.custom.behaviour.util.InteractionResult.Success;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
+import net.hellheim.aerogel.custom.behavior.util.InteractionResult.Success;
 import net.minecraft.world.InteractionResult;
 
-public final class InteractionResultFactory implements net.hellheim.aerogel.custom.behaviour.util.InteractionResult.Factory {
+public final class InteractionResultFactory implements net.hellheim.aerogel.custom.behavior.util.InteractionResult.Factory {
 	
 	@Override
 	public Success successServer() {
@@ -28,17 +28,17 @@ public final class InteractionResultFactory implements net.hellheim.aerogel.cust
 	}
 	
 	@Override
-	public net.hellheim.aerogel.custom.behaviour.util.InteractionResult fail() {
+	public net.hellheim.aerogel.custom.behavior.util.InteractionResult fail() {
 		return Converter.asSponge(InteractionResult.FAIL);
 	}
 	
 	@Override
-	public net.hellheim.aerogel.custom.behaviour.util.InteractionResult pass() {
+	public net.hellheim.aerogel.custom.behavior.util.InteractionResult pass() {
 		return Converter.asSponge(InteractionResult.PASS);
 	}
 	
 	@Override
-	public net.hellheim.aerogel.custom.behaviour.util.InteractionResult tryWithoutItem() {
+	public net.hellheim.aerogel.custom.behavior.util.InteractionResult tryWithoutItem() {
 		return Converter.asSponge(InteractionResult.TRY_WITH_EMPTY_HAND);
 	}
 	

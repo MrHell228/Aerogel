@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.bridge;
 
 import net.hellheim.aerogel.common.util.EntityTypeUtil;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
 import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
 
 import java.util.List;
@@ -17,5 +17,5 @@ public interface EntityTypeBridge {
 
     void aerogel$bridge$setDisplay(List<EntityDisplayType> display);
 
-    void aerogel$bridge$setCallbacks(BehaviourCallbackHolderLogic<Entity> callbacks);
+    void aerogel$bridge$setCallbacks(BehaviorCallbackHolderLogic<Entity> callbacks);
 }

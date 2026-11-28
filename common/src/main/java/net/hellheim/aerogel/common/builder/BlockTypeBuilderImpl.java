@@ -38,7 +38,7 @@ public final class BlockTypeBuilderImpl
 	
 	@Override
 	protected BlockType build0() {
-		// TODO behaviour
+		// TODO behavior
 		return this.archetype.assembler().apply(this.data.asImmutableManipulator(), this.context, null);
 	}
 }

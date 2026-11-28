@@ -1,6 +1,6 @@
 package net.hellheim.aerogel.mixin.world;
 
-import net.hellheim.aerogel.custom.behaviour.util.SwingType;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
 import net.minecraft.world.InteractionResult;
 import org.spongepowered.asm.mixin.Mixin;
 

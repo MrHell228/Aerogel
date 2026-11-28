@@ -12,7 +12,7 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.annotation.CatalogedBy;
 
 import net.hellheim.aerogel.Aerogel;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
 import net.hellheim.aerogel.custom.type.CustomTypeArchetype;
 import net.hellheim.aerogel.function.TriFunction;
 import net.hellheim.aerogel.object.TypedKey;
@@ -27,7 +27,7 @@ public record BlockTypeArchetype(
 		Class<?> baseClass,
 		Set<TypedKey<?>> requiredKeys,
 		BiConsumer<BlockType, TypedKeyMap.Mutable> contextExtractor,
-		TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<BlockType>, BlockType> assembler
+		TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<BlockType>, BlockType> assembler
 		) implements CustomTypeArchetype.TypeBased<BlockType, BlockState, BlockTypeArchetype> {
 	
 	public BlockTypeArchetype(
@@ -35,7 +35,7 @@ public record BlockTypeArchetype(
 		final Class<?> baseClass,
 		final Set<TypedKey<?>> requiredKeys,
 		final BiConsumer<BlockType, TypedKeyMap.Mutable> contextExtractor,
-		final TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<BlockType>, BlockType> assembler
+		final TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<BlockType>, BlockType> assembler
 	) {
 		CustomTypeArchetype.validate(BlockType.class, baseClass, parent);
 		this.parent = parent;
@@ -64,12 +64,12 @@ public record BlockTypeArchetype(
 		final Class<I> baseClass,
 		final Set<TypedKey<?>> requiredKeys,
 		final BiConsumer<I, TypedKeyMap.Mutable> contextExtractor,
-		final TriFunction<ValueContainer, TypedKeyMap, BehaviourCallbackHolder<BlockType>, I> assembler
+		final TriFunction<ValueContainer, TypedKeyMap, BehaviorCallbackHolder<BlockType>, I> assembler
 	) {
 		return new BlockTypeArchetype(
 				parent, baseClass, requiredKeys,
 				(item, context) -> contextExtractor.accept((I) item, context),
-				(data, context, behaviour) -> (BlockType) assembler.apply(data, context, behaviour)
+				(data, context, behavior) -> (BlockType) assembler.apply(data, context, behavior)
 				);
 	}
 }

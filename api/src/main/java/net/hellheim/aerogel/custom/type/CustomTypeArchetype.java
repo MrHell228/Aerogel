@@ -6,11 +6,10 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
+import net.hellheim.aerogel.custom.behavior.BehaviorLayer;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.registry.DefaultedRegistryValue;
 import org.spongepowered.api.registry.Registry;
-
-import net.hellheim.aerogel.custom.behaviour.BehaviourLayer;
 import net.hellheim.aerogel.custom.type.block.BlockTypeArchetype;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeArchetype;
 import net.hellheim.aerogel.custom.type.item.ItemTypeArchetype;
@@ -19,7 +18,7 @@ import net.hellheim.aerogel.object.TypedKeyMap;
 
 /**
  * Represents the core of the custom type used for {@link CustomTypeBuilder}. <br>
- * The archetype can declare required/supported context keys and supported behaviour.
+ * The archetype can declare required/supported context keys and supported behavior.
  * 
  * @see ItemTypeArchetype
  * @see BlockTypeArchetype
@@ -30,7 +29,7 @@ import net.hellheim.aerogel.object.TypedKeyMap;
  * @param <A> The child archetype type
  */
 public interface CustomTypeArchetype<T, I, A extends CustomTypeArchetype<T, I, A>>
-		extends DefaultedRegistryValue<A>, BehaviourLayer {
+		extends DefaultedRegistryValue<A>, BehaviorLayer {
 	
 	/**
 	 * Validates the archetype's base class against the root class and the archetype's parent archetype.

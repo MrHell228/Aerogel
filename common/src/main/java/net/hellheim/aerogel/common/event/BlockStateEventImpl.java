@@ -15,7 +15,7 @@ import org.spongepowered.common.event.lifecycle.AbstractLifecycleEvent;
 import net.hellheim.aerogel.bridge.BlockStateBaseBridge;
 import net.hellheim.aerogel.common.util.BlockTypeUtil;
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.type.BlockStateExtension;
+import net.hellheim.aerogel.custom.behavior.type.BlockStateExtension;
 import net.hellheim.aerogel.custom.type.block.BlockStateDispatcher;
 import net.hellheim.aerogel.event.BlockStateEvent;
 import net.hellheim.aerogel.resourcepack.block.VariantList;

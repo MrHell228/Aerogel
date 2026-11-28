@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.hellheim.aerogel.common.util.Converter;
 import net.hellheim.aerogel.common.util.NetworkUtil;
-import net.hellheim.aerogel.custom.behaviour.type.WorldExtension;
+import net.hellheim.aerogel.custom.behavior.type.WorldExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;

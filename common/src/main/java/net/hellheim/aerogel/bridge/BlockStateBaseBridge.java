@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.bridge;
 
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.type.BlockStateExtension;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.type.BlockStateExtension;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ public interface BlockStateBaseBridge {
 
     void aerogel$bridge$setNetworkState(BlockState state);
 	
-	void aerogel$bridge$set(BehaviourCallbackHolderLogic<BlockStateExtension> callbacks);
+	void aerogel$bridge$set(BehaviorCallbackHolderLogic<BlockStateExtension> callbacks);
 	
 	@Nullable BlockEntity aerogel$bridge$newBlockEntity(BlockGetter getter, BlockPos pos);
 

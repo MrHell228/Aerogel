@@ -4,8 +4,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.util.Direction;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult.BlockHitResult.Builder;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.HitResult.BlockHitResult.Builder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;

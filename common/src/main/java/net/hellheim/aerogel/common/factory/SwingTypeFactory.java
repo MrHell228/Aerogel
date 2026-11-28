@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.common.factory;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.SwingType;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
 import net.minecraft.world.InteractionResult;
 
 public final class SwingTypeFactory implements SwingType.Factory {

@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.mixin.world.phys;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.HitResult;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.asm.mixin.Final;

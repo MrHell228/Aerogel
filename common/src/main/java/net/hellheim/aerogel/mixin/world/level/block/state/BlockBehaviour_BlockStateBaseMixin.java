@@ -4,21 +4,14 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.hellheim.aerogel.bridge.BlockStateBaseBridge;
 import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
-import net.hellheim.aerogel.common.behaviour.BlockStateArgs;
-import net.hellheim.aerogel.common.behaviour.BlockStateArgs.SignalPower;
-import net.hellheim.aerogel.common.behaviour.CommonArgs;
+import net.hellheim.aerogel.common.behavior.BlockStateArgs;
+import net.hellheim.aerogel.common.behavior.BlockStateArgs.SignalPower;
+import net.hellheim.aerogel.common.behavior.CommonArgs;
 import net.hellheim.aerogel.common.util.BucketUtil;
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.Behaviour;
-import net.hellheim.aerogel.custom.behaviour.BehaviourArgs;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallback;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderProxy;
-import net.hellheim.aerogel.custom.behaviour.BehaviourLayer;
-import net.hellheim.aerogel.custom.behaviour.BehaviourType;
-import net.hellheim.aerogel.custom.behaviour.type.BlockStateBehaviours;
-import net.hellheim.aerogel.custom.behaviour.type.BlockStateExtension;
+import net.hellheim.aerogel.custom.behavior.*;
+import net.hellheim.aerogel.custom.behavior.type.BlockStateBehaviors;
+import net.hellheim.aerogel.custom.behavior.type.BlockStateExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -65,13 +58,13 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
         BlockStateBaseBridge,
         FakeableNetworkValueBridge,
         BlockStateExtension,
-        BehaviourCallbackHolderProxy<BlockStateExtension> {
+        BehaviorCallbackHolderProxy<BlockStateExtension> {
 
-    @Unique private static final BehaviourCallbackHolderLogic<BlockStateExtension> AEROGEL$EMPTY_HOLDER = BehaviourCallbackHolderLogic.immutable();
+    @Unique private static final BehaviorCallbackHolderLogic<BlockStateExtension> AEROGEL$EMPTY_HOLDER = BehaviorCallbackHolderLogic.immutable();
 
     @Shadow protected abstract BlockState shadow$asState();
 
-    @Unique private @MonotonicNonNull BehaviourCallbackHolderLogic<BlockStateExtension> aerogel$callbacks;
+    @Unique private @MonotonicNonNull BehaviorCallbackHolderLogic<BlockStateExtension> aerogel$callbacks;
     @Unique private @Nullable BlockState aerogel$networkState;
 
     @Override
@@ -87,7 +80,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     }
 
     @Override
-    public BehaviourCallbackHolder<BlockStateExtension> getAsBehaviourCallbackHolder() {
+    public BehaviorCallbackHolder<BlockStateExtension> getAsBehaviorCallbackHolder() {
         return this.aerogel$callbacks == null ? AEROGEL$EMPTY_HOLDER : this.aerogel$callbacks;
     }
 
@@ -102,17 +95,17 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     }
 
     @Override
-    public void aerogel$bridge$set(final BehaviourCallbackHolderLogic<BlockStateExtension> callbacks) {
+    public void aerogel$bridge$set(final BehaviorCallbackHolderLogic<BlockStateExtension> callbacks) {
         this.aerogel$callbacks = Objects.requireNonNull(callbacks, "callbacks").asImmutable();
     }
 
-    // Behaviour modifying
+    // Behavior modifying
 
     @Override
     public @Nullable BlockEntity aerogel$bridge$newBlockEntity(
             final BlockGetter getter, final BlockPos pos
     ) {
-        // TODO add behaviour
+        // TODO add behavior
         return this.shadow$asState().getBlock() instanceof final EntityBlock block
                 ? block.newBlockEntity(pos, this.shadow$asState())
                 : null;
@@ -122,7 +115,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     public ItemStack aerogel$bridge$bucketPickup$item(
             final LevelAccessor accessor, final BlockPos pos, final @Nullable LivingEntity user
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.BUCKET_PICKUP_ITEM);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.BUCKET_PICKUP_ITEM);
         final var state = this.shadow$asState();
         final var original = BucketUtil.bucketPickup(state.getBlock());
         return callback == null
@@ -145,7 +138,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
 
     @Override
     public Optional<SoundEvent> aerogel$bridge$bucketPickup$sound() {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.BUCKET_PICKUP_SOUND);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.BUCKET_PICKUP_SOUND);
         final var state = this.shadow$asState();
         final var original = BucketUtil.bucketPickup(state.getBlock());
         return callback == null
@@ -162,7 +155,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos, final EntityType<?> entityType,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.SPAWN_VALIDATOR);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.SPAWN_VALIDATOR);
         return callback == null
                 ? original.call(getter, pos, entityType)
                 : callback.call(
@@ -185,7 +178,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos,
             final Operation<MapColor> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.MAP_COLOR);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.MAP_COLOR);
         return callback == null
                 ? original.call(getter, pos)
                 : Converter.asVanilla(callback.call(
@@ -206,7 +199,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.SIGNAL_CONDUCTOR);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.SIGNAL_CONDUCTOR);
         return callback == null
                 ? original.call(getter, pos)
                 : callback.call(
@@ -226,8 +219,8 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private boolean aerogel$wrap$isSignalSource(
             final Operation<Boolean> original
     ) {
-        return this.aerogel$impl$callback(BlockStateBehaviours.DIRECT_SIGNAL) != null
-            || this.aerogel$impl$callback(BlockStateBehaviours.INDIRECT_SIGNAL) != null
+        return this.aerogel$impl$callback(BlockStateBehaviors.DIRECT_SIGNAL) != null
+            || this.aerogel$impl$callback(BlockStateBehaviors.INDIRECT_SIGNAL) != null
             || original.call();
     }
 
@@ -236,7 +229,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos, final Direction dir,
             final Operation<Integer> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.DIRECT_SIGNAL);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.DIRECT_SIGNAL);
         return callback == null
                 ? original.call(getter, pos, dir)
                 : callback.call(
@@ -259,7 +252,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos, final Direction dir,
             final Operation<Integer> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.INDIRECT_SIGNAL);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.INDIRECT_SIGNAL);
         return callback == null
                 ? original.call(getter, pos, dir)
                 : callback.call(
@@ -281,7 +274,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private boolean aerogel$wrap$hasAnalogOutputSignal(
             final Operation<Boolean> original
     ) {
-        return this.aerogel$impl$callback(BlockStateBehaviours.ANALOG_SIGNAL) != null
+        return this.aerogel$impl$callback(BlockStateBehaviors.ANALOG_SIGNAL) != null
             || original.call();
     }
 
@@ -290,7 +283,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Level level, final BlockPos pos, final Direction dir,
             final Operation<Integer> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.ANALOG_SIGNAL);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.ANALOG_SIGNAL);
         return callback == null
                 ? original.call(level, pos, dir)
                 : callback.call(
@@ -313,7 +306,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos,
             final Operation<Float> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.DESTRUCTION_RESISTANCE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.DESTRUCTION_RESISTANCE);
         return callback == null
                 ? original.call(getter, pos)
                 : callback.call(
@@ -334,7 +327,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Player player, final BlockGetter getter, final BlockPos pos,
             final Operation<Float> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.DESTRUCTION_INCREMENT);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.DESTRUCTION_INCREMENT);
         return callback == null
                 ? original.call(player, getter, pos)
                 : callback.call(
@@ -357,7 +350,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final ServerLevel level, final BlockPos pos, final RandomSource random,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.BASE_TICK);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.BASE_TICK);
         if (callback == null) {
             original.call(level, pos, random);
         } else {
@@ -381,7 +374,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private boolean aerogel$wrap$isRandomlyTicking(
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.HAS_RANDOM_TICK);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.HAS_RANDOM_TICK);
         return callback == null
                 ? original.call()
                 : callback.call(
@@ -396,7 +389,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final ServerLevel level, final BlockPos pos, final RandomSource random,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.RANDOM_TICK);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.RANDOM_TICK);
         if (callback == null) {
             original.call(level, pos, random);
         } else {
@@ -416,13 +409,13 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
         }
     }
 
-    // TODO expose more args to behaviour
+    // TODO expose more args to behavior
     @WrapMethod(method = "entityInside")
     private void aerogel$wrap$entityInside(
             final Level level, final BlockPos pos, final Entity entity, InsideBlockEffectApplier effect, boolean precise,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.ENTITY_INSIDE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.ENTITY_INSIDE);
         if (callback == null) {
             original.call(level, pos, entity, effect, precise);
         } else {
@@ -449,7 +442,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Level level, final BlockPos pos, final BlockState newState, final boolean movedByPiston,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.PLACE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.PLACE);
         if (callback == null) {
             original.call(level, pos, newState, movedByPiston);
         } else {
@@ -476,7 +469,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final ServerLevel level, final BlockPos pos, final boolean movedByPiston,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.REMOVE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.REMOVE);
         if (callback == null) {
             original.call(level, pos, movedByPiston);
         } else {
@@ -502,7 +495,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Explosion explosion, final BiConsumer<ItemStack, BlockPos> drop,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.EXPLOSION);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.EXPLOSION);
         if (callback == null) {
             original.call(level, position, explosion, drop);
         } else {
@@ -531,7 +524,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final RandomSource random,
             final Operation<BlockState> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.SHAPE_UPDATE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.SHAPE_UPDATE);
         return callback == null
                 ? original.call(reader, ticks, pos, dir, nPos, nState, random)
                 : Converter.asVanilla(callback.call(
@@ -563,7 +556,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final @Nullable Orientation orientation, final boolean movedByPiston,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.SIGNAL_UPDATE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.SIGNAL_UPDATE);
         if (callback == null) {
             original.call(level, pos, block, orientation, movedByPiston);
         } else {
@@ -593,7 +586,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final InteractionHand hand, final BlockHitResult hit,
             final Operation<InteractionResult> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.USE_WITH_ITEM);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.USE_WITH_ITEM);
         return callback == null
                 ? original.call(item, level, player, hand, hit)
                 : Converter.asVanilla(callback.call(
@@ -620,7 +613,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Level level, final Player player, final BlockHitResult hit,
             final Operation<InteractionResult> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.USE_WITHOUT_ITEM);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.USE_WITHOUT_ITEM);
         return callback == null
                 ? original.call(level, player, hit)
                 : Converter.asVanilla(callback.call(
@@ -643,7 +636,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Level level, final BlockPos pos, final Player player,
             final Operation<Void> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.ATTACK);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.ATTACK);
         if (callback == null) {
             original.call(level, pos, player);
         } else {
@@ -667,7 +660,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private PushReaction saerogel$wrap$getPistonPushReaction(
             final Operation<PushReaction> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.PUSH_REACTION);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.PUSH_REACTION);
         return callback == null
                 ? original.call()
                 : Converter.asVanilla(callback.call(
@@ -681,7 +674,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private NoteBlockInstrument aerogel$wrap$instrument(
             final Operation<NoteBlockInstrument> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.INSTRUMENT);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.INSTRUMENT);
         return callback == null
                 ? original.call()
                 : Converter.asVanilla(callback.call(
@@ -695,7 +688,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private FluidState aerogel$wrap$getFluidState(
             final Operation<FluidState> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.FLUID);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.FLUID);
         return callback == null
                 ? original.call()
                 : Converter.asVanilla(callback.call(
@@ -709,7 +702,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private boolean aerogel$wrap$requiresCorrectToolForDrops(
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.REQUIRE_TOOL);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.REQUIRE_TOOL);
         return callback == null
                 ? original.call()
                 : callback.call(
@@ -723,7 +716,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     private boolean aerogel$wrap$canBeReplaced(
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.REPLACEABLE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.REPLACEABLE);
         return callback == null
                 ? original.call()
                 : callback.call(
@@ -738,7 +731,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final Fluid fluid,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.REPLACEABLE_BY_FLUID);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.REPLACEABLE_BY_FLUID);
         return callback == null
                 ? original.call(fluid)
                 : callback.call(
@@ -757,7 +750,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockPlaceContext context,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.REPLACEABLE_BY_BLOCK);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.REPLACEABLE_BY_BLOCK);
         return callback == null
                 ? original.call(context)
                 : callback.call(
@@ -776,7 +769,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final BlockGetter getter, final BlockPos pos,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.SUFFOCATION);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.SUFFOCATION);
         return callback == null
                 ? original.call(getter, pos)
                 : callback.call(
@@ -797,7 +790,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final LevelReader reader, final BlockPos pos,
             final Operation<Boolean> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.CAN_SURVIVE);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.CAN_SURVIVE);
         return callback == null
                 ? original.call(reader, pos)
                 : callback.call(
@@ -818,7 +811,7 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
             final LevelReader reader, final BlockPos pos, final boolean data,
             final Operation<ItemStack> original
     ) {
-        final var callback = this.aerogel$impl$callback(BlockStateBehaviours.CLONE_ITEM);
+        final var callback = this.aerogel$impl$callback(BlockStateBehaviors.CLONE_ITEM);
         return callback == null
                 ? original.call(reader, pos, data)
                 : Converter.asVanilla(callback.call(
@@ -837,9 +830,9 @@ public abstract class BlockBehaviour_BlockStateBaseMixin implements
     }
 
     @Unique
-    private <R, A extends BehaviourArgs> @Nullable BehaviourCallback<BlockStateExtension, R, A> aerogel$impl$callback(
-            final BehaviourType<? extends Behaviour<R, A>> type
+    private <R, A extends BehaviorArgs> @Nullable BehaviorCallback<BlockStateExtension, R, A> aerogel$impl$callback(
+            final BehaviorType<? extends Behavior<R, A>> type
     ) {
-        return this.aerogel$callbacks == null ? null : this.aerogel$callbacks.callbackOrNull(BehaviourLayer.TOP, type);
+        return this.aerogel$callbacks == null ? null : this.aerogel$callbacks.callbackOrNull(BehaviorLayer.TOP, type);
     }
 }

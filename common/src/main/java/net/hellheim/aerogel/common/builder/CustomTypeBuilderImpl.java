@@ -6,9 +6,9 @@ import java.util.stream.Collectors;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolder;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderProxy;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderProxy;
 import net.hellheim.aerogel.custom.type.CustomTypeArchetype;
 import net.hellheim.aerogel.custom.type.CustomTypeBuilder;
 import net.hellheim.aerogel.object.DataOperator;
@@ -17,11 +17,11 @@ import net.hellheim.aerogel.object.TypedKeyMap;
 import net.hellheim.aerogel.object.ValueSetBuilder;
 
 public abstract class CustomTypeBuilderImpl<T, I, A extends CustomTypeArchetype<T, I, A>, B extends CustomTypeBuilder<T, I, A, B>>
-		implements CustomTypeBuilder<T, I, A, B>, TypedKeyMap.Operator.MutableProxy<B>, BehaviourCallbackHolderProxy.Mutable<I, B> {
+		implements CustomTypeBuilder<T, I, A, B>, TypedKeyMap.Operator.MutableProxy<B>, BehaviorCallbackHolderProxy.Mutable<I, B> {
 	
 	protected A archetype = this.baseArchetype();
 	protected final TypedKeyMap.Impl.Mutable context = TypedKeyMap.create();
-	protected final BehaviourCallbackHolderLogic.Mutable<I> behaviour = BehaviourCallbackHolderLogic.mutable();
+	protected final BehaviorCallbackHolderLogic.Mutable<I> behavior = BehaviorCallbackHolderLogic.mutable();
 	
 	@SuppressWarnings("unchecked")
 	protected B cast() {
@@ -34,8 +34,8 @@ public abstract class CustomTypeBuilderImpl<T, I, A extends CustomTypeArchetype<
 	}
 	
 	@Override
-	public BehaviourCallbackHolder.Mutable<I, ?> getAsBehaviourCallbackHolder() {
-		return this.behaviour;
+	public BehaviorCallbackHolder.Mutable<I, ?> getAsBehaviorCallbackHolder() {
+		return this.behavior;
 	}
 	
 	@Override
@@ -48,7 +48,7 @@ public abstract class CustomTypeBuilderImpl<T, I, A extends CustomTypeArchetype<
 	public B reset() {
 		this.archetype = this.baseArchetype();
 		this.context.clear();
-		this.behaviour.clear();
+		this.behavior.clear();
 		return this.cast();
 	}
 	
@@ -107,7 +107,7 @@ public abstract class CustomTypeBuilderImpl<T, I, A extends CustomTypeArchetype<
 			
 			this.extractData(value);
 			
-			// TODO extract behaviour
+			// TODO extract behavior
 			
 			return this.cast();
 		}

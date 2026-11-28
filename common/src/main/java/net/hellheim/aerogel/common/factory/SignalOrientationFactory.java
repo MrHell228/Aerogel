@@ -7,8 +7,8 @@ import org.spongepowered.api.util.RandomProvider;
 import org.spongepowered.api.world.World;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.SignalBias;
-import net.hellheim.aerogel.custom.behaviour.util.SignalOrientation;
+import net.hellheim.aerogel.custom.behavior.util.SignalBias;
+import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
 import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
 import net.minecraft.world.level.redstone.Orientation;
 

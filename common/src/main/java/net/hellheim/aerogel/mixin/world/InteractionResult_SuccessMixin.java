@@ -1,8 +1,8 @@
 package net.hellheim.aerogel.mixin.world;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behaviour.util.InteractionResult;
-import net.hellheim.aerogel.custom.behaviour.util.SwingType;
+import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
 
 import org.spongepowered.api.item.inventory.ItemStack;
 import org.spongepowered.asm.mixin.Final;

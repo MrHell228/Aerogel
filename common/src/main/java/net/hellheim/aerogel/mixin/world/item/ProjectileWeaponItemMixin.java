@@ -2,8 +2,8 @@ package net.hellheim.aerogel.mixin.world.item;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.hellheim.aerogel.common.behaviour.CommonArgs;
-import net.hellheim.aerogel.custom.type.item.ItemTypeBehaviours;
+import net.hellheim.aerogel.common.behavior.CommonArgs;
+import net.hellheim.aerogel.custom.type.item.ItemTypeBehaviors;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -22,7 +22,7 @@ public abstract class ProjectileWeaponItemMixin extends ItemMixin {
             return original.call();
         }
 
-        final var callback = this.aerogel$impl$callback(ItemTypeBehaviours.SUPPORTED_PROJECTILE_HELD);
+        final var callback = this.aerogel$impl$callback(ItemTypeBehaviors.SUPPORTED_PROJECTILE_HELD);
         return callback == null
                 ? original.call()
                 : (Predicate) callback.call(

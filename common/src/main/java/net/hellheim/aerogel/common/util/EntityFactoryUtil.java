@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.hellheim.aerogel.custom.behavior.*;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.entity.Aerial;
 import org.spongepowered.api.entity.Angerable;
@@ -26,14 +27,9 @@ import net.bytebuddy.implementation.bind.annotation.SuperMethod;
 import net.bytebuddy.implementation.bind.annotation.This;
 import net.bytebuddy.matcher.ElementMatcher;
 import net.bytebuddy.matcher.ElementMatcher.Junction;
-import net.hellheim.aerogel.common.behaviour.CommonArgs;
-import net.hellheim.aerogel.common.behaviour.EntityArgs;
-import net.hellheim.aerogel.custom.behaviour.Behaviour;
-import net.hellheim.aerogel.custom.behaviour.BehaviourArgs;
-import net.hellheim.aerogel.custom.behaviour.BehaviourCallbackHolderLogic;
-import net.hellheim.aerogel.custom.behaviour.BehaviourLayer;
-import net.hellheim.aerogel.custom.behaviour.BehaviourType;
-import net.hellheim.aerogel.custom.type.entity.EntityBehaviours;
+import net.hellheim.aerogel.common.behavior.CommonArgs;
+import net.hellheim.aerogel.common.behavior.EntityArgs;
+import net.hellheim.aerogel.custom.type.entity.EntityBehaviors;
 import net.hellheim.aerogel.custom.type.entity.EntityFlags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -64,8 +60,8 @@ final class EntityFactoryUtil {
 	// TODO EntityFlags to implement
 	@SuppressWarnings("unused")
 	private static final Map<?, ?> GROUPS = Map.of(
-			org.spongepowered.api.entity.Leashable.class, Leashable.class, // A lot of behaviour
-			Angerable.class, NeutralMob.class, // A lot of behaviour
+			org.spongepowered.api.entity.Leashable.class, Leashable.class, // A lot of behavior
+			Angerable.class, NeutralMob.class, // A lot of behavior
 			null, Bucketable.class,
 			null, ItemSteerable.class, // #boost
 			Aerial.class, null
@@ -74,7 +70,7 @@ final class EntityFactoryUtil {
 	protected static <E extends Entity> EntityType.EntityFactory<E> create(
 		final Class<E> baseClass,
 		final Collection<org.spongepowered.api.ResourceKey> flags,
-		final BehaviourCallbackHolderLogic<Entity> behaviour
+		final BehaviorCallbackHolderLogic<Entity> behavior
 	) {
 		final DynamicType.Builder<E> builder = new ByteBuddy()
 				.subclass(baseClass)
@@ -82,7 +78,7 @@ final class EntityFactoryUtil {
 				.withParameters(EntityType.class, Level.class)
 				.intercept(SuperMethodCall.INSTANCE);
 		
-		final Class<? extends E> entity = EntityFactoryUtil.decorate(builder, baseClass, flags, behaviour)
+		final Class<? extends E> entity = EntityFactoryUtil.decorate(builder, baseClass, flags, behavior)
 				.make()
 				.load(Entity.class.getClassLoader())
 				.getLoaded();
@@ -105,14 +101,14 @@ final class EntityFactoryUtil {
 		DynamicType.Builder<E> builder,
 		final Class<E> baseClass,
 		final Collection<org.spongepowered.api.ResourceKey> flags,
-		final BehaviourCallbackHolderLogic<Entity> behaviour
+		final BehaviorCallbackHolderLogic<Entity> behavior
 	) {
 		// Archetypes
 		
 		if (Mob.class.isAssignableFrom(baseClass)) {
-			builder = EntityFactoryUtil.methodWithCallbackNoArgs(builder, behaviour,
+			builder = EntityFactoryUtil.methodWithCallbackNoArgs(builder, behavior,
 					named("registerGoals"),
-					EntityBehaviours.REGISTER_GOALS,
+					EntityBehaviors.REGISTER_GOALS,
 					e -> () -> {}
 					);
 		}
@@ -125,9 +121,9 @@ final class EntityFactoryUtil {
 		
 		if (flags.contains(EntityFlags.RANGER) || RangedAttackMob.class.isAssignableFrom(baseClass)) {
 			builder = builder.implement(RangedAttackMob.class);
-			builder = EntityFactoryUtil.methodWithCallback(builder, behaviour,
+			builder = EntityFactoryUtil.methodWithCallback(builder, behavior,
 					named("performRangedAttack").and(takesArguments(LivingEntity.class, float.class)),
-					EntityBehaviours.PERFORM_RANGED_ATTACK,
+					EntityBehaviors.PERFORM_RANGED_ATTACK,
 					e -> (target, velocity) -> {},
 					args -> new EntityArgs.PerformRangedAttack((Living) args[0], ((Number) args[1]).doubleValue()),
 					args -> new Object[] {(LivingEntity) args.target(), (float) args.velocity()}
@@ -140,9 +136,9 @@ final class EntityFactoryUtil {
 		
 		if (flags.contains(EntityFlags.RIDEABLE_INVENTORY) || HasCustomInventoryScreen.class.isAssignableFrom(baseClass)) {
 			builder = builder.implement(HasCustomInventoryScreen.class);
-			builder = EntityFactoryUtil.methodWithCallback(builder, behaviour,
+			builder = EntityFactoryUtil.methodWithCallback(builder, behavior,
 					named("openCustomInventoryScreen").and(takesArguments(Player.class)),
-					EntityBehaviours.OPEN_INVENTORY,
+					EntityBehaviors.OPEN_INVENTORY,
 					e -> (player) -> {},
 					args -> new EntityArgs.OpenInventory((ServerPlayer) args[0]),
 					args -> new Object[] {args.player()}
@@ -151,14 +147,14 @@ final class EntityFactoryUtil {
 		
 		if (flags.contains(EntityFlags.RIDEABLE_JUMPER) || PlayerRideableJumping.class.isAssignableFrom(baseClass)) {
 			builder = builder.implement(PlayerRideableJumping.class);
-			builder = EntityFactoryUtil.methodWithCallbackNoArgs(builder, behaviour,
+			builder = EntityFactoryUtil.methodWithCallbackNoArgs(builder, behavior,
 					named("canJump"),
-					EntityBehaviours.JUMP_READY,
+					EntityBehaviors.JUMP_READY,
 					e -> () -> true
 					);
-			builder = EntityFactoryUtil.methodWithCallback(builder, behaviour,
+			builder = EntityFactoryUtil.methodWithCallback(builder, behavior,
 					named("handleStartJump").and(takesArguments(int.class)),
-					EntityBehaviours.JUMP_START,
+					EntityBehaviors.JUMP_START,
 					e -> (power) -> {},
 					args -> new EntityArgs.JumpStart((int) args[0]),
 					args -> new Object[] {args.power()}
@@ -169,30 +165,30 @@ final class EntityFactoryUtil {
 		return builder;
 	}
 	
-	private static <E, R, B extends Behaviour<R, BehaviourArgs>> DynamicType.Builder<E> methodWithCallbackNoArgs(
+	private static <E, R, B extends Behavior<R, BehaviorArgs>> DynamicType.Builder<E> methodWithCallbackNoArgs(
 		final DynamicType.Builder<E> builder,
-		final BehaviourCallbackHolderLogic<Entity> callbacks,
+		final BehaviorCallbackHolderLogic<Entity> callbacks,
 		final Junction<? super MethodDescription> description,
-		final BehaviourType<B> behaviourType,
-		final Function<Entity, B> fallbackBehaviour
+		final BehaviorType<B> behaviorType,
+		final Function<Entity, B> fallbackBehavior
 	) {
 		return EntityFactoryUtil.methodWithCallback(
 				builder,
 				callbacks,
 				description.and(takesNoArguments()),
-				behaviourType,
-				fallbackBehaviour,
+				behaviorType,
+				fallbackBehavior,
 				args -> CommonArgs.empty(),
 				args -> new Object[0]);
 	}
 	
 	@SuppressWarnings("unchecked")
-	private static <E, R, A extends BehaviourArgs, B extends Behaviour<R, A>> DynamicType.Builder<E> methodWithCallback(
+	private static <E, R, A extends BehaviorArgs, B extends Behavior<R, A>> DynamicType.Builder<E> methodWithCallback(
 		final DynamicType.Builder<E> builder,
-		final BehaviourCallbackHolderLogic<Entity> callbacks,
+		final BehaviorCallbackHolderLogic<Entity> callbacks,
 		final ElementMatcher<? super MethodDescription> description,
-		final BehaviourType<B> behaviourType,
-		final Function<Entity, B> fallbackBehaviour,
+		final BehaviorType<B> behaviorType,
+		final Function<Entity, B> fallbackBehavior,
 		final Function<Object[], A> toSpongeArgs,
 		final Function<A, Object[]> toVanillaArgs
 	) {
@@ -200,26 +196,26 @@ final class EntityFactoryUtil {
 				builder,
 				callbacks,
 				description,
-				behaviourType,
-				fallbackBehaviour,
+				behaviorType,
+				fallbackBehavior,
 				toSpongeArgs,
 				toVanillaArgs,
 				obj -> (R) obj,
 				r -> r);
 	}
 	
-	private static <E, R, A extends BehaviourArgs, B extends Behaviour<R, A>> DynamicType.Builder<E> methodWithCallback(
+	private static <E, R, A extends BehaviorArgs, B extends Behavior<R, A>> DynamicType.Builder<E> methodWithCallback(
 		final DynamicType.Builder<E> builder,
-		final BehaviourCallbackHolderLogic<Entity> callbacks,
+		final BehaviorCallbackHolderLogic<Entity> callbacks,
 		final ElementMatcher<? super MethodDescription> description,
-		final BehaviourType<B> behaviourType,
-		final Function<Entity, B> fallbackBehaviour,
+		final BehaviorType<B> behaviorType,
+		final Function<Entity, B> fallbackBehavior,
 		final Function<Object[], A> toSpongeArgs,
 		final Function<A, Object[]> toVanillaArgs,
 		final Function<Object, R> toSpongeResult,
 		final Function<R, Object> toVanillaResult
 	) {
-		final var callback = callbacks.callbackOrNull(BehaviourLayer.TOP, behaviourType);
+		final var callback = callbacks.callbackOrNull(BehaviorLayer.TOP, behaviorType);
 		return builder
 				.method(description)
 				.intercept(MethodDelegation.to(new Object() {
@@ -243,7 +239,7 @@ final class EntityFactoryUtil {
 									throw EntityFactoryUtil.failInvoke(description, e);
 								}
 							} else {
-								return toVanillaResult.apply(fallbackBehaviour.apply($this).call(toSpongeArgs.apply(objects)));
+								return toVanillaResult.apply(fallbackBehavior.apply($this).call(toSpongeArgs.apply(objects)));
 							}
 						} else {
 							if (original != null) {
@@ -261,7 +257,7 @@ final class EntityFactoryUtil {
 							} else {
 								return toVanillaResult.apply(callback.call(
 										$this,
-										fallbackBehaviour.apply($this),
+										fallbackBehavior.apply($this),
 										toSpongeArgs.apply(objects)
 										));
 							}
