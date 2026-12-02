@@ -199,7 +199,7 @@ public final class MutableVector2d implements Vectord {
 	@Override
 	public MutableVector2d abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y));
-    }
+	}
 	
 	@Override
 	public MutableVector2d negate() {
@@ -318,7 +318,7 @@ public final class MutableVector2d implements Vectord {
 			return false;
 		} else {
 			return Double.compare(that.x, this.x) == 0
-				&& Double.compare(that.y, this.y) == 0;
+					&& Double.compare(that.y, this.y) == 0;
 		}
 	}
 	
@@ -348,7 +348,7 @@ public final class MutableVector2d implements Vectord {
 		return MutableVector2d.of(1, 1);
 	}
 	
-	public static  MutableVector2d from(final double n) {
+	public static MutableVector2d from(final double n) {
 		return MutableVector2d.of(n, n);
 	}
 	

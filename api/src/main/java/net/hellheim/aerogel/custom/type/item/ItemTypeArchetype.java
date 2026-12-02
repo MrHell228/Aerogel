@@ -9,6 +9,7 @@ import org.spongepowered.api.data.value.ValueContainer;
 import org.spongepowered.api.item.ItemType;
 import org.spongepowered.api.item.inventory.ItemStack;
 import org.spongepowered.api.registry.DefaultedRegistryType;
+import org.spongepowered.api.registry.Registry;
 import org.spongepowered.api.util.annotation.CatalogedBy;
 
 import net.hellheim.aerogel.Aerogel;
@@ -52,7 +53,7 @@ public record ItemTypeArchetype(
 	/**
 	 * @param item The {@link ItemType}
 	 * @return The most appropriate known {@link ItemTypeArchetype}
-	 * @see CustomTypeArchetype#forType(org.spongepowered.api.registry.Registry, CustomTypeArchetype, Object)
+	 * @see CustomTypeArchetype#forType(Registry, TypeBased, Object)
 	 */
 	public static ItemTypeArchetype forType(final ItemType item) {
 		return CustomTypeArchetype.forType(ItemArchetypes.registry(), ItemArchetypes.DEFAULT.get(), item);

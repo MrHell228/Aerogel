@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.function.Function;
 
-import net.hellheim.aerogel.custom.behavior.*;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.entity.Aerial;
 import org.spongepowered.api.entity.Angerable;
@@ -27,8 +26,16 @@ import net.bytebuddy.implementation.bind.annotation.SuperMethod;
 import net.bytebuddy.implementation.bind.annotation.This;
 import net.bytebuddy.matcher.ElementMatcher;
 import net.bytebuddy.matcher.ElementMatcher.Junction;
+import static net.bytebuddy.matcher.ElementMatchers.named;
+import static net.bytebuddy.matcher.ElementMatchers.takesArguments;
+import static net.bytebuddy.matcher.ElementMatchers.takesNoArguments;
 import net.hellheim.aerogel.common.behavior.CommonArgs;
 import net.hellheim.aerogel.common.behavior.EntityArgs;
+import net.hellheim.aerogel.custom.behavior.Behavior;
+import net.hellheim.aerogel.custom.behavior.BehaviorArgs;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorLayer;
+import net.hellheim.aerogel.custom.behavior.BehaviorType;
 import net.hellheim.aerogel.custom.type.entity.EntityBehaviors;
 import net.hellheim.aerogel.custom.type.entity.EntityFlags;
 import net.minecraft.world.entity.Entity;
@@ -47,8 +54,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import static net.bytebuddy.matcher.ElementMatchers.*;
 
 /**
  * Some possible EntityFlags were not added:

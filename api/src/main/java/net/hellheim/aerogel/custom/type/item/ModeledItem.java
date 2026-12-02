@@ -5,11 +5,12 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
-import net.hellheim.aerogel.Aerogel;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.item.ItemType;
 import org.spongepowered.api.registry.DefaultedRegistryType;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.ModeledCustomType;
 import net.hellheim.aerogel.resourcepack.Model;
 import net.hellheim.aerogel.resourcepack.ModelLike;

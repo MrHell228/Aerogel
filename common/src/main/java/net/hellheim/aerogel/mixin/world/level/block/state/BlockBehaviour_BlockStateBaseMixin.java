@@ -1,7 +1,18 @@
 package net.hellheim.aerogel.mixin.world.level.block.state;
 
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
 import net.hellheim.aerogel.bridge.BlockStateBaseBridge;
 import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
 import net.hellheim.aerogel.common.behavior.BlockStateArgs;
@@ -9,7 +20,14 @@ import net.hellheim.aerogel.common.behavior.BlockStateArgs.SignalPower;
 import net.hellheim.aerogel.common.behavior.CommonArgs;
 import net.hellheim.aerogel.common.util.BucketUtil;
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behavior.*;
+import net.hellheim.aerogel.custom.behavior.Behavior;
+import net.hellheim.aerogel.custom.behavior.BehaviorArgs;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallback;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderProxy;
+import net.hellheim.aerogel.custom.behavior.BehaviorLayer;
+import net.hellheim.aerogel.custom.behavior.BehaviorType;
 import net.hellheim.aerogel.custom.behavior.type.BlockStateBehaviors;
 import net.hellheim.aerogel.custom.behavior.type.BlockStateExtension;
 import net.minecraft.core.BlockPos;
@@ -43,15 +61,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.BiConsumer;
 
 @Mixin(net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase.class)
 public abstract class BlockBehaviour_BlockStateBaseMixin implements

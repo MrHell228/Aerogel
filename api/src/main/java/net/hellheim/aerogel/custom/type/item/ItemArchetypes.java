@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.custom.type.item;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.item.ItemTypes;
 import org.spongepowered.api.registry.DefaultedRegistryReference;
@@ -8,6 +7,8 @@ import org.spongepowered.api.registry.Registry;
 import org.spongepowered.api.registry.RegistryKey;
 import org.spongepowered.api.registry.RegistryScope;
 import org.spongepowered.api.registry.RegistryScopes;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.block.BlockArchetypes;
 
 @RegistryScopes(scopes = RegistryScope.GAME)

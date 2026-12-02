@@ -1,5 +1,18 @@
 package net.hellheim.aerogel.mixin.world.effect;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.IntToDoubleFunction;
+import java.util.stream.Collectors;
+
+import org.spongepowered.api.ResourceKey;
+import org.spongepowered.api.effect.sound.SoundType;
+import org.spongepowered.api.entity.attribute.AttributeOperation;
+import org.spongepowered.api.entity.attribute.type.AttributeType;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+
 import net.hellheim.aerogel.bridge.MobEffectAttributeTemplateBridge;
 import net.hellheim.aerogel.bridge.MobEffectBridge;
 import net.hellheim.aerogel.common.util.Converter;
@@ -12,18 +25,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import org.spongepowered.api.ResourceKey;
-import org.spongepowered.api.effect.sound.SoundType;
-import org.spongepowered.api.entity.attribute.AttributeOperation;
-import org.spongepowered.api.entity.attribute.type.AttributeType;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.IntToDoubleFunction;
-import java.util.stream.Collectors;
 
 @Mixin(MobEffect.class)
 public abstract class MobEffectMixin implements MobEffectBridge {

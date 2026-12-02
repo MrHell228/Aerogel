@@ -1,11 +1,12 @@
 package net.hellheim.aerogel.mixin.world.item;
 
-import net.hellheim.aerogel.bridge.ItemPropertiesBridge;
-import net.hellheim.aerogel.common.util.ItemTypeUtil;
-import net.minecraft.world.item.Item;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+
+import net.hellheim.aerogel.bridge.ItemPropertiesBridge;
+import net.hellheim.aerogel.common.util.ItemTypeUtil;
+import net.minecraft.world.item.Item;
 
 @Mixin(Item.Properties.class)
 public abstract class Item_PropertiesMixin implements ItemPropertiesBridge {

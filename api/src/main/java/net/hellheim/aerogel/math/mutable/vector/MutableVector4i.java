@@ -296,7 +296,7 @@ public final class MutableVector4i implements Vectori {
 	@Override
 	public MutableVector4i abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w));
-    }
+	}
 	
 	@Override
 	public MutableVector4i negate() {
@@ -450,9 +450,9 @@ public final class MutableVector4i implements Vectori {
 			return false;
 		} else {
 			return that.x == this.x
-				&& that.y == this.y
-				&& that.z == this.z
-				&& that.w == this.w;
+					&& that.y == this.y
+					&& that.z == this.z
+					&& that.w == this.w;
 		}
 	}
 	
@@ -494,7 +494,7 @@ public final class MutableVector4i implements Vectori {
 		return MutableVector4i.of(1, 1, 1, 1);
 	}
 	
-	public static  MutableVector4i from(final double n) {
+	public static MutableVector4i from(final double n) {
 		return MutableVector4i.from(GenericMath.floor(n));
 	}
 	

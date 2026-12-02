@@ -2,11 +2,12 @@ package net.hellheim.aerogel.custom.type.entity;
 
 import java.util.Optional;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.entity.EntityType;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.annotation.CatalogedBy;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.CustomTypeArchetype;
 
 /**

@@ -1,10 +1,10 @@
 package net.hellheim.aerogel.bridge;
 
+import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMap;
 import net.minecraft.core.Registry;
-
-import java.util.function.Function;
 
 @SuppressWarnings("unchecked")
 public interface RegistryBridge<T> {

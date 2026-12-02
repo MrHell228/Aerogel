@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.block.BlockState;
 import org.spongepowered.api.block.BlockType;
@@ -15,6 +14,8 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.Tuple;
 
 import com.google.common.collect.Sets;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.ModeledCustomType;
 import net.hellheim.aerogel.resourcepack.Model;
 import net.hellheim.aerogel.resourcepack.ModelLike;

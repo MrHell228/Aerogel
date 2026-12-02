@@ -1,13 +1,7 @@
 package net.hellheim.aerogel.mixin.world.effect;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.hellheim.aerogel.bridge.MobEffectAttributeTemplateBridge;
-import net.hellheim.aerogel.common.factory.AttributeModifierTemplateFactory;
-import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.object.AttributeModifierTemplate;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import java.util.function.IntToDoubleFunction;
+
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.attribute.AttributeOperation;
@@ -20,7 +14,15 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.function.IntToDoubleFunction;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import net.hellheim.aerogel.bridge.MobEffectAttributeTemplateBridge;
+import net.hellheim.aerogel.common.factory.AttributeModifierTemplateFactory;
+import net.hellheim.aerogel.common.util.Converter;
+import net.hellheim.aerogel.object.AttributeModifierTemplate;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 @Mixin(targets = "net.minecraft.world.effect.MobEffect$AttributeTemplate")
 @Implements(@Interface(iface = AttributeModifierTemplate.class, prefix = "template$"))

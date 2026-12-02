@@ -9,15 +9,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.hellheim.aerogel.codec.list.ExtraCodecs;
 
 public record SelectSwitchCase<T>(List<T> values, ItemModel model) {
-	public static <T> Codec<SelectSwitchCase<T>> codec(Codec<T> codec) {
-		return RecordCodecBuilder.create(instance -> instance.group(
-				ExtraCodecs.nonEmptyCollection(ExtraCodecs.compactList(codec)).fieldOf("when").forGetter(SelectSwitchCase::values),
-				ItemModel.CODEC.fieldOf("model").forGetter(SelectSwitchCase::model)
-				).apply(instance, SelectSwitchCase::new));
-	}
 	
 	public SelectSwitchCase(final List<T> values, final ItemModel model) {
 		this.values = Objects.requireNonNull(values, "values");
 		this.model = Objects.requireNonNull(model, "model");
+	}
+	
+	public static <T> Codec<SelectSwitchCase<T>> codec(Codec<T> codec) {
+		return RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.nonEmptyCollection(ExtraCodecs.compactList(codec)).fieldOf("when").forGetter(SelectSwitchCase::values),
+				ItemModel.CODEC.fieldOf("model").forGetter(SelectSwitchCase::model)
+		).apply(instance, SelectSwitchCase::new));
 	}
 }

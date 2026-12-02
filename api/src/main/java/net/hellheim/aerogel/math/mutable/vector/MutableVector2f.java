@@ -255,7 +255,7 @@ public final class MutableVector2f implements Vectorf {
 	@Override
 	public MutableVector2f abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y));
-    }
+	}
 	
 	@Override
 	public MutableVector2f negate() {
@@ -390,7 +390,7 @@ public final class MutableVector2f implements Vectorf {
 			return false;
 		} else {
 			return Float.compare(that.x, this.x) == 0
-				&& Float.compare(that.y, this.y) == 0;
+					&& Float.compare(that.y, this.y) == 0;
 		}
 	}
 	
@@ -420,7 +420,7 @@ public final class MutableVector2f implements Vectorf {
 		return MutableVector2f.of(1, 1);
 	}
 	
-	public static  MutableVector2f from(final double n) {
+	public static MutableVector2f from(final double n) {
 		return MutableVector2f.from((float) n);
 	}
 	

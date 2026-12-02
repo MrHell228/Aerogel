@@ -8,11 +8,11 @@ import net.hellheim.aerogel.codec.StringRepresentableCodec;
 
 // TODO Maybe expose as registry?
 public enum ChargeType implements StringRepresentable {
-	
+    
     NONE,
     ARROW,
     ROCKET;
-	
+    
     public static final Codec<ChargeType> CODEC = StringRepresentableCodec.fromValues(ChargeType::values);
     
     @Override

@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.codec.list;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.advancement.Advancement;
 import org.spongepowered.api.advancement.AdvancementType;
@@ -170,6 +169,8 @@ import org.spongepowered.api.world.weather.WeatherType;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.block.BlockTypeArchetype;
 import net.hellheim.aerogel.custom.type.item.CustomItemAction;
 import net.hellheim.aerogel.custom.type.item.ItemTypeArchetype;

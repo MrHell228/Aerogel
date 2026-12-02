@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.block.BlockState;
 import org.spongepowered.api.block.BlockType;
 import org.spongepowered.api.registry.DefaultedRegistryType;
@@ -21,6 +20,8 @@ import org.spongepowered.api.util.CopyableBuilder;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.codec.list.RegistryCodecs;
 
 /**

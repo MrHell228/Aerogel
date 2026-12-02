@@ -2,13 +2,13 @@ package net.hellheim.aerogel.common.builder;
 
 import java.util.Objects;
 
-import net.hellheim.aerogel.bridge.AttributeBridge;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.entity.attribute.type.AttributeType;
 import org.spongepowered.api.util.Tristate;
 
+import net.hellheim.aerogel.bridge.AttributeBridge;
 import net.hellheim.aerogel.custom.type.entity.AttributeBuilder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attribute.Sentiment;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 
@@ -74,7 +74,7 @@ public final class AttributeBuilderImpl implements AttributeBuilder {
 		final Attribute attribute = new RangedAttribute(this.tranlationKey, this.defaultValue, this.min, this.max)
 				.setSyncable(false)
 				.setSentiment(this.sentiment);
-        ((AttributeBridge) attribute).aerogel$bridge$setCustom();
-        return (AttributeType) attribute;
+		((AttributeBridge) attribute).aerogel$bridge$setCustom();
+		return (AttributeType) attribute;
 	}
 }

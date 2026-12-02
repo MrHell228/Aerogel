@@ -24,7 +24,7 @@ public interface TypedKeyMap {
 	
 	/**
 	 * Returns whether this {@link TypedKeyMap} contains value for provided {@link TypedKey}.
-	 * 
+	 *
 	 * @param key The key
 	 * @return True if this {@link TypedKeyMap} contains value for provided key
 	 */
@@ -33,7 +33,7 @@ public interface TypedKeyMap {
 	/**
 	 * Returns the value assosiated with provided {@link TypedKey} for this {@link TypedKeyMap},
 	 * or {@link Optional#empty()} if there is no value for key.
-	 * 
+	 *
 	 * @param <T> The type of key
 	 * @param key The key
 	 * @return The value, if available
@@ -44,7 +44,7 @@ public interface TypedKeyMap {
 	 * Returns the value assosiated with provided {@link TypedKey} for this {@link TypedKeyMap}. <br>
 	 * <br>
 	 * If there is no value for key, {@link NoSuchElementException} will be thrown.
-	 * 
+	 *
 	 * @param <T> The type of key
 	 * @param key The key
 	 * @return The value
@@ -55,7 +55,7 @@ public interface TypedKeyMap {
 	/**
 	 * Returns the value assosiated with provided {@link TypedKey} for this {@link TypedKeyMap},
 	 * or <code>defaultValue</code> if there is no value for key.
-	 * 
+	 *
 	 * @param <T> The type of key and default value
 	 * @param key The key
 	 * @param defaultValue The default value
@@ -66,7 +66,7 @@ public interface TypedKeyMap {
 	/**
 	 * Returns the value assosiated with provided {@link TypedKey} for this {@link TypedKeyMap},
 	 * or <code>null</code> if there is no value for key.
-	 * 
+	 *
 	 * @param <T> The type of key
 	 * @param key The key
 	 * @return The value, or null if not set
@@ -78,7 +78,7 @@ public interface TypedKeyMap {
 		/**
 		 * Sets value for the provided {@link TypedKey} for this {@link TypedKeyMap}. <br>
 		 * Returns the previously assosiated value, or {@link Optional#empty()} if there was no value for key.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param value The value
@@ -89,7 +89,7 @@ public interface TypedKeyMap {
 		/**
 		 * Removes provided {@link TypedKey} for this {@link TypedKeyMap}. <br>
 		 * Returns the previously assosiated value, or {@link Optional#empty()} if there was no value for key.
-		 * 
+		 *
 		 * @param <T> The type of key
 		 * @param key The key
 		 * @return Previously assotiated value for key, if present
@@ -99,7 +99,7 @@ public interface TypedKeyMap {
 		/**
 		 * Sets value for the specified {@link TypedKey} for this {@link TypedKeyMap}
 		 * only if provided {@link Optional} is present.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param optValue The optional value
@@ -111,7 +111,7 @@ public interface TypedKeyMap {
 		/**
 		 * If provided {@link Optional} is present, sets its value for the specified {@link TypedKey}. <br>
 		 * If the {@link Optional} is empty, removes provided {@link TypedKey} for this {@link TypedKeyMap}.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param optValue The optionalValue
@@ -152,7 +152,7 @@ public interface TypedKeyMap {
 		
 		/**
 		 * Sets value for the provided {@link TypedKey} for this {@link TypedKeyMap}.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param value The value
@@ -162,7 +162,7 @@ public interface TypedKeyMap {
 		
 		/**
 		 * Removes provided {@link TypedKey} for this {@link TypedKeyMap}. <br>
-		 * 
+		 *
 		 * @param <T> The type of key
 		 * @param key The key
 		 * @return This operator, for chaining
@@ -172,7 +172,7 @@ public interface TypedKeyMap {
 		/**
 		 * Sets value for the specified {@link TypedKey} for this {@link TypedKeyMap}
 		 * only if provided {@link Optional} is present.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param optValue The optional value
@@ -183,7 +183,7 @@ public interface TypedKeyMap {
 		/**
 		 * If provided {@link Optional} is present, sets its value for the specified {@link TypedKey}. <br>
 		 * If the {@link Optional} is empty, removes provided {@link TypedKey} for this {@link TypedKeyMap}.
-		 * 
+		 *
 		 * @param <T> The type of key and value
 		 * @param key The key
 		 * @param optValue The optionalValue
@@ -256,7 +256,7 @@ public interface TypedKeyMap {
 		
 		/**
 		 * Returns the underlying {@link TypedKeyMap} for this {@link TypedKeyMap.Proxy}.
-		 * 
+		 *
 		 * @return The underlying {@link TypedKeyMap}.
 		 */
 		TypedKeyMap context();
@@ -377,10 +377,10 @@ public interface TypedKeyMap {
 		@Override
 		public String toString() {
 			final StringJoiner joiner = new StringJoiner(", ");
-	        for (Map.Entry<TypedKey<?>, Object> entry : this.values.entrySet()) {
-	            joiner.add("\"" + entry.getKey().toString() + "\"=" + entry.getValue().toString());
-	        }
-	        return "Context[" + joiner.toString() + "]";
+			for (Map.Entry<TypedKey<?>, Object> entry : this.values.entrySet()) {
+				joiner.add("\"" + entry.getKey().toString() + "\"=" + entry.getValue().toString());
+			}
+			return "Context[" + joiner.toString() + "]";
 		}
 		
 		public static class Mutable extends Impl implements TypedKeyMap.Mutable {

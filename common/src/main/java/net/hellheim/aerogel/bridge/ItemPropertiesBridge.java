@@ -1,8 +1,8 @@
 package net.hellheim.aerogel.bridge;
 
-import net.hellheim.aerogel.common.util.ItemTypeUtil;
-
 import org.checkerframework.checker.nullness.qual.Nullable;
+
+import net.hellheim.aerogel.common.util.ItemTypeUtil;
 
 public interface ItemPropertiesBridge {
 

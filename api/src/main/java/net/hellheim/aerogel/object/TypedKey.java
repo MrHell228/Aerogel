@@ -25,12 +25,11 @@ public record TypedKey<T>(ResourceKey key, Type type) implements ResourceKeyed, 
 	}
 	
 	public boolean isInstance(final Object value) {
-        return value != null && GenericTypeReflector.erase(this.type).isInstance(value);
+		return value != null && GenericTypeReflector.erase(this.type).isInstance(value);
 	}
 	
 	public T cast(final Object value) {
-		@SuppressWarnings("unchecked")
-		final T casted = (T) value;
+		@SuppressWarnings("unchecked") final T casted = (T) value;
 		return casted;
 	}
 	
@@ -42,8 +41,8 @@ public record TypedKey<T>(ResourceKey key, Type type) implements ResourceKeyed, 
 	@Override
 	public final String toString() {
 		return "TypedKey{" +
-	            "key=" + this.key.toString() +
-	            ", type=" + this.type.toString() +
-	            '}';
+				"key=" + this.key.toString() +
+				", type=" + this.type.toString() +
+				'}';
 	}
 }

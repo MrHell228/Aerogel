@@ -247,7 +247,7 @@ public final class MutableVector4d implements Vectord {
 	@Override
 	public MutableVector4d abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w));
-    }
+	}
 	
 	@Override
 	public MutableVector4d negate() {
@@ -394,9 +394,9 @@ public final class MutableVector4d implements Vectord {
 			return false;
 		} else {
 			return Double.compare(that.x, this.x) == 0
-				&& Double.compare(that.y, this.y) == 0
-				&& Double.compare(that.z, this.z) == 0
-				&& Double.compare(that.w, this.w) == 0;
+					&& Double.compare(that.y, this.y) == 0
+					&& Double.compare(that.z, this.z) == 0
+					&& Double.compare(that.w, this.w) == 0;
 		}
 	}
 	
@@ -438,7 +438,7 @@ public final class MutableVector4d implements Vectord {
 		return MutableVector4d.of(1, 1, 1, 1);
 	}
 	
-	public static  MutableVector4d from(final double n) {
+	public static MutableVector4d from(final double n) {
 		return MutableVector4d.of(n, n, n, n);
 	}
 	

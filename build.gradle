@@ -1,6 +1,6 @@
 subprojects {
 	apply plugin: "java-library"
-	
+
 	repositories {
         maven {
 			name = "sponge"
@@ -16,7 +16,7 @@ subprojects {
 	version = project.plugin_version
 	group = project.plugin_group
 	java.toolchain.languageVersion = JavaLanguageVersion.of(project.java_version)
-	
+
 	compileJava.options.encoding = "UTF-8"
 }
 
@@ -28,11 +28,11 @@ project(":$sub_api") {
 	dependencies {
 		// SpongeAPI
 		api "org.spongepowered:spongeapi:${spongeapi_version}"
-		
+
 		// DataFixerUpper
 		api "com.mojang:datafixerupper:${lib_version_dfu}"
 	}
-	
+
 	base.archivesName = project.plugin_name + "-api"
 }
 
@@ -40,30 +40,30 @@ project(":$sub_common") {
 	//apply plugin: 'com.gradleup.shadow'
 	//apply plugin: 'org.spongepowered.gradle.plugin'
 	//apply plugin: 'org.spongepowered.gradle.vanilla'
-	
+
 	dependencies {
 		// AerogelAPI
 		implementation project(":$sub_api")
-		
+
 		// SpongeCommon
 		api "org.spongepowered:sponge:${sponge_version}"
-		
+
 		// Mixins
 		api "org.spongepowered:mixin:${lib_version_mixin}"
 		api "io.github.llamalad7:mixinextras-common:${lib_version_mixinextras}"
-		
+
 		// Dynamic class creation
 		api "net.bytebuddy:byte-buddy:${lib_version_bytebuddy}"
 	}
-	
+
 	jar {
 		from project(":$sub_api").sourceSets.main.output
-		
+
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
-	
+
 	base.archivesName = project.plugin_name + "-common"
 }
 
@@ -71,16 +71,16 @@ project(":$sub_vanilla") {
 	dependencies {
 		api project(":$sub_common")
 	}
-	
+
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
-		
+
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
-	
+
 	base.archivesName = project.plugin_name + "-vanilla"
 }
 
@@ -88,16 +88,16 @@ project(":$sub_forge") {
 	dependencies {
 		api project(":$sub_common")
 	}
-	
+
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
-		
+
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
-	
+
 	base.archivesName = project.plugin_name + "-forge"
 }
 
@@ -105,15 +105,15 @@ project(":$sub_neoforge") {
 	dependencies {
 		api project(":$sub_common")
 	}
-	
+
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
-		
+
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
 		}
 	}
-	
+
 	base.archivesName = project.plugin_name + "-neoforge"
 }

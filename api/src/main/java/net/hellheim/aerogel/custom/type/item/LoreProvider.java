@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.data.Key;
 import org.spongepowered.api.data.persistence.DataBuilder;
 import org.spongepowered.api.data.value.ListValue;
@@ -16,6 +15,8 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.codec.list.AdventureCodecs;
 import net.hellheim.aerogel.codec.list.DataCodecs;
 import net.hellheim.aerogel.codec.list.RegistryCodecs;

@@ -3,7 +3,6 @@ package net.hellheim.aerogel.common.event.listener.data;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-import net.hellheim.aerogel.Aerogel;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.effect.sound.SoundType;
@@ -12,6 +11,8 @@ import org.spongepowered.common.adventure.SpongeAdventure;
 import org.spongepowered.common.data.provider.DataProviderRegistrator;
 
 import com.google.common.base.Suppliers;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.common.util.Converter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;

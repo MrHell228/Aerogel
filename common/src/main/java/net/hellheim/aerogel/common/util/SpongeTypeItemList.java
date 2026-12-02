@@ -8,10 +8,10 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.google.common.base.Suppliers;
 import org.spongepowered.common.item.recipe.ingredient.SpongeIngredient;
 import org.spongepowered.common.item.recipe.ingredient.SpongeItemList;
 
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Either;
 
 import net.minecraft.core.Holder;
@@ -27,12 +27,12 @@ public final class SpongeTypeItemList extends SpongeItemList {
 	public static final String TYPE_ITEM = "aerogel:item";
 	
 	private final HolderSet<Item> set;
-    private final Supplier<List<ItemStack>> display;
+	private final Supplier<List<ItemStack>> display;
 	
 	public SpongeTypeItemList(final HolderSet<Item> set, final Supplier<List<ItemStack>> display) {
 		super();
 		this.set = set;
-        this.display = Suppliers.memoize(display::get);
+		this.display = Suppliers.memoize(display::get);
 	}
 	
 	public static SpongeIngredient ingredient(final HolderSet<Item> set, final Supplier<List<ItemStack>> display) {
@@ -99,8 +99,8 @@ public final class SpongeTypeItemList extends SpongeItemList {
 		return this.set.contains(stack.typeHolder());
 	}
 
-    @Override
-    public Collection<ItemStack> getItems() {
-        return this.display.get();
-    }
+	@Override
+	public Collection<ItemStack> getItems() {
+		return this.display.get();
+	}
 }

@@ -76,32 +76,34 @@ public final class ExtraCodecs {
 	}
 	
 	public static <P, I> Codec<I> interval(
-		final Codec<P> codec, final String minFieldName, final String maxFieldName,
-		final BiFunction<P, P, DataResult<I>> factory, final Function<I, P> minGetter, final Function<I, P> maxGetter
+			final Codec<P> codec, final String minFieldName, final String maxFieldName,
+			final BiFunction<P, P, DataResult<I>> factory, final Function<I, P> minGetter, final Function<I, P> maxGetter
 	) {
 		return ExtraCodecs.factory().interval(codec, minFieldName, maxFieldName, factory, minGetter, maxGetter);
 	}
 	
 	public static <E> Codec<E> idResolver(
-		final ToIntFunction<? super E> encoder,
-		final IntFunction<? extends @Nullable E> decoder,
-		final int notFoundValue
+			final ToIntFunction<? super E> encoder,
+			final IntFunction<? extends @Nullable E> decoder,
+			final int notFoundValue
 	) {
 		return Codec.INT.flatXmap(
-                id -> Optional.ofNullable(decoder.apply(id))
-                        .map(DataResult::success)
-                        .orElseGet(() -> DataResult.error(() -> "Unknown element id: " + id)),
-                value -> {
-                    int i = encoder.applyAsInt(value);
-                    return i == notFoundValue ? DataResult.error(() -> "Element with unknown id: " + value) : DataResult.success(i);
-                }
-            );
+				id -> Optional.ofNullable(decoder.apply(id))
+						.map(DataResult::success)
+						.orElseGet(() -> DataResult.error(() -> "Unknown element id: " + id)),
+				value -> {
+					int i = encoder.applyAsInt(value);
+					return i == notFoundValue
+							? DataResult.error(() -> "Element with unknown id: " + value)
+							: DataResult.success(i);
+				}
+		);
 	}
 	
 	public static <I, E> Codec<E> idResolver(
-		final Codec<I> idCodec,
-		final Function<? super I, ? extends @Nullable E> idToValue,
-		final Function<? super E, ? extends @Nullable I> valueToId
+			final Codec<I> idCodec,
+			final Function<? super I, ? extends @Nullable E> idToValue,
+			final Function<? super E, ? extends @Nullable I> valueToId
 	) {
 		return idCodec.flatXmap(id -> {
 			E e = idToValue.apply(id);
@@ -125,15 +127,15 @@ public final class ExtraCodecs {
 	}
 	
 	public static <E> Codec<E> overrideLifecycle(
-		final Codec<E> codec,
-		final Function<E, Lifecycle> applyLifecycle,
-		final Function<E, Lifecycle> coApplyLifecycle
+			final Codec<E> codec,
+			final Function<E, Lifecycle> applyLifecycle,
+			final Function<E, Lifecycle> coApplyLifecycle
 	) {
 		return ExtraCodecs.factory().overrideLifecycle(codec, applyLifecycle, coApplyLifecycle);
 	}
 	
 	public static <E> Codec<E> overrideLifecycle(
-		final Codec<E> codec, final Function<E, Lifecycle> lifecycleGetter
+			final Codec<E> codec, final Function<E, Lifecycle> lifecycleGetter
 	) {
 		return ExtraCodecs.factory().overrideLifecycle(codec, lifecycleGetter);
 	}
@@ -210,8 +212,7 @@ public final class ExtraCodecs {
 		return codec.flatXmap(
 				from -> {
 					try {
-						@SuppressWarnings("unchecked")
-						final T to = (T) from;
+						@SuppressWarnings("unchecked") final T to = (T) from;
 						return DataResult.success(to);
 					} catch (final ClassCastException e) {
 						return DataResult.error(e::toString);
@@ -219,8 +220,7 @@ public final class ExtraCodecs {
 				},
 				to -> {
 					try {
-						@SuppressWarnings("unchecked")
-						final F from = (F) to;
+						@SuppressWarnings("unchecked") final F from = (F) to;
 						return DataResult.success(from);
 					} catch (final ClassCastException e) {
 						return DataResult.error(e::toString);
@@ -263,8 +263,8 @@ public final class ExtraCodecs {
 		<T> Codec<T> converter(DynamicOps<T> ops);
 		
 		<P, I> Codec<I> interval(
-			Codec<P> codec, String minFieldName, String maxFieldName,
-			BiFunction<P, P, DataResult<I>> factory, Function<I, P> minGetter, Function<I, P> maxGetter
+				Codec<P> codec, String minFieldName, String maxFieldName,
+				BiFunction<P, P, DataResult<I>> factory, Function<I, P> minGetter, Function<I, P> maxGetter
 		);
 		
 		<E> Codec<E> orCompressed(Codec<E> first, Codec<E> second);
@@ -272,7 +272,7 @@ public final class ExtraCodecs {
 		<E> MapCodec<E> orCompressed(MapCodec<E> first, MapCodec<E> second);
 		
 		<E> Codec<E> overrideLifecycle(
-			Codec<E> codec, Function<E, Lifecycle> applyLifecycle, Function<E, Lifecycle> coApplyLifecycle
+				Codec<E> codec, Function<E, Lifecycle> applyLifecycle, Function<E, Lifecycle> coApplyLifecycle
 		);
 		
 		<E> Codec<E> overrideLifecycle(Codec<E> codec, Function<E, Lifecycle> lifecycleGetter);

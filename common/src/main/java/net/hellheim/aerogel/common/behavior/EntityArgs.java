@@ -1,8 +1,9 @@
 package net.hellheim.aerogel.common.behavior;
 
-import net.hellheim.aerogel.custom.type.entity.EntityBehavior;
 import org.spongepowered.api.entity.living.Living;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
+
+import net.hellheim.aerogel.custom.type.entity.EntityBehavior;
 
 public final class EntityArgs {
 	

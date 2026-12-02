@@ -35,8 +35,8 @@ public class InventoryOperatorImpl implements InventoryOperator {
 	}
 	
 	protected int posToIndex(final int x, final int y) {
-        Validate.isTrue(x <= this.height, "Target inventory height is too small: " + this.height + " < " + x);
-        Validate.isTrue(y <= this.width, "Target inventory width is too small: " + this.width + " < " + y);
+		Validate.isTrue(x <= this.height, "Target inventory height is too small: " + this.height + " < " + x);
+		Validate.isTrue(y <= this.width, "Target inventory width is too small: " + this.width + " < " + y);
 		return x * this.width + y;
 	}
 	

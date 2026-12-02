@@ -4,6 +4,7 @@
   "package": "net.hellheim.aerogel.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "aerogel.EnumStatePropertyValueMixin",
     "core.MappedRegistryAccessor",
     "core.MappedRegistryMixin",
     "core.RegistryMixin",
@@ -11,7 +12,6 @@
     "network.protocol.game.ClientboundUpdateAttributesPacketMixin",
     "server.level.ServerLevelMixin",
     "server.level.ServerPlayerGameModeMixin",
-    "aerogel.EnumStatePropertyValueMixin",
     "world.InteractionResult_SuccessMixin",
     "world.InteractionResult_SwingSourceMixin",
     "world.InteractionResultMixin",

@@ -1,13 +1,13 @@
 package net.hellheim.aerogel.bridge;
 
-import net.hellheim.aerogel.common.util.EntityTypeUtil;
-import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
-import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
-
 import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.entity.Entity;
+
+import net.hellheim.aerogel.common.util.EntityTypeUtil;
+import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
 
 public interface EntityTypeBridge {
 

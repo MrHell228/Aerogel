@@ -7,15 +7,16 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
-import net.hellheim.aerogel.Aerogel;
-import net.hellheim.aerogel.custom.type.entity.EntityDefaultAttributes;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.value.ValueContainer;
 import org.spongepowered.api.entity.EntityCategory;
 import org.spongepowered.api.entity.EntityTypes;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.bridge.EntityTypeBridge;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.type.entity.EntityDefaultAttributes;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeArchetype;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeKeys;
 import net.hellheim.aerogel.mixin.world.entity.EntityType_BuilderAccessor;
@@ -39,12 +40,11 @@ public final class EntityTypeUtil {
 	private static final Supplier<? extends org.spongepowered.api.entity.EntityType<?>> NETWORK_ENTITY = EntityTypes.PIG;
 	
 	public static <E extends Entity> EntityType<E> type(
-		final Class<E> baseClass,
-		final ValueContainer data, final TypedKeyMap context,
-		final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
+			final Class<E> baseClass,
+			final ValueContainer data, final TypedKeyMap context,
+			final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
 	) {
-		@SuppressWarnings("unchecked")
-		final EntityType.Builder<E> builder = EntityType.Builder.of(
+		@SuppressWarnings("unchecked") final EntityType.Builder<E> builder = EntityType.Builder.of(
 				EntityFactoryUtil.create(
 						baseClass,
 						context.getOrElse(EntityTypeKeys.FLAGS, Collections.emptyList()),
@@ -68,8 +68,8 @@ public final class EntityTypeUtil {
 		
 		final EntityType<E> type = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Converter.asVanilla(
 				context.get(EntityTypeKeys.SERIALIZATION_KEY)
-					.orElseGet(() -> Aerogel.key("nosave_" + EntityTypeUtil.NO_SAVE_COUNTER.incrementAndGet()))
-				)));
+						.orElseGet(() -> Aerogel.key("nosave_" + EntityTypeUtil.NO_SAVE_COUNTER.incrementAndGet()))
+		)));
 		
 		((EntityTypeBridge) type).aerogel$bridge$setData(new AdditionalData(
 				EntityTypeUtil.NETWORK_ENTITY.get(),
@@ -84,16 +84,16 @@ public final class EntityTypeUtil {
 	
 	@SuppressWarnings("unchecked")
 	public static org.spongepowered.api.entity.EntityType<?> type(
-		final EntityTypeArchetype archetype,
-		final ValueContainer data, final TypedKeyMap context,
-		final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
+			final EntityTypeArchetype archetype,
+			final ValueContainer data, final TypedKeyMap context,
+			final BehaviorCallbackHolderLogic<org.spongepowered.api.entity.Entity> behavior
 	) {
 		return (org.spongepowered.api.entity.EntityType<?>) EntityTypeUtil.type(
 				(Class<Entity>) archetype.baseClass(), data, context, behavior);
 	}
 	
 	public static <E extends Entity> EntityTypeArchetype archetype(
-		final @Nullable EntityTypeArchetype parent, final Class<E> baseClass
+			final @Nullable EntityTypeArchetype parent, final Class<E> baseClass
 	) {
 		return EntityTypeArchetype.of(Optional.ofNullable(parent), baseClass);
 	}
@@ -134,9 +134,9 @@ public final class EntityTypeUtil {
 	}
 	
 	public record AdditionalData(
-            org.spongepowered.api.entity.EntityType<?> networkType,
-            @Nullable EntityDefaultAttributes attributes
-    ) {
+			org.spongepowered.api.entity.EntityType<?> networkType,
+			@Nullable EntityDefaultAttributes attributes
+	) {
 	}
 	
 	private EntityTypeUtil() {

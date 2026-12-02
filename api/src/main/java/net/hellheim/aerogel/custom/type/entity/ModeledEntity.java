@@ -5,10 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.EntityType;
 import org.spongepowered.api.registry.DefaultedRegistryType;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.ModeledCustomType;
 import net.hellheim.aerogel.resourcepack.Model;
 

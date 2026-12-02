@@ -2,7 +2,6 @@ package net.hellheim.aerogel.custom.behavior.type;
 
 import java.util.Optional;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.block.BlockState;
 import org.spongepowered.api.block.BlockType;
 import org.spongepowered.api.block.BlockTypes;
@@ -22,6 +21,8 @@ import org.spongepowered.api.world.WorldLike;
 import org.spongepowered.api.world.volume.game.PrimitiveGameVolume;
 import org.spongepowered.api.world.volume.game.Region;
 import org.spongepowered.api.world.volume.game.UpdatableVolume;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.behavior.Behavior.SimpleBoolean;
 import net.hellheim.aerogel.custom.behavior.Behavior.SimpleObject;
 import net.hellheim.aerogel.custom.behavior.BehaviorType;

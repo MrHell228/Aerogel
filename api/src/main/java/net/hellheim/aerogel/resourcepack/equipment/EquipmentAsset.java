@@ -6,12 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.codec.list.ExtraCodecs;
 import net.hellheim.aerogel.codec.list.RegistryCodecs;
 

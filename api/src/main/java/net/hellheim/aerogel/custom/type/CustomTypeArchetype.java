@@ -6,10 +6,11 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-import net.hellheim.aerogel.custom.behavior.BehaviorLayer;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.registry.DefaultedRegistryValue;
 import org.spongepowered.api.registry.Registry;
+
+import net.hellheim.aerogel.custom.behavior.BehaviorLayer;
 import net.hellheim.aerogel.custom.type.block.BlockTypeArchetype;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeArchetype;
 import net.hellheim.aerogel.custom.type.item.ItemTypeArchetype;
@@ -81,16 +82,16 @@ public interface CustomTypeArchetype<T, I, A extends CustomTypeArchetype<T, I, A
 	}
 	
 	/**
-	 * Returns the most appropriate known {@link CustomTypeArchetype} for the given <code>type</code>.
+	 * Returns the most appropriate known {@link CustomTypeArchetype} for the given <code>instance</code>.
 	 * 
 	 * @param <I> The type of value instances archetype exists for
 	 * @param <A> The type of archetype
 	 * @param archetypes The known archetypes
 	 * @param baseArchetype The base archetype
-	 * @param type The type
+	 * @param instance The instance
 	 * @return The most specific archetype
 	 */
-	static <I, A extends CustomTypeArchetype.TypeBased<?, I, A>> A forInstance(
+	static <I, A extends CustomTypeArchetype.InstanceBased<?, I, A>> A forInstance(
 		final Registry<A> archetypes, final A baseArchetype, final I instance
 	) {
 		A archetype = baseArchetype;
@@ -133,11 +134,11 @@ public interface CustomTypeArchetype<T, I, A extends CustomTypeArchetype<T, I, A
 	BiConsumer<T, TypedKeyMap.Mutable> cumulativeContextExtractor();
 	
 	/**
-	 * {@link CustomTypeArchetype} of type which {@link I instance}
-	 * logic does not depend on corresponding {@link T type} logic. <br>
+	 * {@link CustomTypeArchetype} for type which {@link I instance}
+	 * logic depend on corresponding {@link T type} logic. <br>
 	 * 
-	 * Usually this means that {@link I instance}s are represented by multiple
-	 * classes while {@link T type}s are represented by single class. <br>
+	 * Usually this means that {@link T type}s are represented by multiple
+	 * classes while {@link I instance}s are represented by single class. <br>
 	 * This results in {@link #baseClass()} representing some subclass of {@link T type}.
 	 * 
 	 * @param <T> The type of the value this archetype is used to build for

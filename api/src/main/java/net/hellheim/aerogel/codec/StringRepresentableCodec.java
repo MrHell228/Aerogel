@@ -21,15 +21,15 @@ public class StringRepresentableCodec<S extends StringRepresentable> implements 
 	private final Codec<S> codec;
 	
 	public StringRepresentableCodec(
-		final Supplier<S[]> values, final Function<String, S> nameLookup, ToIntFunction<S> indexLookup
+			final Supplier<S[]> values, final Function<String, S> nameLookup, ToIntFunction<S> indexLookup
 	) {
 		this.memoized = Suppliers.memoize(values::get);
 		this.codec = ExtraCodecs.orCompressed(
 				Codec.stringResolver(StringRepresentable::serializationString, nameLookup),
 				ExtraCodecs.idResolver(indexLookup,
 						id -> id >= 0 && id < this.memoized.get().length
-						? this.memoized.get()[id] : null, -1)
-				);
+								? this.memoized.get()[id] : null, -1)
+		);
 	}
 	
 	public static <S extends StringRepresentable> StringRepresentableCodec<S> fromValues(final S[] values) {
@@ -38,16 +38,16 @@ public class StringRepresentableCodec<S extends StringRepresentable> implements 
 	
 	public static <S extends StringRepresentable> StringRepresentableCodec<S> fromValues(final Supplier<S[]> values) {
 		final Supplier<S[]> memoized = Suppliers.memoize(values::get);
-        final Supplier<List<S>> memoizedList = Suppliers.memoize(() -> List.of(memoized.get()));
-        
-        final Function<String, S> nameLookup = StringRepresentableCodec.nameLookup(memoized, Function.identity());
-        final ToIntFunction<S> indexLookup = str -> memoizedList.get().indexOf(str);
-        
-        return new StringRepresentableCodec<>(memoized, nameLookup, indexLookup);
-    }
+		final Supplier<List<S>> memoizedList = Suppliers.memoize(() -> List.of(memoized.get()));
+
+		final Function<String, S> nameLookup = StringRepresentableCodec.nameLookup(memoized, Function.identity());
+		final ToIntFunction<S> indexLookup = str -> memoizedList.get().indexOf(str);
+
+		return new StringRepresentableCodec<>(memoized, nameLookup, indexLookup);
+	}
 	
 	public static <S extends StringRepresentable> Function<String, S> nameLookup(
-		final Supplier<S[]> values, final Function<String, String> keyFunction
+			final Supplier<S[]> values, final Function<String, String> keyFunction
 	) {
 		final Supplier<S[]> memoized = Suppliers.memoize(values::get);
 		return key -> {

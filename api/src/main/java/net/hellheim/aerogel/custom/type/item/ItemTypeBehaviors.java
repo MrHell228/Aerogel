@@ -2,9 +2,10 @@ package net.hellheim.aerogel.custom.type.item;
 
 import java.util.function.Predicate;
 
+import org.spongepowered.api.item.inventory.ItemStack;
+
 import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.behavior.Behavior;
-import org.spongepowered.api.item.inventory.ItemStack;
 import net.hellheim.aerogel.custom.behavior.BehaviorType;
 
 public final class ItemTypeBehaviors {

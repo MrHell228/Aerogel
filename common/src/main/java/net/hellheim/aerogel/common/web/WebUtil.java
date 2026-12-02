@@ -9,11 +9,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
 
-public class WebUtil {
+public final class WebUtil {
 	
 	// TODO fix address check for self connection (used by Adventure to hash resource pack)
 	public static boolean isValidConnection(MineConnection connection) {
-		 /*
+		/*
 		final var address = connection.getClient().getInetAddress();
 		final String host = address.getHostAddress();
 		if (host.equals("0:0:0:0:0:0:0:1") || host.equals("127.0.0.1")) {
@@ -42,5 +42,8 @@ public class WebUtil {
 			e.printStackTrace();
 			return null;
 		}
+	}
+	
+	private WebUtil() {
 	}
 }

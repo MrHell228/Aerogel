@@ -1,8 +1,5 @@
 package net.hellheim.aerogel.mixin.world.level.block.state.properties;
 
-import net.hellheim.aerogel.common.factory.StatePropertyValueFactory;
-import net.hellheim.aerogel.resourcepack.block.StatePropertyValue;
-import net.minecraft.world.level.block.state.properties.Property;
 import org.spongepowered.api.state.StateProperty;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Implements;
@@ -10,6 +7,10 @@ import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Intrinsic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+
+import net.hellheim.aerogel.common.factory.StatePropertyValueFactory;
+import net.hellheim.aerogel.resourcepack.block.StatePropertyValue;
+import net.minecraft.world.level.block.state.properties.Property;
 
 @Mixin(Property.Value.class)
 @Implements(@Interface(iface = StatePropertyValue.class, prefix = "value$"))

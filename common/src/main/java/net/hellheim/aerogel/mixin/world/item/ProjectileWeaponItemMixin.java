@@ -1,15 +1,17 @@
 package net.hellheim.aerogel.mixin.world.item;
 
+import java.util.function.Predicate;
+
+import org.spongepowered.asm.mixin.Mixin;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
 import net.hellheim.aerogel.common.behavior.CommonArgs;
 import net.hellheim.aerogel.custom.type.item.ItemTypeBehaviors;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import org.spongepowered.asm.mixin.Mixin;
-
-import java.util.function.Predicate;
 
 @Mixin(ProjectileWeaponItem.class)
 public abstract class ProjectileWeaponItemMixin extends ItemMixin {

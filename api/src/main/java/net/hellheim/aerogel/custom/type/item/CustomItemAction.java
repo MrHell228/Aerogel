@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.custom.type.item;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.data.type.ItemAction;
 import org.spongepowered.api.entity.living.Living;
@@ -8,6 +7,8 @@ import org.spongepowered.api.item.inventory.ItemStackLike;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 
 import com.mojang.serialization.MapCodec;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.proxy.solid.codec.MapCodecProxy;
 
 public interface CustomItemAction extends ItemAction {

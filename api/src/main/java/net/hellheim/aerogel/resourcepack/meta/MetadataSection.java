@@ -95,22 +95,22 @@ public interface MetadataSection extends MetadataSectionLike {
 	}
 	
 	private static Codec<Map<String, MetadataSection>> mapCodec(
-		final BiMap<String, Codec<? extends MetadataSection>> idMapper
+			final BiMap<String, Codec<? extends MetadataSection>> idMapper
 	) {
 		return Codec.dispatchedMap(Codec.STRING, idMapper::get);
 	}
 	
 	private static Codec<List<MetadataSection>> codec(
-		final BiMap<String, Codec<? extends MetadataSection>> idMapper,
-		final Codec<Map<String, MetadataSection>> mapCodec
+			final BiMap<String, Codec<? extends MetadataSection>> idMapper,
+			final Codec<Map<String, MetadataSection>> mapCodec
 	) {
 		return mapCodec.xmap(
 				map -> List.<MetadataSection>copyOf(map.values()),
 				list -> list.stream().collect(Collectors.toUnmodifiableMap(
 						section -> idMapper.inverse().get(section.codec()),
 						Function.identity()
-						))
-				);
+				))
+		);
 	}
 	
 	@Override
@@ -120,7 +120,10 @@ public interface MetadataSection extends MetadataSectionLike {
 	
 	Codec<? extends MetadataSection> codec();
 	
-	record Pack(PackType type, Component description, InclusiveRange<PackFormat> supportedFormats) implements MetadataSection {
+	record Pack(PackType type,
+				Component description,
+				InclusiveRange<PackFormat> supportedFormats) implements MetadataSection {
+
 		public static final Codec<Pack> CODEC_CLIENT = Pack.codec(PackType::client);
 		public static final Codec<Pack> CODEC_SERVER = Pack.codec(PackType::server);
 		
@@ -133,8 +136,8 @@ public interface MetadataSection extends MetadataSectionLike {
 		private static Codec<Pack> codec(final Supplier<PackType> type) {
 			return Codec.lazyInitialized(() -> RecordCodecBuilder.create(
 					instance -> instance.group(
-							AdventureCodecs.COMPONENT.fieldOf("description").forGetter(Pack::description),
-							PackFormat.packCodec(type.get()).forGetter(Pack::supportedFormats))
+									AdventureCodecs.COMPONENT.fieldOf("description").forGetter(Pack::description),
+									PackFormat.packCodec(type.get()).forGetter(Pack::supportedFormats))
 							.apply(instance, (description, supportedFormats) -> new Pack(type.get(), description, supportedFormats))));
 		}
 		
@@ -157,8 +160,8 @@ public interface MetadataSection extends MetadataSectionLike {
 		private static Codec<Overlays> codec(final Supplier<PackType> type) {
 			return Codec.lazyInitialized(() -> RecordCodecBuilder.create(
 					instance -> instance.group(
-							OverlayEntry.codec(type.get()).fieldOf("entries").forGetter(Overlays::overlays))
-					.apply(instance, overlays -> new Overlays(type.get(), overlays))));
+									OverlayEntry.codec(type.get()).fieldOf("entries").forGetter(Overlays::overlays))
+							.apply(instance, overlays -> new Overlays(type.get(), overlays))));
 		}
 		
 		public List<String> overlaysForVersion(final PackFormat version) {
@@ -179,7 +182,7 @@ public interface MetadataSection extends MetadataSectionLike {
 		public static final Codec<Villager> CODEC = RecordCodecBuilder.create(
 				instance -> instance.group(
 						VillagerHat.CODEC.optionalFieldOf("hat", VillagerHat.NONE).forGetter(Villager::hat)
-						).apply(instance, Villager::new));
+				).apply(instance, Villager::new));
 		
 		public Villager(final VillagerHat hat) {
 			this.hat = Objects.requireNonNull(hat, "hat");
@@ -196,7 +199,7 @@ public interface MetadataSection extends MetadataSectionLike {
 		public static final Codec<Gui> CODEC = RecordCodecBuilder.create(
 				instance -> instance.group(
 						GuiScaling.CODEC.optionalFieldOf("scaling", GuiScaling.DEFAULT).forGetter(Gui::scaling)
-						).apply(instance, Gui::new)
+				).apply(instance, Gui::new)
 		);
 		
 		public Gui(final GuiScaling scaling) {
@@ -210,14 +213,14 @@ public interface MetadataSection extends MetadataSectionLike {
 	}
 	
 	record Texture(boolean blur, boolean clamp) implements MetadataSection, MetadataSectionLike.ClientSection {
-	    
+
 		public static final boolean DEFAULT_BLUR = false;
 		public static final boolean DEFAULT_CLAMP = false;
 		public static final Codec<Texture> CODEC = RecordCodecBuilder.create(
 				instance -> instance.group(
 						Codec.BOOL.optionalFieldOf("blur", Texture.DEFAULT_BLUR).forGetter(Texture::blur),
 						Codec.BOOL.optionalFieldOf("clamp", Texture.DEFAULT_CLAMP).forGetter(Texture::clamp)
-						).apply(instance, Texture::new));
+				).apply(instance, Texture::new));
 		
 		public Texture(final boolean blur, final boolean clamp) {
 			this.blur = blur;
@@ -231,9 +234,9 @@ public interface MetadataSection extends MetadataSectionLike {
 	}
 	
 	record Animation(
-		Optional<Integer> width, Optional<Integer> height,
-		int frameTime, boolean interpolate,
-		List<AnimationFrame> frames
+			Optional<Integer> width, Optional<Integer> height,
+			int frameTime, boolean interpolate,
+			List<AnimationFrame> frames
 	) implements MetadataSection, MetadataSectionLike.ClientSection {
 		
 		public static final int DEFAULT_FRAME_TIME = 1;
@@ -245,12 +248,12 @@ public interface MetadataSection extends MetadataSectionLike {
 						ExtraCodecs.POSITIVE_INT.optionalFieldOf("frametime", Animation.DEFAULT_FRAME_TIME).forGetter(Animation::frameTime),
 						Codec.BOOL.optionalFieldOf("interpolate", Animation.DEFAULT_INTERPOLATE).forGetter(Animation::interpolate),
 						AnimationFrame.CODEC.listOf().optionalFieldOf("frames", List.of()).forGetter(Animation::frames)
-						).apply(instance, Animation::new));
+				).apply(instance, Animation::new));
 		
 		public Animation(
-			final Optional<Integer> width, final Optional<Integer> height,
-			final int frameTime, final boolean interpolate,
-			final List<AnimationFrame> frames
+				final Optional<Integer> width, final Optional<Integer> height,
+				final int frameTime, final boolean interpolate,
+				final List<AnimationFrame> frames
 		) {
 			Objects.requireNonNull(width, "width").ifPresent(Animation::checkWidth);
 			Objects.requireNonNull(height, "height").ifPresent(Animation::checkHeight);
@@ -367,8 +370,8 @@ public interface MetadataSection extends MetadataSectionLike {
 		
 		public static final Codec<Filter> CODEC = RecordCodecBuilder.create(
 				instance -> instance.group(
-						Codec.list(KeyPattern.CODEC).fieldOf("block").forGetter(Filter::patterns))
-				.apply(instance, Filter::new));
+								Codec.list(KeyPattern.CODEC).fieldOf("block").forGetter(Filter::patterns))
+						.apply(instance, Filter::new));
 		
 		public Filter(final List<KeyPattern> patterns) {
 			this.patterns = List.copyOf(patterns);

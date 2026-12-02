@@ -47,14 +47,14 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 					AdventureCodecsFactory.BOSS_BAR_COLOR.fieldOf("color").forGetter(BossBar::color),
 					AdventureCodecsFactory.BOSS_BAR_OVERLAY.fieldOf("overlay").forGetter(BossBar::overlay),
 					ExtraCodecs.setOf(AdventureCodecsFactory.BOSS_BAR_FLAG).optionalFieldOf("flags", Set.of()).forGetter(BossBar::flags)
-					).apply(instance, BossBar::bossBar));
+			).apply(instance, BossBar::bossBar));
 	
 	public static final Codec<Book> BOOK = RecordCodecBuilder.create(
 			instance -> instance.group(
 					AdventureCodecsFactory.COMPONENT.fieldOf("title").forGetter(Book::title),
 					AdventureCodecsFactory.COMPONENT.fieldOf("author").forGetter(Book::author),
 					AdventureCodecsFactory.COMPONENT.listOf().optionalFieldOf("pages", List.of()).forGetter(Book::pages)
-					).apply(instance, Book::book));
+			).apply(instance, Book::book));
 	
 	@Override
 	public Codec<NamedTextColor> namedTextColor() {
@@ -160,7 +160,7 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 				SpongeAdventure.asAdventure(itemRegistry.getKey(info.item().value())),
 				info.count(),
 				SpongeAdventure.asAdventure(info.components())
-				);
+		);
 	}
 	
 	private static ShowEntity asAdventure(final EntityTooltipInfo info) {
@@ -169,7 +169,7 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 				SpongeAdventure.asAdventure(entityTypeRegistry.getKey(info.type)),
 				info.uuid,
 				SpongeAdventure.asAdventure(info.name)
-				);
+		);
 	}
 	
 	private static HoverEvent.Action<?> asAdventure(final net.minecraft.network.chat.HoverEvent.Action action) {
@@ -181,7 +181,7 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 			return HoverEvent.Action.SHOW_ENTITY;
 		}
 		
-        throw new IllegalArgumentException(action.toString());
+		throw new IllegalArgumentException(action.toString());
 	}
 	
 	private static ClickEvent asAdventure(final net.minecraft.network.chat.ClickEvent event) {
@@ -195,7 +195,7 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 				itemRegistry.getValue(SpongeAdventure.asVanilla(info.item())).builtInRegistryHolder(),
 				info.count(),
 				SpongeAdventure.asVanilla(info.dataComponents())
-				));
+		));
 	}
 	
 	private static EntityTooltipInfo asVanilla(final ShowEntity info) {
@@ -204,6 +204,6 @@ public final class AdventureCodecsFactory implements AdventureCodecs.Factory {
 				entityTypeRegistry.getValue(SpongeAdventure.asVanilla(info.type())),
 				info.id(),
 				SpongeAdventure.asVanillaNullable(info.name())
-				);
+		);
 	}
 }

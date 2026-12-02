@@ -235,7 +235,7 @@ public final class MutableVector3d implements Vectord {
 	@Override
 	public MutableVector3d abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z));
-    }
+	}
 	
 	@Override
 	public MutableVector3d negate() {
@@ -355,8 +355,8 @@ public final class MutableVector3d implements Vectord {
 			return false;
 		} else {
 			return Double.compare(that.x, this.x) == 0
-				&& Double.compare(that.y, this.y) == 0
-				&& Double.compare(that.z, this.z) == 0;
+					&& Double.compare(that.y, this.y) == 0
+					&& Double.compare(that.z, this.z) == 0;
 		}
 	}
 	
@@ -393,7 +393,7 @@ public final class MutableVector3d implements Vectord {
 		return MutableVector3d.of(1, 1, 1);
 	}
 	
-	public static  MutableVector3d from(final double n) {
+	public static MutableVector3d from(final double n) {
 		return MutableVector3d.of(n, n, n);
 	}
 	

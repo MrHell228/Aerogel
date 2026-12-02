@@ -14,12 +14,12 @@ public interface ImmutableDataManipulatorProxy extends DataManipulatorProxy, Dat
 	@Override
 	default <E> Immutable with(final Key<? extends Value<E>> key, final E value) {
 		return this.getAsData().with(key, value);
-    }
+	}
 	
 	@Override
 	default Immutable without(final Key<?> key) {
 		return this.getAsData().without(key);
-    }
+	}
 	
 	@Override
 	default <E> Immutable with(final Value<E> value) {

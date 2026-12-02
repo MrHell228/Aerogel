@@ -1,19 +1,19 @@
 package net.hellheim.aerogel.bridge;
 
-import net.minecraft.core.Holder;
-import net.minecraft.world.item.Item;
+import java.util.function.Function;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.PolyNull;
 
-import java.util.function.Function;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
 
 public interface FakeableNetworkValueBridge {
 	
 	static Holder<Item> asNetworkItemHolder(final Holder<Item> holder) {
 		return FakeableNetworkValueBridge.asNetworkHolder(holder, Item::builtInRegistryHolder);
 	}
-
+    
     static <V> @PolyNull Holder<V> asNetworkHolder(final Holder<V> holder, final Function<V, @PolyNull Holder<V>> holderProvider) {
         final V value = holder.value();
         final V networkValue = FakeableNetworkValueBridge.asNetworkValue(value);
@@ -21,7 +21,7 @@ public interface FakeableNetworkValueBridge {
                 ? holder
                 : holderProvider.apply(networkValue);
     }
-
+    
     @SuppressWarnings("unchecked")
 	static <V> @PolyNull V asNetworkValue(final @PolyNull V value) {
         if (value instanceof final FakeableNetworkValueBridge bridge) {
@@ -32,10 +32,11 @@ public interface FakeableNetworkValueBridge {
         }
         return value;
     }
-
+    
     static boolean isNetworkFaked(final Object value) {
         return FakeableNetworkValueBridge.asNetworkValue(value) != value;
     }
-
-    @Nullable Object aerogel$bridge$asNetworkValue();
+    
+    @Nullable
+    Object aerogel$bridge$asNetworkValue();
 }

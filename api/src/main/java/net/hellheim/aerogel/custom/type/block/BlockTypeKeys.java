@@ -3,7 +3,6 @@ package net.hellheim.aerogel.custom.type.block;
 import java.util.List;
 import java.util.Set;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.block.BlockSoundGroup;
 import org.spongepowered.api.block.BlockState;
@@ -15,6 +14,7 @@ import org.spongepowered.api.map.color.MapColorType;
 import org.spongepowered.api.state.StateProperty;
 
 import io.leangen.geantyref.TypeToken;
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.object.TypedKey;
 import net.hellheim.aerogel.resourcepack.block.StatePropertyValue;
 

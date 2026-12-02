@@ -1,18 +1,18 @@
 package net.hellheim.aerogel.common.util;
 
-import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
-import net.minecraft.core.IdMap;
-import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.google.common.base.Suppliers;
+
+import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
+import net.minecraft.core.IdMap;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class NetworkUtil {
 	

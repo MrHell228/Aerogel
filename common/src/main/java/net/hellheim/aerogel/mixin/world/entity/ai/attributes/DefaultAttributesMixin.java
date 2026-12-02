@@ -1,19 +1,7 @@
 package net.hellheim.aerogel.mixin.world.entity.ai.attributes;
 
-import com.google.common.collect.ImmutableMap;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.hellheim.aerogel.bridge.EntityTypeBridge;
-import net.hellheim.aerogel.common.event.ModifyRegistryValueEventImpl;
-import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.common.util.EntityTypeUtil;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import java.util.Map;
+
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.Game;
 import org.spongepowered.api.Sponge;
@@ -25,7 +13,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Map;
+import com.google.common.collect.ImmutableMap;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import net.hellheim.aerogel.bridge.EntityTypeBridge;
+import net.hellheim.aerogel.common.event.ModifyRegistryValueEventImpl;
+import net.hellheim.aerogel.common.util.Converter;
+import net.hellheim.aerogel.common.util.EntityTypeUtil;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
 @Mixin(DefaultAttributes.class)
 public abstract class DefaultAttributesMixin {

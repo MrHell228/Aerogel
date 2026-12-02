@@ -284,7 +284,7 @@ public final class MutableVector3l implements Vectorl {
 	@Override
 	public MutableVector3l abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z));
-    }
+	}
 	
 	@Override
 	public MutableVector3l negate() {
@@ -411,8 +411,8 @@ public final class MutableVector3l implements Vectorl {
 			return false;
 		} else {
 			return that.x == this.x
-				&& that.y == this.y
-				&& that.z == this.z;
+					&& that.y == this.y
+					&& that.z == this.z;
 		}
 	}
 	
@@ -449,7 +449,7 @@ public final class MutableVector3l implements Vectorl {
 		return MutableVector3l.of(1, 1, 1);
 	}
 	
-	public static  MutableVector3l from(final double n) {
+	public static MutableVector3l from(final double n) {
 		return MutableVector3l.from(GenericMath.floorl(n));
 	}
 	

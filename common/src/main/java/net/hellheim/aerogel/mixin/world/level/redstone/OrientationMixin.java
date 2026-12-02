@@ -1,15 +1,16 @@
 package net.hellheim.aerogel.mixin.world.level.redstone;
 
-import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behavior.util.SignalBias;
-import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
-import net.minecraft.world.level.redstone.Orientation;
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import java.util.List;
-import java.util.stream.Stream;
+import net.hellheim.aerogel.common.util.Converter;
+import net.hellheim.aerogel.custom.behavior.util.SignalBias;
+import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
+import net.minecraft.world.level.redstone.Orientation;
 
 @Mixin(Orientation.class)
 public abstract class OrientationMixin implements SignalOrientation {

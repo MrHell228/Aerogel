@@ -16,9 +16,9 @@ public interface MutableDataManipulatorProxy extends DataManipulatorProxy, DataM
 	DataManipulator.Mutable getAsData();
 	
 	@Override
-    default DataManipulator.Mutable copyFrom(final ValueContainer valueContainer, final Predicate<Key<?>> predicate) {
-        return this.getAsData().copyFrom(valueContainer, predicate);
-    }
+	default DataManipulator.Mutable copyFrom(final ValueContainer valueContainer, final Predicate<Key<?>> predicate) {
+		return this.getAsData().copyFrom(valueContainer, predicate);
+	}
 	
 	@Override
 	default DataManipulator.Mutable copyFrom(final ValueContainer valueContainer, final MergeFunction overlap, final Predicate<Key<?>> predicate) {

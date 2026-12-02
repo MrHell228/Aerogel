@@ -240,7 +240,7 @@ public final class MutableVector2l implements Vectorl {
 	@Override
 	public MutableVector2l abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y));
-    }
+	}
 	
 	@Override
 	public MutableVector2l negate() {
@@ -366,7 +366,7 @@ public final class MutableVector2l implements Vectorl {
 			return false;
 		} else {
 			return that.x == this.x
-				&& that.y == this.y;
+					&& that.y == this.y;
 		}
 	}
 	
@@ -396,7 +396,7 @@ public final class MutableVector2l implements Vectorl {
 		return MutableVector2l.of(1, 1);
 	}
 	
-	public static  MutableVector2l from(final double n) {
+	public static MutableVector2l from(final double n) {
 		return MutableVector2l.from(GenericMath.floorl(n));
 	}
 	

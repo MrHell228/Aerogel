@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.custom.type.entity;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.entity.living.Agent;
@@ -10,6 +9,8 @@ import org.spongepowered.api.entity.living.PathfinderAgent;
 import org.spongepowered.api.registry.DefaultedRegistryReference;
 import org.spongepowered.api.registry.Registry;
 import org.spongepowered.api.registry.RegistryKey;
+
+import net.hellheim.aerogel.Aerogel;
 
 public final class EntityArchetypes {
 	

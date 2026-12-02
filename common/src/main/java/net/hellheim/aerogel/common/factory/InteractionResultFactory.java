@@ -6,8 +6,8 @@ import java.util.Optional;
 import org.spongepowered.api.item.inventory.ItemStack;
 
 import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behavior.util.SwingType;
 import net.hellheim.aerogel.custom.behavior.util.InteractionResult.Success;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
 import net.minecraft.world.InteractionResult;
 
 public final class InteractionResultFactory implements net.hellheim.aerogel.custom.behavior.util.InteractionResult.Factory {

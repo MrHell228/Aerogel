@@ -299,7 +299,7 @@ public final class MutableVector3f implements Vectorf {
 	@Override
 	public MutableVector3f abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z));
-    }
+	}
 	
 	@Override
 	public MutableVector3f negate() {
@@ -435,8 +435,8 @@ public final class MutableVector3f implements Vectorf {
 			return false;
 		} else {
 			return Float.compare(that.x, this.x) == 0
-				&& Float.compare(that.y, this.y) == 0
-				&& Float.compare(that.z, this.z) == 0;
+					&& Float.compare(that.y, this.y) == 0
+					&& Float.compare(that.z, this.z) == 0;
 		}
 	}
 	
@@ -473,7 +473,7 @@ public final class MutableVector3f implements Vectorf {
 		return MutableVector3f.of(1, 1, 1);
 	}
 	
-	public static  MutableVector3f from(final double n) {
+	public static MutableVector3f from(final double n) {
 		return MutableVector3f.from((float) n);
 	}
 	

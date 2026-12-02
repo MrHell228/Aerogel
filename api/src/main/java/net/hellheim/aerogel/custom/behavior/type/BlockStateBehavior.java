@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-import net.hellheim.aerogel.custom.behavior.Behavior;
 import org.spongepowered.api.block.BlockState;
 import org.spongepowered.api.block.BlockType;
 import org.spongepowered.api.data.type.HandType;
@@ -22,6 +21,8 @@ import org.spongepowered.api.world.volume.Volume;
 import org.spongepowered.api.world.volume.game.Region;
 import org.spongepowered.api.world.volume.game.UpdatableVolume;
 import org.spongepowered.math.vector.Vector3i;
+
+import net.hellheim.aerogel.custom.behavior.Behavior;
 import net.hellheim.aerogel.custom.behavior.BehaviorArgs;
 import net.hellheim.aerogel.custom.behavior.util.HitResult;
 import net.hellheim.aerogel.custom.behavior.util.InteractionResult;

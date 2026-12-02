@@ -1,7 +1,12 @@
 package net.hellheim.aerogel.mixin.server.level;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
 import net.hellheim.aerogel.common.AerogelPlugin;
 import net.minecraft.core.BlockPos;
@@ -18,9 +23,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {

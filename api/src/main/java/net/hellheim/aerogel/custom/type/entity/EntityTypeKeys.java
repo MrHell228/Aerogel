@@ -3,7 +3,6 @@ package net.hellheim.aerogel.custom.type.entity;
 import java.util.List;
 import java.util.Set;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.EntityCategory;
 import org.spongepowered.api.entity.EntityType;
@@ -13,6 +12,7 @@ import org.spongepowered.api.entity.attribute.AttributeHolder;
 import org.spongepowered.api.entity.living.Agent;
 
 import io.leangen.geantyref.TypeToken;
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.entity.goal.GoalTemplate;
 import net.hellheim.aerogel.object.TypedKey;
 

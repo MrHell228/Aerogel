@@ -5,6 +5,6 @@ import java.util.function.DoubleUnaryOperator;
 public interface AttributeBridge {
 	
 	void aerogel$bridge$modifyBase(DoubleUnaryOperator modifier);
-
-    void aerogel$bridge$setCustom();
+	
+	void aerogel$bridge$setCustom();
 }

@@ -1,16 +1,17 @@
 package net.hellheim.aerogel.mixin.world.entity;
 
+import java.util.List;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+
 import net.hellheim.aerogel.custom.behavior.BehaviorHolder;
 import net.hellheim.aerogel.custom.type.entity.EntityDisplay;
 import net.hellheim.aerogel.custom.type.entity.EntityExtension;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
-
-import java.util.List;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityExtension, BehaviorHolder.Defaulted {
@@ -40,8 +41,8 @@ public abstract class EntityMixin implements EntityExtension, BehaviorHolder.Def
             //serverLevel.broadcastEntityEvent((Entity) this, action).getChunkSource().broadcast();
         }
         //this.level.getChunkSource().
-    	// TODO Auto-generated method stub
-    	
+        // TODO Auto-generated method stub
+
     }
 
     // TODO redirect Block methods in getBlockSpeedFactor & getBlockJumpFactor to BlockStateBaseBridge

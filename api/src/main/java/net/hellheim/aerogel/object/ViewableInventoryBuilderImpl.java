@@ -21,7 +21,9 @@ import org.spongepowered.math.vector.Vector2i;
 import org.spongepowered.plugin.PluginContainer;
 
 import net.hellheim.aerogel.object.InventoryDecorator.Sized;
-import net.hellheim.aerogel.object.ViewableInventoryBuilder.*;
+import net.hellheim.aerogel.object.ViewableInventoryBuilder.SizedDummyStep;
+import net.hellheim.aerogel.object.ViewableInventoryBuilder.SizedStructureStep;
+import net.hellheim.aerogel.object.ViewableInventoryBuilder.TypeStep;
 import net.hellheim.aerogel.proxy.solid.item.IItemProxy;
 
 public class ViewableInventoryBuilderImpl extends InventoryOperatorImpl implements ViewableInventoryBuilder, TypeStep, SizedStructureStep, SizedDummyStep {

@@ -28,25 +28,25 @@ public final class StatePropertyValueFactory implements StatePropertyValue.Facto
 	
 	@SuppressWarnings("unchecked")
 	public static <T extends Comparable<T>> Property.Value<T> ofRawVanilla(
-		final Property<T> property, final Object value
+			final Property<T> property, final Object value
 	) {
 		return property.value((T) value);
 	}
 	
 	// Copied over from Sponge's StateHolderMixin_API
 
-    @SuppressWarnings("unchecked")
+	@SuppressWarnings("unchecked")
 	public static <ApiT extends Comparable<ApiT>, T extends Comparable<?>> ApiT mapToApi(final T value) {
-    	return (ApiT) switch (value) {
-	    	case final Direction.Axis axis -> AxisUtil.getFor(axis);
-	    	case final Direction dir -> DirectionUtil.getFor(dir);
-	    	case final BedPart bedPart -> PortionTypeUtil.getFor(bedPart);
-	    	case final DoubleBlockHalf half -> PortionTypeUtil.getFor(half);
-	    	default -> value;
-    	};
+		return (ApiT) switch (value) {
+			case final Direction.Axis axis -> AxisUtil.getFor(axis);
+			case final Direction dir -> DirectionUtil.getFor(dir);
+			case final BedPart bedPart -> PortionTypeUtil.getFor(bedPart);
+			case final DoubleBlockHalf half -> PortionTypeUtil.getFor(half);
+			default -> value;
+		};
 	}
 
-	@SuppressWarnings({ "unchecked", "unlikely-arg-type" })
+	@SuppressWarnings({"unchecked", "unlikely-arg-type"})
 	public static <ApiT extends Comparable<ApiT>, T extends Comparable<T>, V extends T> V mapFromApi(
 			final StateProperty<ApiT> stateProperty, final ApiT value) {
 		return (V) switch (value) {

@@ -1,9 +1,10 @@
 package net.hellheim.aerogel.custom.type.item;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.block.BlockType;
 import org.spongepowered.api.item.ItemType;
+
+import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.object.TypedKey;
 
 /**

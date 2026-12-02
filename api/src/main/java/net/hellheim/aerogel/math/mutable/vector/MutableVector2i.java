@@ -240,7 +240,7 @@ public final class MutableVector2i implements Vectori {
 	@Override
 	public MutableVector2i abs() {
 		return this.set(Math.abs(this.x), Math.abs(this.y));
-    }
+	}
 	
 	@Override
 	public MutableVector2i negate() {
@@ -366,7 +366,7 @@ public final class MutableVector2i implements Vectori {
 			return false;
 		} else {
 			return that.x == this.x
-				&& that.y == this.y;
+					&& that.y == this.y;
 		}
 	}
 	
@@ -396,7 +396,7 @@ public final class MutableVector2i implements Vectori {
 		return MutableVector2i.of(1, 1);
 	}
 	
-	public static  MutableVector2i from(final double n) {
+	public static MutableVector2i from(final double n) {
 		return MutableVector2i.from(GenericMath.floor(n));
 	}
 	

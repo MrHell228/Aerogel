@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.common.event.listener;
 
-import net.hellheim.aerogel.custom.behavior.type.BlockStateBehaviors;
 import org.spongepowered.api.Server;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.event.Listener;
@@ -15,6 +14,7 @@ import net.hellheim.aerogel.common.event.RegisterBehaviorDataEventImpl;
 import net.hellheim.aerogel.common.util.BucketUtil;
 import net.hellheim.aerogel.common.util.Converter;
 import net.hellheim.aerogel.custom.behavior.BehaviorManager;
+import net.hellheim.aerogel.custom.behavior.type.BlockStateBehaviors;
 import net.hellheim.aerogel.custom.type.item.ItemTypeExtension;
 import net.hellheim.aerogel.event.RegisterBehaviorDataEvent;
 import net.hellheim.aerogel.mixin.world.level.block.state.BlockBehaviourAccessor;

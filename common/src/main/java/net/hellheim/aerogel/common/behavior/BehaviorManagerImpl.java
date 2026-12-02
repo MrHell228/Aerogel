@@ -6,8 +6,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-import net.hellheim.aerogel.custom.behavior.Behavior;
 import org.checkerframework.checker.nullness.qual.Nullable;
+
+import net.hellheim.aerogel.custom.behavior.Behavior;
 import net.hellheim.aerogel.custom.behavior.BehaviorManager;
 import net.hellheim.aerogel.custom.behavior.BehaviorType;
 
@@ -55,7 +56,7 @@ public final class BehaviorManagerImpl implements BehaviorManager {
 		return (BehaviorRegistration<H>) this.registrations.computeIfAbsent(behaviorHolder, BehaviorRegistrationImpl::new);
 	}
 	
-	private final class BehaviorRegistrationImpl<H> implements BehaviorRegistration<H> {
+	private static final class BehaviorRegistrationImpl<H> implements BehaviorRegistration<H> {
 		
 		private final Class<H> behaviorHolder;
 		private final Map<BehaviorType<?>, Function<H, @Nullable Behavior<?, ?>>> behaviorProviders;

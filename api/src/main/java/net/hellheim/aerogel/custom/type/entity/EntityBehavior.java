@@ -1,8 +1,9 @@
 package net.hellheim.aerogel.custom.type.entity;
 
-import net.hellheim.aerogel.custom.behavior.Behavior;
 import org.spongepowered.api.entity.living.Living;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
+
+import net.hellheim.aerogel.custom.behavior.Behavior;
 import net.hellheim.aerogel.custom.behavior.BehaviorArgs;
 
 @FunctionalInterface

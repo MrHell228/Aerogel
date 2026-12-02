@@ -1,11 +1,12 @@
 package net.hellheim.aerogel.mixin.world.item;
 
-import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.BlockItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.BlockItem;
 
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin {

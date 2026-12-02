@@ -1,18 +1,20 @@
 package net.hellheim.aerogel.mixin.world.level.chunk;
 
+import java.util.function.UnaryOperator;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.hellheim.aerogel.common.util.NetworkUtil;
 import net.minecraft.core.IdMap;
 import net.minecraft.world.level.chunk.HashMapPalette;
 import net.minecraft.world.level.chunk.LinearPalette;
 import net.minecraft.world.level.chunk.Palette;
 import net.minecraft.world.level.chunk.SingleValuePalette;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-
-import java.util.function.UnaryOperator;
 
 @Mixin({HashMapPalette.class, LinearPalette.class, SingleValuePalette.class})
 public abstract class Palette_TraitMixin<T> implements Palette<T> {

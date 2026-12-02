@@ -10,7 +10,7 @@ public enum TimeSource implements StringRepresentable {
     RANDOM,
     DAYTIME,
     MOON_PHASE;
-	
+    
     public static final Codec<TimeSource> CODEC = StringRepresentableCodec.fromValues(TimeSource::values);
     
     @Override

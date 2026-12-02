@@ -1,9 +1,9 @@
 package net.hellheim.aerogel.bridge;
 
+import java.util.function.IntSupplier;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
-
-import java.util.function.IntSupplier;
 
 public interface ScaffoldingBlockBridge {
 

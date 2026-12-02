@@ -35,7 +35,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	static Trident triden() {
-		 return Trident.INSTANCE;
+		return Trident.INSTANCE;
 	}
 	
 	static Shield shield() {
@@ -123,6 +123,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Conduit() implements SpecialModel {
+
 		public static final Conduit INSTANCE = new Conduit();
 		public static final MapCodec<Conduit> CODEC = MapCodec.unit(INSTANCE);
 		
@@ -133,6 +134,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record DecoratedPot() implements SpecialModel {
+
 		public static final DecoratedPot INSTANCE = new DecoratedPot();
 		public static final MapCodec<DecoratedPot> CODEC = MapCodec.unit(INSTANCE);
 		
@@ -143,6 +145,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Trident() implements SpecialModel {
+
 		public static final Trident INSTANCE = new Trident();
 		public static final MapCodec<Trident> CODEC = MapCodec.unit(INSTANCE);
 		
@@ -153,6 +156,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Shield() implements SpecialModel {
+
 		public static final Shield INSTANCE = new Shield();
 		public static final MapCodec<Shield> CODEC = MapCodec.unit(INSTANCE);
 		
@@ -163,10 +167,11 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Banner(DyeColor base) implements SpecialModel {
+
 		public static final MapCodec<Banner> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						StringRepresentableCodecs.DYE_COLOR.fieldOf("color").forGetter(Banner::base)
-						).apply(instance, Banner::new));
+				).apply(instance, Banner::new));
 		
 		public Banner(final DyeColor base) {
 			this.base = Objects.requireNonNull(base, "base");
@@ -179,10 +184,11 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Bed(ResourceKey texture) implements SpecialModel {
+
 		public static final MapCodec<Bed> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						SpongeCodecs.RESOURCE_KEY.fieldOf("texture").forGetter(Bed::texture)
-						).apply(instance, Bed::new));
+				).apply(instance, Bed::new));
 		
 		public Bed(final ResourceKey texture) {
 			this.texture = Objects.requireNonNull(texture, "texture");
@@ -195,12 +201,13 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Chest(ResourceKey texture, float openness) implements SpecialModel {
+
 		public static final float DEFAULT_OPENNESS = 0.0F;
 		public static final MapCodec<Chest> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						SpongeCodecs.RESOURCE_KEY.fieldOf("texture").forGetter(Chest::texture),
 						Codec.FLOAT.optionalFieldOf("openness", Chest.DEFAULT_OPENNESS).forGetter(Chest::openness)
-						).apply(instance, Chest::new));
+				).apply(instance, Chest::new));
 		
 		public Chest(final ResourceKey texture, final float openness) {
 			this.texture = Objects.requireNonNull(texture, "texture");
@@ -214,6 +221,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record ShulkerBox(ResourceKey texture, float openness, Direction orientation) implements SpecialModel {
+
 		public static final float DEFAULT_OPENNESS = 0.0F;
 		public static final Direction DEFAULT_ORIENTATION = Direction.UP;
 		public static final MapCodec<ShulkerBox> CODEC = RecordCodecBuilder.mapCodec(
@@ -221,7 +229,7 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 						SpongeCodecs.RESOURCE_KEY.fieldOf("texture").forGetter(ShulkerBox::texture),
 						Codec.FLOAT.optionalFieldOf("openness", ShulkerBox.DEFAULT_OPENNESS).forGetter(ShulkerBox::openness),
 						SpongeCodecs.CARDINAL_DIRECTION.optionalFieldOf("orientation", ShulkerBox.DEFAULT_ORIENTATION).forGetter(ShulkerBox::orientation)
-						).apply(p_386593_, ShulkerBox::new));
+				).apply(p_386593_, ShulkerBox::new));
 		
 		public ShulkerBox(final ResourceKey texture, final float openness, final Direction orientation) {
 			this.texture = Objects.requireNonNull(texture, "texture");
@@ -237,11 +245,12 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record StandingSign(String woodType, Optional<ResourceKey> texture) implements SpecialModel {
+
 		public static final MapCodec<StandingSign> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						Codec.STRING.fieldOf("wood_type").forGetter(StandingSign::woodType),
 						SpongeCodecs.RESOURCE_KEY.optionalFieldOf("texture").forGetter(StandingSign::texture)
-						).apply(instance, StandingSign::new));
+				).apply(instance, StandingSign::new));
 		
 		public StandingSign(final String woodType, final Optional<ResourceKey> texture) {
 			this.woodType = Objects.requireNonNull(woodType, "woodType");
@@ -255,11 +264,12 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record HangingSign(String woodType, Optional<ResourceKey> texture) implements SpecialModel {
+
 		public static final MapCodec<HangingSign> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						Codec.STRING.fieldOf("wood_type").forGetter(HangingSign::woodType),
 						SpongeCodecs.RESOURCE_KEY.optionalFieldOf("texture").forGetter(HangingSign::texture)
-						).apply(instance, HangingSign::new));
+				).apply(instance, HangingSign::new));
 		
 		public HangingSign(final String woodType, final Optional<ResourceKey> texture) {
 			this.woodType = Objects.requireNonNull(woodType, "woodType");
@@ -273,13 +283,14 @@ public interface SpecialModel extends MapCodecProxy<SpecialModel> {
 	}
 	
 	record Skull(SkullType type, float animation, Optional<ResourceKey> textureOverride) implements SpecialModel {
+
 		public static final float DEFAULT_ANIMATION = 0.0F;
 		public static final MapCodec<Skull> CODEC = RecordCodecBuilder.mapCodec(
 				p_390096_ -> p_390096_.group(
 						SkullType.CODEC.fieldOf("kind").forGetter(Skull::type),
 						Codec.FLOAT.optionalFieldOf("animation", Skull.DEFAULT_ANIMATION).forGetter(Skull::animation),
 						SpongeCodecs.RESOURCE_KEY.optionalFieldOf("texture").forGetter(Skull::textureOverride)
-						).apply(p_390096_, Skull::new));
+				).apply(p_390096_, Skull::new));
 		
 		public Skull(final SkullType type, final float animation, final Optional<ResourceKey> textureOverride) {
 			this.type = Objects.requireNonNull(type, "type");

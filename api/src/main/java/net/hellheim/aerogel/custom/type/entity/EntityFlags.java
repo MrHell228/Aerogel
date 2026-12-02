@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.custom.type.entity;
 
-import net.hellheim.aerogel.Aerogel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.Angerable;
 import org.spongepowered.api.entity.Entity;
@@ -10,6 +9,8 @@ import org.spongepowered.api.entity.Saddleable;
 import org.spongepowered.api.entity.ai.goal.Goal;
 import org.spongepowered.api.entity.living.Hostile;
 import org.spongepowered.api.item.ItemTypes;
+
+import net.hellheim.aerogel.Aerogel;
 
 public final class EntityFlags {
 	

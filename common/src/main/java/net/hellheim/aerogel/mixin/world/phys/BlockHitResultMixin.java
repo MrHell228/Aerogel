@@ -1,14 +1,15 @@
 package net.hellheim.aerogel.mixin.world.phys;
 
-import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behavior.util.HitResult;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.math.vector.Vector3i;
+
+import net.hellheim.aerogel.common.util.Converter;
+import net.hellheim.aerogel.custom.behavior.util.HitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
 
 @Mixin(BlockHitResult.class)
 public abstract class BlockHitResultMixin implements HitResult.BlockHitResult {

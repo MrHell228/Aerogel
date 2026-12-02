@@ -1,10 +1,5 @@
 package net.hellheim.aerogel.mixin.world.item;
 
-import net.hellheim.aerogel.bridge.ItemBridge;
-import net.hellheim.aerogel.common.util.ItemTypeUtil;
-import net.minecraft.core.component.PatchedDataComponentMap;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,6 +7,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import net.hellheim.aerogel.bridge.ItemBridge;
+import net.hellheim.aerogel.common.util.ItemTypeUtil;
+import net.minecraft.core.component.PatchedDataComponentMap;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {

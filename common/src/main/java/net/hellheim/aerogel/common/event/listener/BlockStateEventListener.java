@@ -20,8 +20,8 @@ import net.hellheim.aerogel.custom.type.block.BlockStateDispatcher;
 import net.hellheim.aerogel.custom.type.block.BlockStateHolder;
 import net.hellheim.aerogel.custom.type.block.BlockStateProvider;
 import net.hellheim.aerogel.custom.type.block.ModeledBlock;
-import net.hellheim.aerogel.resourcepack.block.VariantList;
 import net.hellheim.aerogel.event.BlockStateEvent;
+import net.hellheim.aerogel.resourcepack.block.VariantList;
 
 public final class BlockStateEventListener {
 	

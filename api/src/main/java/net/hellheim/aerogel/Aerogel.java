@@ -81,9 +81,9 @@ public final class Aerogel {
 		
 		public static final DefaultedRegistryType<MapCodec<? extends CustomItemAction.Config>> ITEM_ACTION_CONFIG_TYPE = Registries.key("item_action_config_type");
 		
-	    private static <V> DefaultedRegistryType<V> key(final String key) {
-	        return RegistryType.of(RegistryRoots.SPONGE, Aerogel.key(key)).asDefaultedType(Sponge::game);
-	    }
+		private static <V> DefaultedRegistryType<V> key(final String key) {
+			return RegistryType.of(RegistryRoots.SPONGE, Aerogel.key(key)).asDefaultedType(Sponge::game);
+		}
 		
 		private Registries() {
 		}

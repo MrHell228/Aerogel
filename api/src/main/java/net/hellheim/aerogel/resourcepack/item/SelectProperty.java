@@ -36,8 +36,8 @@ import net.hellheim.aerogel.resourcepack.util.ChargeType;
 public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	
 	LateBoundIdMapper<ResourceKey, MapCodec<? extends SelectSwitch<?, ?>>> ID_MAPPER = new LateBoundIdMapper<>();
-	
-    Codec<MapCodec<? extends SelectSwitch<?, ?>>> CODEC = SelectProperty.ID_MAPPER.codec(SpongeCodecs.RESOURCE_KEY);
+
+	Codec<MapCodec<? extends SelectSwitch<?, ?>>> CODEC = SelectProperty.ID_MAPPER.codec(SpongeCodecs.RESOURCE_KEY);
 	
 	static Charge charge() {
 		return Charge.INSTANCE;
@@ -102,6 +102,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record Charge() implements SelectProperty<ChargeType> {
+
 		public static final Charge INSTANCE = new Charge();
 		public static final MapCodec<Charge> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, ChargeType.CODEC);
@@ -113,6 +114,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record World() implements SelectProperty<RegistryKey<WorldType>> {
+
 		public static final World INSTANCE = new World();
 		public static final MapCodec<World> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, SpongeCodecs.registryKey(RegistryTypes.WORLD_TYPE));
@@ -124,6 +126,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record Entity() implements SelectProperty<RegistryKey<EntityType<?>>> {
+
 		public static final Entity INSTANCE = new Entity();
 		public static final MapCodec<Entity> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, SpongeCodecs.registryKey(RegistryTypes.ENTITY_TYPE));
@@ -135,6 +138,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record Trim() implements SelectProperty<RegistryKey<TrimMaterial>> {
+
 		public static final Trim INSTANCE = new Trim();
 		public static final MapCodec<Trim> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, SpongeCodecs.registryKey(RegistryTypes.TRIM_MATERIAL));
@@ -146,6 +150,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record Display() implements SelectProperty<ItemDisplayType> {
+
 		public static final Display INSTANCE = new Display();
 		public static final MapCodec<Display> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, StringRepresentableCodecs.ITEM_DISPLAY_TYPE);
@@ -157,6 +162,7 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record MainHand() implements SelectProperty<HandPreference> {
+
 		public static final MainHand INSTANCE = new MainHand();
 		public static final MapCodec<MainHand> CODEC = MapCodec.unit(INSTANCE);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, RegistryCodecs.HAND_PREFERENCE);
@@ -168,11 +174,12 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record CustomModelData(int index) implements SelectProperty<String> {
+
 		public static final int DEFAULT_INDEX = 0;
 		public static final MapCodec<CustomModelData> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", CustomModelData.DEFAULT_INDEX).forGetter(CustomModelData::index)
-						).apply(instance, CustomModelData::new));
+				).apply(instance, CustomModelData::new));
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, Codec.STRING);
 		
 		public CustomModelData(final int index) {
@@ -187,10 +194,11 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record StateProperty(String property) implements SelectProperty<String> {
+
 		public static final MapCodec<StateProperty> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						Codec.STRING.fieldOf("block_state_property").forGetter(StateProperty::property)
-						).apply(instance, StateProperty::new));
+				).apply(instance, StateProperty::new));
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, Codec.STRING);
 		
 		public StateProperty(final String property) {
@@ -204,14 +212,15 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	record LocalTime(String format, Locale locale, Optional<TimeZone> timeZone) implements SelectProperty<String> {
+
 		public static final Locale DEFAULT_LOCALE = Locale.of("");
 		public static final MapCodec<LocalTime> CODEC = RecordCodecBuilder.<LocalTime>mapCodec(
 				instance -> instance.group(
 						Codec.STRING.fieldOf("pattern").forGetter(LocalTime::format),
 						ExtraCodecs.LOCALE.optionalFieldOf("locale", LocalTime.DEFAULT_LOCALE).forGetter(LocalTime::locale),
 						ExtraCodecs.TIME_ZONE.optionalFieldOf("time_zone").forGetter(LocalTime::timeZone)
-						).apply(instance, LocalTime::new)
-				).validate(LocalTime::validate);
+				).apply(instance, LocalTime::new)
+		).validate(LocalTime::validate);
 		public static final MapCodec<? extends SelectSwitch<?, ?>> SWITCH = SelectProperty.create(CODEC, Codec.STRING);
 		
 		public LocalTime(final String format, final Locale locale, final Optional<TimeZone> timeZone) {
@@ -223,10 +232,10 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 		private static DataResult<LocalTime> validate(LocalTime data) {
 			try {
 				new SimpleDateFormat(data.format, data.locale);
-		        return DataResult.success(data);
+				return DataResult.success(data);
 			} catch (final IllegalArgumentException e) {
 				return DataResult.error(e::toString);
-	        }
+			}
 		}
 		
 		@Override
@@ -236,39 +245,39 @@ public interface SelectProperty<T> extends MapCodecProxy<SelectSwitch<?, ?>> {
 	}
 	
 	private static <T, P extends SelectProperty<T>> MapCodec<SelectSwitch<T, P>> create(
-		MapCodec<P> propertyCodec, Codec<T> valueCodec
+			MapCodec<P> propertyCodec, Codec<T> valueCodec
 	) {
 		final Codec<List<SelectSwitchCase<T>>> codec = SelectSwitchCase.codec(valueCodec)
 				.listOf()
 				.validate(
-					cases -> {
-						if (cases.isEmpty()) {
-							return DataResult.error(() -> "Empty case list");
-						} else {
-							Multiset<T> multiset = HashMultiset.create();
-							
-							for (SelectSwitchCase<T> switchcase : cases) {
-								multiset.addAll(switchcase.values());
-							}
-							
-							return multiset.size() != multiset.entrySet().size()
-								? DataResult.error(
-									() -> "Duplicate case conditions: "
-											+ multiset.entrySet()
+						cases -> {
+							if (cases.isEmpty()) {
+								return DataResult.error(() -> "Empty case list");
+							} else {
+								Multiset<T> multiset = HashMultiset.create();
+
+								for (SelectSwitchCase<T> switchcase : cases) {
+									multiset.addAll(switchcase.values());
+								}
+
+								return multiset.size() != multiset.entrySet().size()
+										? DataResult.error(
+										() -> "Duplicate case conditions: "
+												+ multiset.entrySet()
 												.stream()
 												.filter(p_388701_ -> p_388701_.getCount() > 1)
 												.map(p_387521_ -> p_387521_.getElement().toString())
 												.collect(Collectors.joining(", "))
-												)
-								: DataResult.success(cases);
+								)
+										: DataResult.success(cases);
+							}
 						}
-					}
 				);
 		
 		return RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						propertyCodec.forGetter(SelectSwitch::property),
 						codec.fieldOf("cases").forGetter(SelectSwitch::cases)
-						).apply(instance, SelectSwitch::new));
+				).apply(instance, SelectSwitch::new));
 	}
 }

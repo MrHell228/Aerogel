@@ -9,6 +9,7 @@ import org.spongepowered.api.block.BlockState;
 import org.spongepowered.api.block.BlockType;
 import org.spongepowered.api.data.value.ValueContainer;
 import org.spongepowered.api.registry.DefaultedRegistryType;
+import org.spongepowered.api.registry.Registry;
 import org.spongepowered.api.util.annotation.CatalogedBy;
 
 import net.hellheim.aerogel.Aerogel;
@@ -52,7 +53,7 @@ public record BlockTypeArchetype(
 	/**
 	 * @param block The {@link BlockType}
 	 * @return The most appropriate known {@link BlockTypeArchetype}
-	 * @see CustomTypeArchetype#forType(org.spongepowered.api.registry.Registry, CustomTypeArchetype, Object)
+	 * @see CustomTypeArchetype#forType(Registry, TypeBased, Object)
 	 */
 	public static BlockTypeArchetype forType(final BlockType block) {
 		return CustomTypeArchetype.forType(BlockArchetypes.registry(), BlockArchetypes.DEFAULT.get(), block);

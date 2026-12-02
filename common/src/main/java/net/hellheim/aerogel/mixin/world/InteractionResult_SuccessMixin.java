@@ -1,15 +1,15 @@
 package net.hellheim.aerogel.mixin.world;
 
-import net.hellheim.aerogel.common.util.Converter;
-import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
-import net.hellheim.aerogel.custom.behavior.util.SwingType;
+import java.util.Optional;
 
 import org.spongepowered.api.item.inventory.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import java.util.Optional;
+import net.hellheim.aerogel.common.util.Converter;
+import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
+import net.hellheim.aerogel.custom.behavior.util.SwingType;
 
 @Mixin(net.minecraft.world.InteractionResult.Success.class)
 public abstract class InteractionResult_SuccessMixin implements InteractionResult.Success {

@@ -1,7 +1,16 @@
 package net.hellheim.aerogel.mixin.world.level;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.spongepowered.api.block.BlockType;
+import org.spongepowered.api.util.Direction;
+import org.spongepowered.api.world.World;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.hellheim.aerogel.common.util.Converter;
 import net.hellheim.aerogel.common.util.NetworkUtil;
 import net.hellheim.aerogel.custom.behavior.type.WorldExtension;
@@ -10,13 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.spongepowered.api.block.BlockType;
-import org.spongepowered.api.util.Direction;
-import org.spongepowered.api.world.World;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Level.class)
 public abstract class LevelMixin<W extends World<?, ?>> implements WorldExtension<W> {
