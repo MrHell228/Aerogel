@@ -20,6 +20,8 @@ public final class ModelPart {
 	
 	public static final boolean DEFAULT_SHADE = true;
 	public static final int DEFAULT_LIGHT_EMISSION = 0;
+	public static final double POINT_MIN = -16.0D;
+	public static final double POINT_MAX = 32.0D;
 	public static final Codec<ModelPart> CODEC = RecordCodecBuilder.create(
 			instance -> instance.group(
 					MathCodecs.VECTOR3D.validate(ModelPart::validatePoint).fieldOf("from").forGetter(ModelPart::from),
@@ -55,12 +57,12 @@ public final class ModelPart {
 	
 	private static DataResult<Vector3d> validatePoint(final Vector3d vec) {
 		return ModelPart.validatePointValue(vec, vec.x())
-				.flatMap($ -> ModelPart.validatePointValue(vec, vec.y()))
-				.flatMap($ -> ModelPart.validatePointValue(vec, vec.z()));
+				.flatMap(_ -> ModelPart.validatePointValue(vec, vec.y()))
+				.flatMap(_ -> ModelPart.validatePointValue(vec, vec.z()));
 	}
 	
 	private static DataResult<Vector3d> validatePointValue(final Vector3d vec, final double value) {
-		return value < -16.0D || value > 32.0D
+		return value < ModelPart.POINT_MIN || value > ModelPart.POINT_MAX
 				? DataResult.error(() -> "Point values must be in [-16;32] range: " + vec.toString())
 				: DataResult.success(vec);
 	}

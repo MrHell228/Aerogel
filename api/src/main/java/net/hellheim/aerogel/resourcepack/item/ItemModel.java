@@ -223,7 +223,7 @@ public interface ItemModel extends ItemDefinitionLike, MapCodecProxy<ItemModel> 
 		public static final MapCodec<RangeSelect> CODEC = RecordCodecBuilder.mapCodec(
 				instance -> instance.group(
 						RangeSelectProperty.CODEC.forGetter(RangeSelect::property),
-						Codec.FLOAT.optionalFieldOf("scale", Float.valueOf(1.0F)).forGetter(RangeSelect::scale),
+						Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(RangeSelect::scale),
 						ItemModel.CODEC.optionalFieldOf("fallback").forGetter(RangeSelect::fallback),
 						RangeSelectEntry.CODEC.listOf().fieldOf("entries").forGetter(RangeSelect::entries)
 						).apply(instance, RangeSelect::new));
