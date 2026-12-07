@@ -83,7 +83,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final EntityTypeProxy<?> e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final EntityTypeProxy<?> e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1.getAsEntityType(), e2.get());
 	}
 	
@@ -149,7 +149,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final EntityArchetype e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final EntityArchetype e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1.type(), e2.get());
 	}
 	
@@ -215,7 +215,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final EntitySnapshot e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final EntitySnapshot e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1.type(), e2.get());
 	}
 	
@@ -281,7 +281,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Entity e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final Entity e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1.type(), e2.get());
 	}
 	
@@ -303,7 +303,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link EntityTypeProxy}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final EntityTypeProxy<?> e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final EntityTypeProxy<?> e2) {
 		return is(e1.get(), e2.getAsEntityType());
 	}
 	
@@ -314,7 +314,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link EntityArchetype}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final EntityArchetype e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final EntityArchetype e2) {
 		return is(e1.get(), e2.type());
 	}
 	
@@ -325,7 +325,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link EntitySnapshot}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final EntitySnapshot e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final EntitySnapshot e2) {
 		return is(e1.get(), e2.type());
 	}
 	
@@ -336,7 +336,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Entity}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final Entity e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final Entity e2) {
 		return is(e1.get(), e2.type());
 	}
 	
@@ -347,7 +347,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1.get(), e2.get());
 	}
 	
@@ -358,7 +358,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link EntityType}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final Supplier<EntityType<?>> e1, final EntityType<?> e2) {
+	public static boolean is(final Supplier<? extends EntityType<?>> e1, final EntityType<?> e2) {
 		return is(e1.get(), e2);
 	}
 	
@@ -413,7 +413,7 @@ public final class EntityUtil {
 	 * @param e2 The {@link Supplier EntityType Supplier}
 	 * @return True if {@link EntityType}s of the arguments are equal
 	 */
-	public static boolean is(final EntityType<?> e1, final Supplier<EntityType<?>> e2) {
+	public static boolean is(final EntityType<?> e1, final Supplier<? extends EntityType<?>> e2) {
 		return is(e1, e2.get());
 	}
 	

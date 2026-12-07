@@ -94,7 +94,7 @@ public record Model(TexturedModel model, ItemTransform display, List<ModelPart> 
 			org.spongepowered.api.util.Builder<Model, Builder>,
 			CopyableBuilder<Model, Builder> {
 		
-		private @Nullable ModelTemplate parent;
+		private ModelTemplate parent;
 		private @Nullable Textures textures;
 		private ItemTransform display;
 		private GuiLight guiLight;
@@ -110,14 +110,10 @@ public record Model(TexturedModel model, ItemTransform display, List<ModelPart> 
 			return this;
 		}
 		
-		public Builder display(final ItemTransform.Builder builder) {
-			return this.display(Objects.requireNonNull(builder, "builder").build());
-		}
-		
 		public Builder display(final Consumer<ItemTransform.Builder> configurator) {
 			final ItemTransform.Builder builder = ItemTransform.builder();
 			Objects.requireNonNull(configurator, "configurator").accept(builder);
-			return this.display(builder);
+			return this.display(builder.build());
 		}
 		
 		public Builder model(final TexturedModel model) {
@@ -135,14 +131,10 @@ public record Model(TexturedModel model, ItemTransform display, List<ModelPart> 
 			return this;
 		}
 		
-		public Builder textures(final Textures.Builder builder) {
-			return this.textures(Objects.requireNonNull(builder, "builder").build());
-		}
-		
 		public Builder textures(final Consumer<Textures.Builder> configurator) {
 			final Textures.Builder builder = Textures.builder();
 			Objects.requireNonNull(configurator, "configurator").accept(builder);
-			return this.textures(builder);
+			return this.textures(builder.build());
 		}
 		
 		public Builder light(final GuiLight guiLight) {
@@ -183,7 +175,7 @@ public record Model(TexturedModel model, ItemTransform display, List<ModelPart> 
 		
 		@Override
 		public Builder reset() {
-			this.parent = null;
+			this.parent = ModelTemplate.EMPTY;
 			this.textures = null;
 			this.display = ItemTransform.DEFAULT;
 			this.guiLight = GuiLight.DEFAULT;
@@ -194,9 +186,7 @@ public record Model(TexturedModel model, ItemTransform display, List<ModelPart> 
 		
 		@Override
 		public Model build() {
-			if (this.parent == null) {
-				throw new IllegalStateException("parent must be set");
-			} else if (this.textures == null) {
+			if (this.textures == null) {
 				throw new IllegalStateException("textures must be set");
 			}
 			

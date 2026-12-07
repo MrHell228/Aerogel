@@ -81,9 +81,9 @@ public record TexturedModel(ModelTemplate parent, Textures textures) implements 
 			message += "TextureSlot required but not provided: " + slot.id() + "\n";
 		}
 		
-		for (final TextureSlot slot : Sets.difference(provided, required)) {
-			message += "TextureSlot provided but not required: " + slot.id() + "\n";
-		}
+//		for (final TextureSlot slot : Sets.difference(provided, required)) {
+//			message += "TextureSlot provided but not required: " + slot.id() + "\n";
+//		}
 		
 		return Optional.of(message);
 	}
