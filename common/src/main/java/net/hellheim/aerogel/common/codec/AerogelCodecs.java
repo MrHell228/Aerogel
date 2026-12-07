@@ -2,6 +2,7 @@ package net.hellheim.aerogel.common.codec;
 
 import org.spongepowered.api.ResourceKey;
 
+import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.item.ConditionalProperty;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
 import net.hellheim.aerogel.resourcepack.item.RangeSelectProperty;
@@ -25,6 +26,8 @@ public final class AerogelCodecs {
 		selectProperties();
 		rangeSelectProperties();
 		itemDefinitions();
+		
+		blockBenchElements();
 	}
 	
 	private static void guiScalings() {
@@ -123,6 +126,12 @@ public final class AerogelCodecs {
 		ItemModel.ID_MAPPER.put(ResourceKey.minecraft("bundle/selected_item"), ItemModel.BundleSelectedItem.CODEC);
 		ItemModel.ID_MAPPER.put(ResourceKey.minecraft("select"), ItemModel.Select.CODEC);
 		ItemModel.ID_MAPPER.put(ResourceKey.minecraft("condition"), ItemModel.Conditional.CODEC);
+	}
+	
+	private static void blockBenchElements() {
+		BlockBenchModel.Element.ID_MAPPER.put("cube", BlockBenchModel.Element.Cube.MAP_CODEC);
+		BlockBenchModel.Element.ID_MAPPER.put("locator", BlockBenchModel.Element.Locator.MAP_CODEC);
+		BlockBenchModel.Element.ID_MAPPER.put("bounding_box", BlockBenchModel.Element.BoundingBox.MAP_CODEC);
 	}
 	
 	private AerogelCodecs() {

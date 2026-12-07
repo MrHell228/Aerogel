@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -63,13 +64,9 @@ public final class ExtraCodecs {
 		return DataResult.error(() -> "Unknown timezone: " + str);
 	}, TimeZone::getID);
 	
-	public static final Codec<Locale> LOCALE = Codec.STRING.comapFlatMap(str -> {
-		try {
-			return DataResult.success(LocaleUtils.toLocale(str));
-		} catch (final IllegalArgumentException e) {
-			return DataResult.error(e::toString);
-		}
-	}, Locale::toString);
+	public static final Codec<Locale> LOCALE = ExtraCodecs.catchDecoderException(Codec.STRING.xmap(LocaleUtils::toLocale, Locale::toString));
+	
+	public static final Codec<UUID> UNIQUE_ID = ExtraCodecs.catchDecoderException(Codec.STRING.xmap(UUID::fromString, UUID::toString));
 	
 	public static <T> Codec<T> converter(final DynamicOps<T> ops) {
 		return ExtraCodecs.factory().converter(ops);

@@ -1,0 +1,443 @@
+package net.hellheim.aerogel.custom.type.entity.complex;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+import org.spongepowered.api.data.type.StringRepresentable;
+import org.spongepowered.api.util.Direction;
+import org.spongepowered.math.matrix.Matrix2d;
+import org.spongepowered.math.vector.Vector3d;
+
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
+import com.google.gson.JsonElement;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.hellheim.aerogel.codec.LateBoundIdMapper;
+import net.hellheim.aerogel.codec.StringRepresentableCodec;
+import net.hellheim.aerogel.codec.list.ExtraCodecs;
+import net.hellheim.aerogel.codec.list.MathCodecs;
+import net.hellheim.aerogel.codec.list.SpongeCodecs;
+import net.hellheim.aerogel.proxy.solid.codec.MapCodecProxy;
+
+public class BlockBenchModel {
+	
+	// origin - pivot point
+	
+	public static final Codec<String> VERSION_CODEC = Codec.STRING.fieldOf("format_version").codec().fieldOf("meta").codec();
+	
+	public static final Codec<BlockBenchModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Element.CODEC.listOf().optionalFieldOf("elements", List.of()).forGetter(bbm -> bbm.elements),
+			Group.CODEC.listOf().optionalFieldOf("groups", List.of()).forGetter(bbm -> bbm.groups),
+			Outliner.CODEC.listOf().optionalFieldOf("outliner", List.of()).forGetter(bbm -> bbm.outliner),
+			Texture.CODEC.listOf().optionalFieldOf("textures", List.of()).forGetter(bbm -> bbm.textures),
+			Animation.CODEC.listOf().optionalFieldOf("animations", List.of()).forGetter(bbm -> bbm.animations)
+	).apply(instance, BlockBenchModel::new));
+	
+	private final List<Element> elements;
+	private final List<Group> groups;
+	private final List<Outliner> outliner;
+	private final List<Texture> textures;
+	private final List<Animation> animations;
+	
+	public BlockBenchModel(final List<Element> elements, final List<Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations) {
+		this.elements = List.copyOf(elements);
+		this.groups = List.copyOf(groups);
+		this.outliner = List.copyOf(outliner);
+		this.textures = List.copyOf(textures);
+		this.animations = List.copyOf(animations);
+	}
+	
+	public static DataResult<BlockBenchModel> parse(final JsonElement json) {
+		Objects.requireNonNull(json, "json");
+		return BlockBenchModel.VERSION_CODEC.decode(JsonOps.INSTANCE, json)
+				.mapError(_ -> "Model does not contain version info")
+				.map(Pair::getFirst)
+				.flatMap(version -> version.equals("5.0")
+						? DataResult.success(version)
+						: DataResult.error(() -> "Model version is not supported. Supported format is 5.0, but got " + version))
+				.flatMap(_ -> BlockBenchModel.CODEC.decode(JsonOps.INSTANCE, json)
+						.map(Pair::getFirst));
+	}
+	
+	public static abstract sealed class Element implements MapCodecProxy<Element>
+			permits Element.Cube, Element.Locator, Element.BoundingBox {
+		
+		public static final LateBoundIdMapper<String, MapCodec<? extends Element>> ID_MAPPER = new LateBoundIdMapper<>();
+		
+		public static final Codec<Element> CODEC = Element.ID_MAPPER.codec(Codec.STRING)
+				.dispatch(Element::mapCodec, Function.identity());
+		
+		private final UUID uuid;
+		private final String name;
+		
+		public Element(final UUID uuid, final String name) {
+			this.uuid = uuid;
+			this.name = name;
+		}
+		
+		public UUID uuid() {
+			return this.uuid;
+		}
+		
+		public String name() {
+			return this.name;
+		}
+		
+		public static final class Cube extends Element {
+			
+			public static final MapCodec<Cube> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					Codec.STRING.fieldOf("name").forGetter(Element::name),
+					MathCodecs.VECTOR3D.fieldOf("from").forGetter(Cube::from),
+					MathCodecs.VECTOR3D.fieldOf("to").forGetter(Cube::to),
+					MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Cube::origin),
+					MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Cube::rotation),
+					Codec.DOUBLE.fieldOf("inflate").forGetter(Cube::inflate),
+					Face.MAP_CODEC.fieldOf("faces").forGetter(Cube::faces)
+			).apply(instance, Cube::new));
+			
+			private final Vector3d from;
+			private final Vector3d to;
+			private final Vector3d origin;
+			private final Vector3d rotation;
+			private final double inflate;
+			private final Map<Direction, Face> faces;
+			
+			public Cube(final UUID uuid, final String name, final Vector3d from, final Vector3d to, final Vector3d origin, final Vector3d rotation, final double inflate, final Map<Direction, Face> faces) {
+				super(uuid, name);
+				this.from = from;
+				this.to = to;
+				this.origin = origin;
+				this.rotation = rotation;
+				this.inflate = inflate;
+				this.faces = faces;
+			}
+			
+			public Vector3d from() {
+				return this.from;
+			}
+			
+			public Vector3d to() {
+				return this.to;
+			}
+			
+			public Vector3d origin() {
+				return this.origin;
+			}
+			
+			public Vector3d rotation() {
+				return this.rotation;
+			}
+			
+			public double inflate() {
+				return this.inflate;
+			}
+			
+			public Map<Direction, Face> faces() {
+				return this.faces;
+			}
+			
+			@Override
+			public MapCodec<? extends Element> mapCodec() {
+				return MAP_CODEC;
+			}
+			
+			public record Face(Matrix2d uv, int texture) {
+				
+				public static final Codec<Face> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+						MathCodecs.MATRIX2D.fieldOf("uv").forGetter(Face::uv),
+						Codec.INT.fieldOf("texture").forGetter(Face::texture)
+				).apply(instance, Face::new));
+				
+				public static final Codec<Map<Direction, Face>> MAP_CODEC = Codec.unboundedMap(SpongeCodecs.CARDINAL_DIRECTION, Face.CODEC);
+			}
+		}
+		
+		public static final class Locator extends Element {
+			
+			public static final MapCodec<Locator> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					Codec.STRING.fieldOf("name").forGetter(Element::name),
+					MathCodecs.VECTOR3D.fieldOf("position").forGetter(Locator::position),
+					MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Locator::rotation)
+			).apply(instance, Locator::new));
+			
+			private final Vector3d position;
+			private final Vector3d rotation;
+			
+			public Locator(final UUID uuid, final String name, final Vector3d position, final Vector3d rotation) {
+				super(uuid, name);
+				this.position = position;
+				this.rotation = rotation;
+			}
+			
+			public Vector3d position() {
+				return this.position;
+			}
+			
+			public Vector3d rotation() {
+				return this.rotation;
+			}
+			
+			@Override
+			public MapCodec<? extends Element> mapCodec() {
+				return MAP_CODEC;
+			}
+		}
+		
+		public static final class BoundingBox extends Element {
+			
+			public static final MapCodec<BoundingBox> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					Codec.STRING.fieldOf("name").forGetter(Element::name),
+					MathCodecs.VECTOR3D.fieldOf("from").forGetter(BoundingBox::from),
+					MathCodecs.VECTOR3D.fieldOf("to").forGetter(BoundingBox::to),
+					Codec.STRING.sizeLimitedListOf(2).optionalFieldOf("to", List.of()).forGetter(BoundingBox::function)
+			).apply(instance, BoundingBox::new));
+			
+			private final Vector3d from;
+			private final Vector3d to;
+			private final List<String> function;
+			
+			public BoundingBox(final UUID uuid, final String name, final Vector3d from, final Vector3d to, final List<String> function) {
+				super(uuid, name);
+				this.from = from;
+				this.to = to;
+				this.function = List.copyOf(function);
+			}
+			
+			public Vector3d from() {
+				return this.from;
+			}
+			
+			public Vector3d to() {
+				return this.to;
+			}
+			
+			public List<String> function() {
+				return this.function;
+			}
+			
+			@Override
+			public MapCodec<? extends Element> mapCodec() {
+				return MAP_CODEC;
+			}
+			
+			public record Function(String name) {}
+		}
+	}
+	
+	public record Group(UUID uuid, String name, Vector3d origin, Vector3d rotation) {
+		
+		public static final Codec<Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uuid),
+				Codec.STRING.fieldOf("name").forGetter(Group::name),
+				MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Group::origin),
+				MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Group::rotation)
+		).apply(instance, Group::new));
+	}
+	
+	public record Outliner(UUID uuid, List<Outliner> children) {
+		
+		public static final Codec<Outliner> CODEC = Codec.recursive("outliner", self -> RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Outliner::uuid),
+				self.listOf().optionalFieldOf("children", List.of()).forGetter(Outliner::children)
+		).apply(instance, Outliner::new)));
+	}
+	
+	public record Texture(UUID uuid, String name, String id, int width, int height, int uvWidth, int uvHeight, String source) {
+		
+		public static final Codec<Texture> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Texture::uuid),
+				Codec.STRING.fieldOf("name").forGetter(Texture::name),
+				Codec.STRING.fieldOf("id").forGetter(Texture::id),
+				Codec.INT.fieldOf("width").forGetter(Texture::width),
+				Codec.INT.fieldOf("height").forGetter(Texture::height),
+				Codec.INT.fieldOf("uv_width").forGetter(Texture::uvWidth),
+				Codec.INT.fieldOf("uv_height").forGetter(Texture::uvHeight),
+				Codec.STRING.fieldOf("source").forGetter(Texture::source)
+		).apply(instance, Texture::new));
+	}
+	
+	public record Animation(UUID uuid, String name, String group, double length, int snapping, Map<UUID, Animator> animators, Optional<Animator> effects) {
+		
+		public static final Codec<Animation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Animation::uuid),
+				Codec.STRING.fieldOf("name").forGetter(Animation::name),
+				Codec.STRING.fieldOf("group").forGetter(Animation::group),
+				Codec.DOUBLE.fieldOf("length").forGetter(Animation::length),
+				Codec.INT.fieldOf("snapping").forGetter(Animation::snapping),
+				Animator.MAP_CODEC.optionalFieldOf("animators", Pair.of(Map.of(), Optional.empty())).forGetter(anim -> Pair.of(anim.animators(), anim.effects()))
+		).apply(instance, (uuid, name, group, length, snapping, pair) -> new Animation(uuid, name, group, length, snapping, pair.getFirst(), pair.getSecond())));
+		
+		public record Animator(String name, String type, boolean globalRotation, boolean quaternionInterpolation, List<Keyframe<?>> keyframes) {
+			
+			public static final Codec<Animator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+					Codec.STRING.fieldOf("name").forGetter(Animator::name),
+					Codec.STRING.fieldOf("type").forGetter(Animator::type),
+					Codec.BOOL.fieldOf("rotation_global").forGetter(Animator::globalRotation),
+					Codec.BOOL.fieldOf("quaternion_interpolation").forGetter(Animator::quaternionInterpolation),
+					Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(Animator::keyframes)
+			).apply(instance, Animator::new));
+			
+			public static final Codec<Pair<Map<UUID, Animator>, Optional<Animator>>> MAP_CODEC = ExtraCodecs.catchDecoderException(Codec.unboundedMap(Codec.STRING, Animator.CODEC).xmap(
+					map -> {
+						final Map<UUID, Animator> newMap = new HashMap<>();
+						final Set<String> keys = new HashSet<>(map.keySet());
+						keys.remove("effects");
+						keys.forEach(key -> newMap.put(UUID.fromString(key), map.get(key)));
+						return Pair.of(newMap, Optional.ofNullable(map.get("effects")));
+					},
+					map -> {
+						final Map<String, Animator> newMap = new HashMap<>();
+						map.getFirst().forEach((uuid, animator) -> newMap.put(uuid.toString(), animator));
+						map.getSecond().ifPresent(effects -> newMap.put("effects", effects));
+						return newMap;
+					}
+			));
+			
+			public record Keyframe<T extends Keyframe.DataPoint>(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<T> dataPoints) {
+				
+				private static final MapCodec<Pair<Channel<?>, List<?>>> DATA_POINTS_CODEC = new MapCodec<Pair<Channel<?>, List<?>>>() {
+					
+					static <E> DataResult<Pair<Channel<?>, List<?>>> decodeRaw(final DynamicOps<E> ops, final E pointsInput, final Channel<?> channel) {
+						return channel.listCodec().decode(ops, pointsInput)
+								.map(Pair::getFirst)
+								.map(points -> Pair.of(channel, points));
+					}
+					
+					static <E, T extends Keyframe.DataPoint> DataResult<E> encodeRaw(final DynamicOps<E> ops, final Channel<T> channel, final List<?> points) {
+						return channel.listCodec().encode((List<T>) points, ops, ops.emptyList());
+					}
+					
+					@Override
+					public <E> Stream<E> keys(DynamicOps<E> ops) {
+						return Stream.of(ops.createString("channel"), ops.createString("data_points"));
+					}
+					
+					@Override
+					public <E> DataResult<Pair<Channel<?>, List<?>>> decode(final DynamicOps<E> ops, final MapLike<E> input) {
+						return Optional.ofNullable(input.get("channel"))
+								.map(ops::getStringValue)
+								.map(channelName -> Optional.ofNullable(Channel.ID_MAPPER.get(channelName))
+										.map(DataResult::success)
+										.orElseGet(() -> DataResult.error(() -> "Unknown channel " + channelName)))
+								.orElseGet(() -> DataResult.error(() -> "No element channel in the map " + input))
+								.flatMap(channel -> Optional.ofNullable(input.get("data_points"))
+										.map(pointsInput -> decodeRaw(ops, pointsInput, channel))
+										.orElseGet(() -> DataResult.error(() -> "No element channel in the map " + input)));
+					}
+					
+					@Override
+					public <E> RecordBuilder<E> encode(final Pair<Channel<?>, List<?>> input, final DynamicOps<E> ops, final RecordBuilder<E> prefix) {
+						return prefix
+								.add("channel", ops.createString(input.getFirst().name()))
+								.add("data_points", encodeRaw(ops, input.getFirst(), input.getSecond()));
+					}
+				};
+				
+				public static final Codec<Keyframe<?>> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+						ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Keyframe::uuid),
+						Codec.DOUBLE.fieldOf("time").forGetter(Keyframe::time),
+						Interpolation.CODEC.fieldOf("interpolation").forGetter(Keyframe::interpolation),
+						DATA_POINTS_CODEC.forGetter(frame -> Pair.of(frame.channel(), frame.dataPoints()))
+				).apply(instance, (uuid, time, interpolation, pair) -> Keyframe.fromRaw(uuid, time, interpolation, pair.getFirst(), pair.getSecond())));
+				
+				private static <T extends DataPoint> Keyframe<T> fromRaw(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<?> dataPoints) {
+					return new Keyframe<>(uuid, time, interpolation, channel, (List<T>) dataPoints);
+				}
+				
+				public record Channel<T extends DataPoint>(String name, Codec<List<T>> listCodec) {
+					
+					private static final BiMap<String, Channel<?>> ID_MAPPER = HashBiMap.create();
+					
+					public static final Channel<DataPoint.XYZ> ROTATION = new Channel<>("rotation", DataPoint.XYZ.CODEC.listOf(1, 1));
+					public static final Channel<DataPoint.XYZ> POSITION = new Channel<>("position", DataPoint.XYZ.CODEC.listOf(1, 1));
+					public static final Channel<DataPoint.XYZ> SCALE = new Channel<>("scale", DataPoint.XYZ.CODEC.listOf(1, 2));
+					public static final Channel<DataPoint.Particle> PARTICLE = new Channel<>("particle", DataPoint.Particle.CODEC.listOf(1, Integer.MAX_VALUE));
+					public static final Channel<DataPoint.Sound> SOUND = new Channel<>("sound", DataPoint.Sound.CODEC.listOf(1, Integer.MAX_VALUE));
+					public static final Channel<DataPoint.Timeline> TIMELINE = new Channel<>("timeline", DataPoint.Timeline.CODEC.listOf(1, 1));
+					
+					public Channel(final String name, final Codec<List<T>> listCodec) {
+						this.name = name;
+						this.listCodec = listCodec;
+						ID_MAPPER.put(name, this);
+					}
+				}
+				
+				public interface DataPoint {
+					
+					record XYZ(double x, double y, double z) implements DataPoint {
+						
+						private static final Codec<Double> DOUBLE_STRING = ExtraCodecs.catchDecoderException(Codec.STRING.xmap(Double::valueOf, Object::toString));
+						
+						public static final Codec<XYZ> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+								DOUBLE_STRING.fieldOf("x").forGetter(XYZ::x),
+								DOUBLE_STRING.fieldOf("y").forGetter(XYZ::y),
+								DOUBLE_STRING.fieldOf("z").forGetter(XYZ::z)
+						).apply(instance, XYZ::new));
+					}
+					
+					record Particle(String effect, String locator, String script, String file, boolean bindToActor) implements DataPoint {
+						
+						public static final Codec<Particle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+								Codec.STRING.fieldOf("effect").forGetter(Particle::effect),
+								Codec.STRING.fieldOf("locator").forGetter(Particle::locator),
+								Codec.STRING.fieldOf("script").forGetter(Particle::script),
+								Codec.STRING.fieldOf("file").forGetter(Particle::file),
+								Codec.BOOL.optionalFieldOf("bind_to_actor", false).forGetter(Particle::bindToActor)
+						).apply(instance, Particle::new));
+					}
+					
+					record Sound(String effect, String locator, String file, boolean bindToActor) implements DataPoint {
+						
+						public static final Codec<Sound> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+								Codec.STRING.fieldOf("effect").forGetter(Sound::effect),
+								Codec.STRING.fieldOf("locator").forGetter(Sound::locator),
+								Codec.STRING.fieldOf("file").forGetter(Sound::file),
+								Codec.BOOL.optionalFieldOf("bind_to_actor", false).forGetter(Sound::bindToActor)
+						).apply(instance, Sound::new));
+					}
+					
+					record Timeline(String script) implements DataPoint {
+						
+						public static final Codec<Timeline> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+								Codec.STRING.fieldOf("script").forGetter(Timeline::script)
+						).apply(instance, Timeline::new));
+					}
+				}
+				
+				public enum Interpolation implements StringRepresentable {
+					CATMULLROM,
+					LINEAR,
+					BEZIER,
+					STEP;
+					
+					public static final Codec<Interpolation> CODEC = StringRepresentableCodec.fromValues(Interpolation::values);
+					
+					@Override
+					public String serializationString() {
+						return this.name().toLowerCase();
+					}
+				}
+			}
+		}
+	}
+}
