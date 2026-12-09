@@ -1,5 +1,7 @@
 package net.hellheim.aerogel.custom.type.entity.complex;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -9,8 +11,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.type.StringRepresentable;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.math.matrix.Matrix2d;
@@ -36,32 +40,40 @@ import net.hellheim.aerogel.codec.list.MathCodecs;
 import net.hellheim.aerogel.codec.list.SpongeCodecs;
 import net.hellheim.aerogel.proxy.solid.codec.MapCodecProxy;
 
-public class BlockBenchModel {
+public record BlockBenchModel(
+		Map<UUID, Element> elements,
+		Map<UUID, Group> groups,
+		List<Outliner> outliner,
+		List<Texture> textures,
+		List<Animation> animations,
+		List<TreeMember> root
+) {
 	
 	// origin - pivot point
 	
 	public static final Codec<String> VERSION_CODEC = Codec.STRING.fieldOf("format_version").codec().fieldOf("meta").codec();
 	
 	public static final Codec<BlockBenchModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Element.CODEC.listOf().optionalFieldOf("elements", List.of()).forGetter(bbm -> bbm.elements),
-			Group.CODEC.listOf().optionalFieldOf("groups", List.of()).forGetter(bbm -> bbm.groups),
-			Outliner.CODEC.listOf().optionalFieldOf("outliner", List.of()).forGetter(bbm -> bbm.outliner),
-			Texture.CODEC.listOf().optionalFieldOf("textures", List.of()).forGetter(bbm -> bbm.textures),
-			Animation.CODEC.listOf().optionalFieldOf("animations", List.of()).forGetter(bbm -> bbm.animations)
+			Element.MAP_CODEC.optionalFieldOf("elements", Map.of()).forGetter(BlockBenchModel::elements),
+			Group.MAP_CODEC.optionalFieldOf("groups", Map.of()).forGetter(BlockBenchModel::groups),
+			Outliner.CODEC.listOf().optionalFieldOf("outliner", List.of()).forGetter(BlockBenchModel::outliner),
+			Texture.CODEC.listOf().optionalFieldOf("textures", List.of()).forGetter(BlockBenchModel::textures),
+			Animation.CODEC.listOf().optionalFieldOf("animations", List.of()).forGetter(BlockBenchModel::animations)
 	).apply(instance, BlockBenchModel::new));
 	
-	private final List<Element> elements;
-	private final List<Group> groups;
-	private final List<Outliner> outliner;
-	private final List<Texture> textures;
-	private final List<Animation> animations;
+	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations) {
+		this(elements, groups, outliner, textures, animations, outliner.stream()
+				.map(child -> resolve(groups, elements, child))
+				.toList());
+	}
 	
-	public BlockBenchModel(final List<Element> elements, final List<Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations) {
-		this.elements = List.copyOf(elements);
-		this.groups = List.copyOf(groups);
+	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations, final List<TreeMember> root) {
+		this.elements = Map.copyOf(elements);
+		this.groups = Map.copyOf(groups);
 		this.outliner = List.copyOf(outliner);
 		this.textures = List.copyOf(textures);
 		this.animations = List.copyOf(animations);
+		this.root = List.copyOf(root);
 	}
 	
 	public static DataResult<BlockBenchModel> parse(final JsonElement json) {
@@ -76,13 +88,40 @@ public class BlockBenchModel {
 						.map(Pair::getFirst));
 	}
 	
-	public static abstract sealed class Element implements MapCodecProxy<Element>
+	private static TreeMember resolve(final Map<UUID, Group> groups, final Map<UUID, Element> elements, final Outliner outliner) {
+		final @Nullable Group group = groups.get(outliner.uuid());
+		if (group != null) {
+			outliner.children().forEach(child -> group.members.add(resolve(groups, elements, child)));
+			return group;
+		}
+		
+		final @Nullable Element element = elements.get(outliner.uuid());
+		if (element != null) {
+			return element;
+		}
+		
+		throw new IllegalArgumentException("Unknown uuid " + outliner.uuid());
+	}
+	
+	public sealed interface TreeMember permits Element, Group {
+		UUID uuid();
+		String name();
+	}
+	
+	public static abstract sealed class Element
+			implements MapCodecProxy<Element>, TreeMember
 			permits Element.Cube, Element.Locator, Element.BoundingBox {
 		
 		public static final LateBoundIdMapper<String, MapCodec<? extends Element>> ID_MAPPER = new LateBoundIdMapper<>();
 		
 		public static final Codec<Element> CODEC = Element.ID_MAPPER.codec(Codec.STRING)
 				.dispatch(Element::mapCodec, Function.identity());
+		
+		public static final Codec<Map<UUID, Element>> MAP_CODEC = Element.CODEC.listOf().xmap(
+				list -> list.stream()
+						.collect(Collectors.toUnmodifiableMap(Element::uuid, Function.identity())),
+				map -> List.copyOf(map.values())
+		);
 		
 		private final UUID uuid;
 		private final String name;
@@ -244,14 +283,27 @@ public class BlockBenchModel {
 		}
 	}
 	
-	public record Group(UUID uuid, String name, Vector3d origin, Vector3d rotation) {
+	public record Group(UUID uuid, String name, Vector3d origin, Vector3d rotation, List<TreeMember> members)
+			implements TreeMember {
 		
 		public static final Codec<Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uuid),
 				Codec.STRING.fieldOf("name").forGetter(Group::name),
 				MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Group::origin),
 				MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Group::rotation)
-		).apply(instance, Group::new));
+		).apply(instance, (uuid, name, origin, rotation) ->
+				new Group(uuid, name, origin, rotation, new ArrayList<>())));
+		
+		public static final Codec<Map<UUID, Group>> MAP_CODEC = Group.CODEC.listOf().xmap(
+				list -> list.stream()
+						.collect(Collectors.toUnmodifiableMap(Group::uuid, Function.identity())),
+				map -> List.copyOf(map.values())
+		);
+		
+		@Override
+		public List<TreeMember> members() {
+			return Collections.unmodifiableList(this.members);
+		}
 	}
 	
 	public record Outliner(UUID uuid, List<Outliner> children) {

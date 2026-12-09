@@ -3,7 +3,6 @@ package net.hellheim.aerogel.custom.type.entity.complex;
 import java.util.List;
 import java.util.function.IntFunction;
 
-import org.spongepowered.api.entity.display.ItemDisplayType;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
 import org.spongepowered.math.vector.Vector3d;
@@ -20,22 +19,35 @@ import net.hellheim.aerogel.resourcepack.TextureSlot;
  */
 public final class BB2MC {
 	
-	public static Model convert(final List<BlockBenchModel.Element.Cube> cubes, final double uvScale, final IntFunction<TextureSlot> textureMapper, final ItemTransform display) {
+	public static void convert(final BlockBenchModel model) {
+		model.root();
+	}
+	
+	public static Model convert(final List<BlockBenchModel.Element.Cube> cubes, final double uvScale, final IntFunction<TextureSlot> textureSlotMapper, final IntFunction<ResourceKey> textureKeyMapper, final ItemTransform display) {
 		final double positionScale = calculatePositionScale(cubes);
 		final double inversePositionScale = 1.0D / positionScale;
 		final Transform zeroTransform = Transform.of(Vector3d.ZERO, Vector3d.ZERO, Vector3d.ONE);
-		final Transform baseDisplayTransform = Transform.of(
+		final Transform baseTransform = Transform.of(
 				Vector3d.ZERO,
 				Vector3d.ZERO,
 				new Vector3d(inversePositionScale, inversePositionScale, inversePositionScale));
 		
 		return Model.builder()
-				//.parent()
+				.textures(builder -> {
+					final List<Integer> addedTextures = new ArrayList<>();
+					cubes.forEach(cube -> cube.faces().forEach((_, face) -> {
+						final int texture = face.texture();
+						if (!addedTextures.contains(texture)) {
+							addedTextures.add(texture);
+							builder.put(textureSlotMapper.apply(texture), textureKeyMapper.apply(texture));
+						}
+					}));
+				})
 				.display(builder ->
 						ItemDisplayTypes.registry().stream().forEach(type ->
-								builder.put(type, baseDisplayTransform.add(display.transforms().getOrDefault(type, zeroTransform)))))
+								builder.put(type, baseTransform.add(display.transforms().getOrDefault(type, zeroTransform)))))
 				.parts(cubes.stream()
-						.map(cube -> BB2MC.convert(cube, positionScale, uvScale, textureMapper))
+						.map(cube -> BB2MC.convert(cube, positionScale, uvScale, textureSlotMapper))
 						.toList())
 				.build();
 	}

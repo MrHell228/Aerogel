@@ -2,6 +2,7 @@ package net.hellheim.aerogel.resourcepack;
 
 import java.util.Objects;
 
+import com.mojang.serialization.codecs.EitherMapCodec;
 import org.spongepowered.api.util.Axis;
 import org.spongepowered.math.vector.Vector3d;
 
@@ -16,17 +17,17 @@ import net.hellheim.aerogel.codec.list.SpongeCodecs;
 
 public final class ModelPartRotation {
 	
-	private static final MapCodec<Either<Pair<Axis, Double>, Vector3d>> ROTATION_CODEC = MapCodec.assumeMapUnsafe(Codec.either(
-			RecordCodecBuilder.<Pair<Axis, Double>>create(instance -> instance.group(
+	private static final MapCodec<Either<Pair<Axis, Double>, Vector3d>> ROTATION_CODEC = new EitherMapCodec<>(
+			RecordCodecBuilder.<Pair<Axis, Double>>mapCodec(instance -> instance.group(
 					SpongeCodecs.AXIS.fieldOf("axis").forGetter(Pair::getFirst),
 					Codec.DOUBLE.fieldOf("angle").forGetter(Pair::getSecond)
 			).apply(instance, Pair::of)),
-			RecordCodecBuilder.<Vector3d>create(instance -> instance.group(
+			RecordCodecBuilder.<Vector3d>mapCodec(instance -> instance.group(
 					Codec.DOUBLE.optionalFieldOf("x", 0.0D).forGetter(Vector3d::x),
 					Codec.DOUBLE.optionalFieldOf("y", 0.0D).forGetter(Vector3d::y),
 					Codec.DOUBLE.optionalFieldOf("z", 0.0D).forGetter(Vector3d::z)
 			).apply(instance, Vector3d::new))
-	));
+	);
 	
 	public static final Codec<ModelPartRotation> CODEC = RecordCodecBuilder.<ModelPartRotation>create(
 			instance -> instance.group(

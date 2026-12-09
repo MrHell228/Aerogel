@@ -17,6 +17,8 @@ public record ModelTemplate(Optional<ResourceKey> key, Optional<String> suffix, 
 	
 	private static final Multimap<ResourceKey, ModelTemplate> MULTIMAP = LinkedHashMultimap.create();
 	
+	public static final ModelTemplate EMPTY = new ModelTemplate(Optional.empty(), Optional.empty(), List.of());
+	
 	public ModelTemplate(
 		final Optional<ResourceKey> key,
 		final Optional<String> suffix,

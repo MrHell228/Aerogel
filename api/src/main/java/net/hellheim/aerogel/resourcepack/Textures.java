@@ -704,8 +704,9 @@ public record Textures(Map<TextureSlot, ResourceKey> textures) {
 		
 		@Override
 		public Builder from(final Textures value) {
+			Objects.requireNonNull(value, "value");
 			this.reset();
-			this.textures.putAll(value.textures);
+			this.textures.putAll(value.textures());
 			return this;
 		}
 		
