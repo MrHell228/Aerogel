@@ -1,8 +1,10 @@
 package net.hellheim.aerogel.custom.type.entity.complex;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntFunction;
 
+import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
 import org.spongepowered.math.vector.Vector3d;
