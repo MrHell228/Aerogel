@@ -108,6 +108,14 @@ public record BlockBenchModel(
 		String name();
 	}
 	
+	public record Rotation(Vector3d origin, Vector3d rotation) {
+		
+		public static MapCodec<Rotation> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Rotation::origin),
+				MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Rotation::rotation)
+		).apply(instance, Rotation::new));
+	}
+	
 	public static abstract sealed class Element
 			implements MapCodecProxy<Element>, TreeMember
 			permits Element.Cube, Element.Locator, Element.BoundingBox {
@@ -131,10 +139,12 @@ public record BlockBenchModel(
 			this.name = name;
 		}
 		
+		@Override
 		public UUID uuid() {
 			return this.uuid;
 		}
 		
+		@Override
 		public String name() {
 			return this.name;
 		}
@@ -146,24 +156,21 @@ public record BlockBenchModel(
 					Codec.STRING.fieldOf("name").forGetter(Element::name),
 					MathCodecs.VECTOR3D.fieldOf("from").forGetter(Cube::from),
 					MathCodecs.VECTOR3D.fieldOf("to").forGetter(Cube::to),
-					MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Cube::origin),
-					MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Cube::rotation),
+					Rotation.MAP_CODEC.forGetter(Cube::rotation),
 					Codec.DOUBLE.fieldOf("inflate").forGetter(Cube::inflate),
 					Face.MAP_CODEC.fieldOf("faces").forGetter(Cube::faces)
 			).apply(instance, Cube::new));
 			
 			private final Vector3d from;
 			private final Vector3d to;
-			private final Vector3d origin;
-			private final Vector3d rotation;
+			private final Rotation rotation;
 			private final double inflate;
 			private final Map<Direction, Face> faces;
 			
-			public Cube(final UUID uuid, final String name, final Vector3d from, final Vector3d to, final Vector3d origin, final Vector3d rotation, final double inflate, final Map<Direction, Face> faces) {
+			public Cube(final UUID uuid, final String name, final Vector3d from, final Vector3d to, final Rotation rotation, final double inflate, final Map<Direction, Face> faces) {
 				super(uuid, name);
 				this.from = from;
 				this.to = to;
-				this.origin = origin;
 				this.rotation = rotation;
 				this.inflate = inflate;
 				this.faces = faces;
@@ -177,11 +184,7 @@ public record BlockBenchModel(
 				return this.to;
 			}
 			
-			public Vector3d origin() {
-				return this.origin;
-			}
-			
-			public Vector3d rotation() {
+			public Rotation rotation() {
 				return this.rotation;
 			}
 			
@@ -283,16 +286,15 @@ public record BlockBenchModel(
 		}
 	}
 	
-	public record Group(UUID uuid, String name, Vector3d origin, Vector3d rotation, List<TreeMember> members)
+	public record Group(UUID uuid, String name, Rotation rotation, List<TreeMember> members)
 			implements TreeMember {
 		
 		public static final Codec<Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uuid),
 				Codec.STRING.fieldOf("name").forGetter(Group::name),
-				MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Group::origin),
-				MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Group::rotation)
-		).apply(instance, (uuid, name, origin, rotation) ->
-				new Group(uuid, name, origin, rotation, new ArrayList<>())));
+				Rotation.MAP_CODEC.forGetter(Group::rotation)
+		).apply(instance, (uuid, name, rotation) ->
+				new Group(uuid, name, rotation, new ArrayList<>())));
 		
 		public static final Codec<Map<UUID, Group>> MAP_CODEC = Group.CODEC.listOf().xmap(
 				list -> list.stream()
