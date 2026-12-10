@@ -31,7 +31,7 @@ public record ModeledItem(ItemType type, ItemDefinition definition, Map<Resource
 	
 	public ModeledItem(final ItemType type, final ItemDefinition definition, final Map<ResourceKey, Model> models) {
 		this.type = Objects.requireNonNull(type, "type");
-		this.definition = Objects.requireNonNull(definition, "defitnion");
+		this.definition = Objects.requireNonNull(definition, "definition");
 		this.models = Map.copyOf(models);
 	}
 	
@@ -71,11 +71,11 @@ public record ModeledItem(ItemType type, ItemDefinition definition, Map<Resource
 		}
 		
 		public Builder simpleItemDefinition() {
-			return this.itemDefinition(key -> ItemModel.simple(key));
+			return this.itemDefinition(ItemModel::simple);
 		}
 		
 		public Builder simpleBlockDefinition() {
-			return this.blockDefinition(key -> ItemModel.simple(key));
+			return this.blockDefinition(ItemModel::simple);
 		}
 		
 		public Builder model(final UnaryOperator<ResourceKey> key, final ModelLike model) {

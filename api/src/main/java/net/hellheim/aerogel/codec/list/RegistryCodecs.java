@@ -1,5 +1,6 @@
 package net.hellheim.aerogel.codec.list;
 
+import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.advancement.Advancement;
 import org.spongepowered.api.advancement.AdvancementType;
@@ -197,6 +198,8 @@ public final class RegistryCodecs {
 	public static final Codec<BlockDefinition> BLOCK_DEFINITION = RegistryCodecs.register(BlockDefinition.class, BlockDefinition.registry());
 	
 	public static final Codec<Model> MODEL = RegistryCodecs.register(Model.class, Model.registry());
+	
+	public static final Codec<BlockBenchModel> BLOCKBENCH_MODEL = RegistryCodecs.register(BlockBenchModel.class, BlockBenchModel.registry());
 	
 	public static final Codec<EquipmentAsset> EQUIPMENT_ASSET = RegistryCodecs.register(EquipmentAsset.class, EquipmentAsset.registry());
 	

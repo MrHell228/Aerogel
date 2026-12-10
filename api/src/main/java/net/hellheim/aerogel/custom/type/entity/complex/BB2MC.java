@@ -1,16 +1,18 @@
 package net.hellheim.aerogel.custom.type.entity.complex;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
-import java.util.function.IntToDoubleFunction;
 
+import net.hellheim.aerogel.util.ModelUtil;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
-import org.spongepowered.math.TrigMath;
 import org.spongepowered.math.imaginary.Quaterniond;
+import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
@@ -26,14 +28,62 @@ import net.hellheim.aerogel.resourcepack.TextureSlot;
  */
 public final class BB2MC {
 	
-	public static void convert(final BlockBenchModel model) {
-		model.root();
+	public static Map<ResourceKey, Model> convert(
+			final ResourceKey key, final BlockBenchModel bbmodel,
+			final ItemTransform display, boolean flatten) {
+		final Matrix4d initialTransform = Matrix4d.fromDiagonal(1, 1, 1, 1);
+		final Map<Integer, ResolvedTexture> textures = new HashMap<>();
+		bbmodel.textures().forEach(texture ->
+				textures.put(Integer.valueOf(texture.id()), new ResolvedTexture(
+						BB2MC.calculateUVScale(texture.uvWidth()),
+						BB2MC.calculateUVScale(texture.uvHeight()),
+						TextureSlot.of("slot" + texture.id()),
+						ModelUtil.suffix(key, "/" + texture.id())
+				))
+		);
+		
+		final Map<ResourceKey, Model> models = new HashMap<>();
+		if (flatten) {
+			final Map<BlockBenchModel.Element.Cube, Matrix4d> allCubes = new HashMap<>();
+			BB2MC.iterate("", bbmodel.root(), initialTransform, (_, cubes) ->
+					allCubes.putAll(cubes));
+			models.put(ModelUtil.suffix(key, "/flattened"), BB2MC.convertCubes(allCubes, textures::get, display));
+		} else {
+			BB2MC.iterate("root", bbmodel.root(), initialTransform, (groupId, cubes) ->
+					models.put(ModelUtil.suffix(key, "/" + groupId), BB2MC.convertCubes(cubes, textures::get, display)));
+		}
+		return models;
 	}
 	
-	public static Model convert(final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes,
-								final IntToDoubleFunction uvScaleMapper, final IntFunction<TextureSlot> textureSlotMapper,
-								final IntFunction<ResourceKey> textureKeyMapper, final ItemTransform display) {
-		final double positionScale = calculatePositionScale(cubes);
+	private static void iterate(final String groupId,
+								final List<BlockBenchModel.TreeMember> members,
+								final Matrix4d additionalTransform,
+								final BiConsumer<String, Map<BlockBenchModel.Element.Cube, Matrix4d>> cubesConsumer) {
+		
+		final List<BlockBenchModel.Group> groups = new ArrayList<>();
+		final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes = new HashMap<>();
+		final List<BlockBenchModel.Element> otherElements = new ArrayList<>();
+		for (final BlockBenchModel.TreeMember member : members) {
+			switch (member) {
+				case BlockBenchModel.Group group -> groups.add(group);
+				case BlockBenchModel.Element.Cube cube -> cubes.put(cube, additionalTransform);
+				case BlockBenchModel.Element otherElement -> otherElements.add(otherElement);
+			}
+		}
+		
+		cubesConsumer.accept(groupId, cubes);
+		groups.forEach(group -> {
+			final BlockBenchModel.Rotation rotation = group.rotation();
+			final Matrix4d groupTransform = BB2MC.rotationToMatrix(rotation.origin(), rotation.rotation());
+			final Matrix4d cumulativeTransform = additionalTransform.mul(groupTransform);
+			BB2MC.iterate(group.uuidAsName(), group.members(), cumulativeTransform, cubesConsumer);
+		});
+	}
+	
+	public static Model convertCubes(final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes,
+									 final IntFunction<ResolvedTexture> textureMapper,
+									 final ItemTransform display) {
+		final double positionScale = BB2MC.calculatePositionScale(cubes.keySet() );
 		final double inversePositionScale = 1.0D / positionScale;
 		final Transform zeroTransform = Transform.of(Vector3d.ZERO, Vector3d.ZERO, Vector3d.ONE);
 		final Transform displayTransform = Transform.of(
@@ -48,7 +98,8 @@ public final class BB2MC {
 						final int texture = face.texture();
 						if (!addedTextures.contains(texture)) {
 							addedTextures.add(texture);
-							builder.put(textureSlotMapper.apply(texture), textureKeyMapper.apply(texture));
+							final ResolvedTexture resolved = textureMapper.apply(texture);
+							builder.put(resolved.slot(), resolved.key());
 						}
 					}));
 				})
@@ -56,16 +107,19 @@ public final class BB2MC {
 						ItemDisplayTypes.registry().stream().forEach(type ->
 								builder.put(type, displayTransform.add(display.transforms().getOrDefault(type, zeroTransform)))))
 				.parts(cubes.entrySet().stream()
-						.map(entry -> BB2MC.convert(entry.getKey(), positionScale, entry.getValue(), uvScaleMapper, textureSlotMapper))
+						.map(entry -> BB2MC.convertCube(entry.getKey(), entry.getValue(), positionScale, textureMapper))
 						.toList())
 				.build();
 	}
 	
-	public static ModelPart convert(final BlockBenchModel.Element.Cube cube, final double positionScale, final Matrix4d additionalRotation, final IntToDoubleFunction uvScaleMapper, final IntFunction<TextureSlot> textureMapper) {
+	public static ModelPart convertCube(final BlockBenchModel.Element.Cube cube,
+										final Matrix4d additionalTransform,
+										final double positionScale,
+										final IntFunction<ResolvedTexture> textureMapper) {
 		final double inflate = cube.inflate();
 		
 		final Matrix4d selfTransform = rotationToMatrix(cube.rotation().origin().mul(positionScale), cube.rotation().rotation());
-		final Matrix4d finalTransform = additionalRotation.mul(selfTransform);
+		final Matrix4d finalTransform = additionalTransform.mul(selfTransform);
 		final BlockBenchModel.Rotation finalRotation = BB2MC.rotationFromMatrix(finalTransform);
 		
 		final ModelPart.Builder builder = ModelPart.builder()
@@ -74,9 +128,14 @@ public final class BB2MC {
 				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), false));
 		
 		cube.faces().forEach((dir, face) -> {
+			final ResolvedTexture texture = textureMapper.apply(face.texture());
+			final Matrix2d uv = face.uv();
 			builder.face(dir, ModelPartFace.builder()
-					.uv(face.uv().mul(uvScaleMapper.applyAsDouble(face.texture())))
-					.texture(textureMapper.apply(face.texture()))
+					.uv(Matrix2d.from(
+							uv.get(0,0)*texture.uScale(), uv.get(0, 1)*texture.vScale(),
+							uv.get(1,0)*texture.uScale(), uv.get(1, 1)*texture.vScale())
+					)
+					.texture(texture.slot())
 					.build());
 		});
 		
@@ -111,7 +170,30 @@ public final class BB2MC {
 //		return builder.build();
 //	}
 	
-	public static double calculatePositionScale(final List<BlockBenchModel.Element.Cube> cubes) {
+	public static double calculateUVScale(double original) {
+		final double target = 16.0D;
+		
+		double scale = 1.0D;
+		if (original < target) {
+			while (original < target) {
+				original *= 2;
+				scale *= 2;
+			}
+		} else if (original > target) {
+			while (original > target) {
+				original /= 2;
+				scale /= 2;
+			}
+		}
+		
+		if (original == target) {
+			return scale;
+		} else {
+			throw new IllegalArgumentException("UV of texture must be a power of 2");
+		}
+	}
+	
+	public static double calculatePositionScale(final Iterable<BlockBenchModel.Element.Cube> cubes) {
 		double scale = 1.0D;
 		for (final BlockBenchModel.Element.Cube cube : cubes) {
 			final double inflate = cube.inflate();
@@ -239,6 +321,11 @@ public final class BB2MC {
 		}
 		
 		return new Vector3d(x[0], x[1], x[2]);
+	}
+	
+	public record ResolvedTexture(double uScale, double vScale, TextureSlot slot, ResourceKey key) {
+	
+	
 	}
 	
 	private BB2MC() {

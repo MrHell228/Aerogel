@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.Sponge;
@@ -182,19 +184,19 @@ public final class RegistryEventListener {
 						.create(BlockTypeKeys.FRICTION_FACTOR)
 							.get(v -> (double) v.getFriction())
 						.create(BlockTypeKeys.HAS_DYNAMIC_SHAPE)
-							.get(v -> v.hasDynamicShape())
+							.get(Block::hasDynamicShape)
 					
 					.asImmutable(BlockBehaviourAccessor.class)
 						.create(BlockTypeKeys.HAS_COLLISION)
-							.get(v -> v.accessor$hasCollision())
+							.get(BlockBehaviourAccessor::accessor$hasCollision)
 					
 					.asImmutable(BlockState.class)
 						.create(BlockTypeKeys.REQUIRE_TOOL)
-							.get(v -> v.requiresCorrectToolForDrops())
+							.get(BlockBehaviour.BlockStateBase::requiresCorrectToolForDrops)
 						.create(BlockTypeKeys.SOUND_GROUP)
 							.get(v -> (BlockSoundGroup) v.getSoundType())
 						.create(BlockTypeKeys.HAS_OCCLUSION)
-							.get(v -> v.canOcclude())
+							.get(BlockBehaviour.BlockStateBase::canOcclude)
 						;
 			}
 		}.register();;
@@ -203,8 +205,9 @@ public final class RegistryEventListener {
 	@Listener
 	public void registerRegistries(final RegisterRegistryEvent.GameScoped event) {
 		
-		// Resourcepack-based registries
+		// ResourcePack-based registries
 		
+		event.register(BlockBenchModel.registry().location(), true);
 		event.register(ModeledEntity.registry().location(), true);
 		event.register(ModeledBlock.registry().location(), true);
 		event.register(ModeledItem.registry().location(), true);
@@ -264,23 +267,35 @@ public final class RegistryEventListener {
 		event.registry(RegistryTypes.ITEM_ACTION_TYPE, ($, step) ->
 			step.register(Aerogel.key("custom"), (ItemActionType) (Object) CustomConsumeEffect.TYPE));
 		
+		final var bbmodels = BlockBenchModel.registry();
 		final var modeledEntities = ModeledEntity.registry();
 		final var modeledBlocks = ModeledBlock.registry();
 		final var modeledItems = ModeledItem.registry();
 		
-		event.registry(Model.registry(), ($, step) -> {
+		event.registry(bbmodels, (_, step) -> {
+			loadRegistry(bbmodels, step, BlockBenchModel.CODEC, FileExtension.BBMODEL);
+		});
+		
+		event.registry(modeledEntities, (_, step) -> {
+			// TODO load from configs
+		}, bbmodels);
+		event.registry(modeledBlocks, (_, step) -> {
+			// TODO load from configs
+		}, bbmodels);
+		event.registry(modeledItems, (_, step) -> {
+			// TODO load from configs
+		}, bbmodels);
+		
+		event.registry(Model.registry(), (_, step) -> {
 			modeledEntities.get().stream().forEach(entity ->
-				entity.models().forEach((key, model) ->
-					step.register(key, model)));
+				entity.models().forEach(step::register));
 			
 			modeledBlocks.get().stream().forEach(block ->
-				block.models().forEach((key, model) ->
-					step.register(key, model)));
+				block.models().forEach(step::register));
 			
 			modeledItems.get().stream().forEach(item ->
-				item.models().forEach((key, model) ->
-					step.register(key, model)));
-		},  modeledBlocks, modeledItems);
+				item.models().forEach(step::register));
+		}, modeledEntities, modeledBlocks, modeledItems);
 		
 		event.registry(RegistryTypes.ENTITY_TYPE, ($, step) -> {
 			modeledEntities.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
@@ -344,9 +359,9 @@ public final class RegistryEventListener {
 							Aerogel.key("effect.mining_fatigue"),
 							AttributeOperations.MULTIPLY_TOTAL,
 							amplifier -> switch (amplifier) {
-								case 0 -> -1 + 0.3D;
-								case 1 -> -1 + 0.09D;
-								case 2 -> -1 + 0.0027D;
+								case 0 ->  -1 + 0.3D;
+								case 1 ->  -1 + 0.09D;
+								case 2 ->  -1 + 0.0027D;
 								default -> -1 + 8.1E-4D;
 							})));
 		}
@@ -365,17 +380,17 @@ public final class RegistryEventListener {
 		final Codec<T> codec, final RegistryType<T> registry, final ResourceKey key
 	) {
 		File file = this.file(registry, key, ".json");
-		if (file.exists() && file.isFile()) {
-			try {
-				final JsonReader reader = new JsonReader(new FileReader(file));
-				final JsonObject json = AerogelPlugin.GSON.fromJson(reader, JsonObject.class);
-				return codec.decode(opsModifier.apply(JsonOps.INSTANCE), json).map(Pair::getFirst);
-			} catch (final Exception e) {
-				return DataResult.error(e::getMessage);
-			}
+		if (!file.exists() || !file.isFile()) {
+			return DataResult.error(() -> "Could not find asset file " + file.getPath());
 		}
 		
-		return DataResult.error(() -> "Could not find asset file " + file.getPath());
+		try {
+			final JsonReader reader = new JsonReader(new FileReader(file));
+			final JsonObject json = AerogelPlugin.GSON.fromJson(reader, JsonObject.class);
+			return codec.decode(opsModifier.apply(JsonOps.INSTANCE), json).map(Pair::getFirst);
+		} catch (final Exception e) {
+			return DataResult.error(e::getMessage);
+		}
 	}
 	
 	private File file(
@@ -387,5 +402,55 @@ public final class RegistryEventListener {
 				registry.location().value().replace('/', separator) + separator + 
 				key.value().replace('/', separator) + suffix
 				);
+	}
+	
+	private <T> void loadRegistry(
+			final RegistryType<T> registry,
+			final RegisterRegistryValueEvent.RegistryStep<T> step,
+			final Codec<T> codec, final FileExtension extension
+	) {
+		for (final File namespaceDir : this.assetsToLoad.listFiles()) {
+			final File registryDir = new File(namespaceDir, registry.location().value());
+			if (!registryDir.exists() || !registryDir.isDirectory()) {
+				continue;
+			}
+			
+			final String namespace = namespaceDir.getName();
+			loadRegistryRecursive(registryDir, namespace, "", step, codec, extension);
+		}
+	}
+	
+	private <T> void loadRegistryRecursive(
+			final File dir, final String namespace, final String prefix,
+			final RegisterRegistryValueEvent.RegistryStep<T> step,
+			final Codec<T> codec, final FileExtension extension
+	) {
+		final String ext = "." + extension.name().toLowerCase();
+		for (final File file : dir.listFiles()) {
+			final String fileName = file.getName();
+			if (file.isDirectory()) {
+				loadRegistryRecursive(file, namespace, prefix + file.getName() + "/", step, codec, extension);
+				continue;
+			} else if (!file.isFile() || !fileName.endsWith(ext)) {
+				continue;
+			}
+			
+			final String valueName = fileName.substring(0, fileName.lastIndexOf(ext));
+			try {
+				final ResourceKey valueKey = ResourceKey.of(namespace, valueName);
+				final JsonReader reader = new JsonReader(new FileReader(file));
+				final JsonObject json = AerogelPlugin.GSON.fromJson(reader, JsonObject.class);
+				final T value = codec.decode(JsonOps.INSTANCE, json).map(Pair::getFirst).getOrThrow();
+				step.register(valueKey, value);
+			} catch (final Exception e) {
+				this.logger.catching(new RuntimeException(
+						"Failed to load registry value at path: " + file.getAbsolutePath(), e));
+			}
+		}
+	}
+	
+	private enum FileExtension {
+		JSON,
+		BBMODEL
 	}
 }

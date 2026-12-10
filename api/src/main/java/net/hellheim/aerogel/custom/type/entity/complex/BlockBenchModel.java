@@ -14,8 +14,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import net.hellheim.aerogel.Aerogel;
+import net.hellheim.aerogel.codec.list.RegistryCodecs;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.type.StringRepresentable;
+import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.vector.Vector3d;
@@ -49,8 +52,6 @@ public record BlockBenchModel(
 		List<TreeMember> root
 ) {
 	
-	// origin - pivot point
-	
 	public static final Codec<String> VERSION_CODEC = Codec.STRING.fieldOf("format_version").codec().fieldOf("meta").codec();
 	
 	public static final Codec<BlockBenchModel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -74,6 +75,14 @@ public record BlockBenchModel(
 		this.textures = List.copyOf(textures);
 		this.animations = List.copyOf(animations);
 		this.root = List.copyOf(root);
+	}
+	
+	public static DefaultedRegistryType<BlockBenchModel> registry() {
+		return Aerogel.Registries.BLOCKBENCH_MODEL;
+	}
+	
+	public static Codec<BlockBenchModel> registryCodec() {
+		return RegistryCodecs.BLOCKBENCH_MODEL;
 	}
 	
 	public static DataResult<BlockBenchModel> parse(final JsonElement json) {
@@ -106,6 +115,10 @@ public record BlockBenchModel(
 	public sealed interface TreeMember permits Element, Group {
 		UUID uuid();
 		String name();
+		
+		default String uuidAsName() {
+			return this.uuid().toString().replace("-", "");
+		}
 	}
 	
 	public record Rotation(Vector3d origin, Vector3d rotation) {
@@ -147,6 +160,16 @@ public record BlockBenchModel(
 		@Override
 		public String name() {
 			return this.name;
+		}
+		
+		@Override
+		public int hashCode() {
+			return this.uuid.hashCode();
+		}
+		
+		@Override
+		public boolean equals(final Object obj) {
+			return this == obj || (obj instanceof final Element el && el.uuid.equals(this.uuid));
 		}
 		
 		public static final class Cube extends Element {
