@@ -125,7 +125,7 @@ public record BlockBenchModel(
 		
 		public static MapCodec<Rotation> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				MathCodecs.VECTOR3D.fieldOf("origin").forGetter(Rotation::origin),
-				MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Rotation::rotation)
+				MathCodecs.VECTOR3D.optionalFieldOf("rotation", Vector3d.ZERO).forGetter(Rotation::rotation)
 		).apply(instance, Rotation::new));
 	}
 	
@@ -180,7 +180,7 @@ public record BlockBenchModel(
 					MathCodecs.VECTOR3D.fieldOf("from").forGetter(Cube::from),
 					MathCodecs.VECTOR3D.fieldOf("to").forGetter(Cube::to),
 					Rotation.MAP_CODEC.forGetter(Cube::rotation),
-					Codec.DOUBLE.fieldOf("inflate").forGetter(Cube::inflate),
+					Codec.DOUBLE.optionalFieldOf("inflate", 0.0D).forGetter(Cube::inflate),
 					Face.MAP_CODEC.fieldOf("faces").forGetter(Cube::faces)
 			).apply(instance, Cube::new));
 			
@@ -228,10 +228,16 @@ public record BlockBenchModel(
 				
 				public static final Codec<Face> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 						MathCodecs.MATRIX2D.fieldOf("uv").forGetter(Face::uv),
-						Codec.INT.fieldOf("texture").forGetter(Face::texture)
+						// texture can be NULL so its skipped there
+						Codec.INT.optionalFieldOf("texture", -1).forGetter(Face::texture)
 				).apply(instance, Face::new));
 				
-				public static final Codec<Map<Direction, Face>> MAP_CODEC = Codec.unboundedMap(SpongeCodecs.CARDINAL_DIRECTION, Face.CODEC);
+				public static final Codec<Map<Direction, Face>> MAP_CODEC = Codec.unboundedMap(SpongeCodecs.CARDINAL_DIRECTION, Face.CODEC).xmap(
+						map -> map.entrySet().stream()
+								.filter(e -> e.getValue().texture() != -1)
+								.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
+						Function.identity()
+				);
 			}
 		}
 		
@@ -274,7 +280,7 @@ public record BlockBenchModel(
 					Codec.STRING.fieldOf("name").forGetter(Element::name),
 					MathCodecs.VECTOR3D.fieldOf("from").forGetter(BoundingBox::from),
 					MathCodecs.VECTOR3D.fieldOf("to").forGetter(BoundingBox::to),
-					Codec.STRING.sizeLimitedListOf(2).optionalFieldOf("to", List.of()).forGetter(BoundingBox::function)
+					Codec.STRING.sizeLimitedListOf(2).optionalFieldOf("function", List.of()).forGetter(BoundingBox::function)
 			).apply(instance, BoundingBox::new));
 			
 			private final Vector3d from;
@@ -333,10 +339,13 @@ public record BlockBenchModel(
 	
 	public record Outliner(UUID uuid, List<Outliner> children) {
 		
-		public static final Codec<Outliner> CODEC = Codec.recursive("outliner", self -> RecordCodecBuilder.create(instance -> instance.group(
-				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Outliner::uuid),
-				self.listOf().optionalFieldOf("children", List.of()).forGetter(Outliner::children)
-		).apply(instance, Outliner::new)));
+		public static final Codec<Outliner> CODEC = Codec.recursive("outliner", self -> Codec.withAlternative(
+				RecordCodecBuilder.create(instance -> instance.group(
+						ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Outliner::uuid),
+						self.listOf().optionalFieldOf("children", List.of()).forGetter(Outliner::children)
+				).apply(instance, Outliner::new)),
+				ExtraCodecs.UNIQUE_ID.xmap(uuid -> new Outliner(uuid, List.of()), Outliner::uuid)
+		));
 	}
 	
 	public record Texture(UUID uuid, String name, String id, int width, int height, int uvWidth, int uvHeight, String source) {
@@ -358,7 +367,7 @@ public record BlockBenchModel(
 		public static final Codec<Animation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Animation::uuid),
 				Codec.STRING.fieldOf("name").forGetter(Animation::name),
-				Codec.STRING.fieldOf("group").forGetter(Animation::group),
+				Codec.STRING.optionalFieldOf("group", "").forGetter(Animation::group),
 				Codec.DOUBLE.fieldOf("length").forGetter(Animation::length),
 				Codec.INT.fieldOf("snapping").forGetter(Animation::snapping),
 				Animator.MAP_CODEC.optionalFieldOf("animators", Pair.of(Map.of(), Optional.empty())).forGetter(anim -> Pair.of(anim.animators(), anim.effects()))
@@ -369,8 +378,8 @@ public record BlockBenchModel(
 			public static final Codec<Animator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 					Codec.STRING.fieldOf("name").forGetter(Animator::name),
 					Codec.STRING.fieldOf("type").forGetter(Animator::type),
-					Codec.BOOL.fieldOf("rotation_global").forGetter(Animator::globalRotation),
-					Codec.BOOL.fieldOf("quaternion_interpolation").forGetter(Animator::quaternionInterpolation),
+					Codec.BOOL.optionalFieldOf("rotation_global", false).forGetter(Animator::globalRotation),
+					Codec.BOOL.optionalFieldOf("quaternion_interpolation", false).forGetter(Animator::quaternionInterpolation),
 					Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(Animator::keyframes)
 			).apply(instance, Animator::new));
 			
@@ -413,10 +422,11 @@ public record BlockBenchModel(
 					public <E> DataResult<Pair<Channel<?>, List<?>>> decode(final DynamicOps<E> ops, final MapLike<E> input) {
 						return Optional.ofNullable(input.get("channel"))
 								.map(ops::getStringValue)
-								.map(channelName -> Optional.ofNullable(Channel.ID_MAPPER.get(channelName))
+								.orElseGet(() -> DataResult.error(() -> "No element channel in the map " + input))
+								.flatMap(channelName ->
+										Optional.ofNullable(Channel.ID_MAPPER.get(channelName))
 										.map(DataResult::success)
 										.orElseGet(() -> DataResult.error(() -> "Unknown channel " + channelName)))
-								.orElseGet(() -> DataResult.error(() -> "No element channel in the map " + input))
 								.flatMap(channel -> Optional.ofNullable(input.get("data_points"))
 										.map(pointsInput -> decodeRaw(ops, pointsInput, channel))
 										.orElseGet(() -> DataResult.error(() -> "No element channel in the map " + input)));

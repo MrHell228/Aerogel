@@ -165,7 +165,7 @@ public final class ResourcePackEventListener {
 			out.closeEntry();
 			
 			for (final File subfile : file.listFiles()) {
-				writeFile(out, subfile, pathToName);
+				this.writeFile(out, subfile, pathToName);
 			}
 		} else {
 			this.logger.warn("Weird file found while zipping pack: " + file.getAbsolutePath());

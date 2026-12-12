@@ -8,7 +8,11 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import net.hellheim.aerogel.custom.type.entity.complex.BB2MC;
 import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.hellheim.aerogel.resourcepack.ItemTransform;
+import net.hellheim.aerogel.resourcepack.item.ItemModel;
+import net.hellheim.aerogel.util.ModelUtil;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.api.ResourceKey;
@@ -262,8 +266,6 @@ public final class RegistryEventListener {
 	@Listener
 	public void registerRegistryValues(final RegisterRegistryValueEvent.GameScoped event) {
 		
-		// TODO Load & Register custom ItemTypes from configs
-		
 		event.registry(RegistryTypes.ITEM_ACTION_TYPE, ($, step) ->
 			step.register(Aerogel.key("custom"), (ItemActionType) (Object) CustomConsumeEffect.TYPE));
 		
@@ -273,7 +275,7 @@ public final class RegistryEventListener {
 		final var modeledItems = ModeledItem.registry();
 		
 		event.registry(bbmodels, (_, step) -> {
-			loadRegistry(bbmodels, step, BlockBenchModel.CODEC, FileExtension.BBMODEL);
+			this.loadRegistry(bbmodels, step, BlockBenchModel.CODEC, FileExtension.BBMODEL);
 		});
 		
 		event.registry(modeledEntities, (_, step) -> {
@@ -287,29 +289,37 @@ public final class RegistryEventListener {
 		}, bbmodels);
 		
 		event.registry(Model.registry(), (_, step) -> {
+			bbmodels.get().streamEntries().forEach(entry -> {
+				try {
+					BB2MC.convert(entry.key(), entry.value(), ItemTransform.DEFAULT, true).forEach(step::register);
+				} catch (final RuntimeException e) {
+					this.logger.catching(e);
+				}
+			});
+			
 			modeledEntities.get().stream().forEach(entity ->
-				entity.models().forEach(step::register));
+					entity.models().forEach(step::register));
 			
 			modeledBlocks.get().stream().forEach(block ->
-				block.models().forEach(step::register));
+					block.models().forEach(step::register));
 			
 			modeledItems.get().stream().forEach(item ->
-				item.models().forEach(step::register));
-		}, modeledEntities, modeledBlocks, modeledItems);
+					item.models().forEach(step::register));
+		}, bbmodels, modeledEntities, modeledBlocks, modeledItems);
 		
-		event.registry(RegistryTypes.ENTITY_TYPE, ($, step) -> {
+		event.registry(RegistryTypes.ENTITY_TYPE, (_, step) -> {
 			modeledEntities.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
 		},  modeledEntities);
 		
-		event.registry(RegistryTypes.BLOCK_TYPE, ($, step) -> {
+		event.registry(RegistryTypes.BLOCK_TYPE, (_, step) -> {
 			modeledBlocks.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
 		},  modeledBlocks);
 		
-		event.registry(RegistryTypes.ITEM_TYPE, ($, step) -> {
+		event.registry(RegistryTypes.ITEM_TYPE, (_, step) -> {
 			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
 		},  modeledItems);
 		
-		event.registry(BlockDefinition.registry(), ($, step) ->
+		event.registry(BlockDefinition.registry(), (_, step) ->
 			BlockStateEventListener.fireEvents(event.game(), event.cause(), this.logger)
 					.entrySet().stream()
 					.collect(Collectors.groupingBy(e -> e.getKey().type()))
@@ -330,9 +340,11 @@ public final class RegistryEventListener {
 					}),
 			modeledBlocks, RegistryTypes.BLOCK_TYPE);
 		
-		event.registry(ItemDefinition.registry(), ($, step) ->
-			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().definition())),
-			modeledItems, RegistryTypes.ITEM_TYPE);
+		event.registry(ItemDefinition.registry(), (_, step) -> {
+			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().definition()));
+			
+			bbmodels.get().streamEntries().forEach(e -> step.register(e.key(), ItemModel.simple(ModelUtil.suffix(e.key(), "/flattened")).asDefinition()));
+			}, modeledItems, RegistryTypes.ITEM_TYPE);
 	}
 	
 	@Listener
@@ -416,7 +428,7 @@ public final class RegistryEventListener {
 			}
 			
 			final String namespace = namespaceDir.getName();
-			loadRegistryRecursive(registryDir, namespace, "", step, codec, extension);
+			this.loadRegistryRecursive(registryDir, namespace, "", step, codec, extension);
 		}
 	}
 	
@@ -429,7 +441,7 @@ public final class RegistryEventListener {
 		for (final File file : dir.listFiles()) {
 			final String fileName = file.getName();
 			if (file.isDirectory()) {
-				loadRegistryRecursive(file, namespace, prefix + file.getName() + "/", step, codec, extension);
+				this.loadRegistryRecursive(file, namespace, prefix + file.getName() + "/", step, codec, extension);
 				continue;
 			} else if (!file.isFile() || !fileName.endsWith(ext)) {
 				continue;

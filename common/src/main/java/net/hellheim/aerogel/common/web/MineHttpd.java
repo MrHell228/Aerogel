@@ -63,7 +63,7 @@ public class MineHttpd extends Thread {
 			try {
 				this.socket.close();
 			} catch (final IOException e) {
-				e.printStackTrace();
+				this.logger.catching(e);
 			}
 		}
 	}
@@ -74,7 +74,7 @@ public class MineHttpd extends Thread {
 			try {
 				this.socket.close();
 			} catch (IOException e) {
-				e.printStackTrace();
+				this.logger.catching(e);
 			}
 		}
 	}
@@ -90,13 +90,13 @@ public class MineHttpd extends Thread {
 		this.logger.info("Request: " + request);
 		
 		if (!WebUtil.isValidConnection(connection)) {
-			verbose("Unknown connection from '" + connection.getClient().getInetAddress() + "'. Aborting...");
+			this.verbose("Unknown connection from '" + connection.getClient().getInetAddress() + "'. Aborting...");
 			return null;
 		}
 		
 		// TODO
 		if (!request.equals("resourcepack_id")) {
-			verbose("Unknown pack id '" + request + "'");
+			this.verbose("Unknown pack id '" + request + "'");
 			return null;
 		}
 		
@@ -123,7 +123,7 @@ public class MineHttpd extends Thread {
 	 * @param request    The request of the client
 	 */
 	public void onSuccessfulRequest(MineConnection connection, String request) {
-		verbose("Successfully served '" + request + "' to " + connection.getClient().getInetAddress());
+		this.verbose("Successfully served '" + request + "' to " + connection.getClient().getInetAddress());
 	}
 
 	/**
@@ -133,7 +133,7 @@ public class MineHttpd extends Thread {
 	 * @param request    The raw request of the client
 	 */
 	public void onClientRequest(MineConnection connection, String request) {
-		verbose("Request '" + request + "' recieved from " + connection.getClient().getInetAddress());
+		this.verbose("Request '" + request + "' recieved from " + connection.getClient().getInetAddress());
 	}
 
 	/**
@@ -143,7 +143,7 @@ public class MineHttpd extends Thread {
 	 * @param code       The http response code
 	 */
 	public void onRequestError(MineConnection connection, int code) {
-		verbose("Error " + code + " when attempting to serve " + connection.getClient().getInetAddress());
+		this.verbose("Error " + code + " when attempting to serve " + connection.getClient().getInetAddress());
 	}
 
 	private void verbose(Object object) {

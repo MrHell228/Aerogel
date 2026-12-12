@@ -27,7 +27,7 @@ public final class EquipmentData {
 	
 	private static final Supplier<Equippable> DEFAULT = Suppliers.memoize(() -> Equippable.builder(EquipmentSlot.MAINHAND).build());
 	
-	public static final void register(final DataProviderRegistrator registrator) {
+	public static void register(final DataProviderRegistrator registrator) {
 		registrator		
 			.asMutable(net.minecraft.world.item.ItemStack.class)
 				.create(Aerogel.Keys.EQUIPMENT_TYPE)
@@ -64,7 +64,7 @@ public final class EquipmentData {
 					.set((h, v) -> {
 						h.update(DataComponents.EQUIPPABLE, DEFAULT.get(), eq -> new Equippable(
 								eq.slot(),
-								Optional.ofNullable(v).map(sound -> resolveSoundEvent(sound)).orElseGet(() -> DEFAULT.get().equipSound()),
+								Optional.ofNullable(v).map(EquipmentData::resolveSoundEvent).orElseGet(() -> DEFAULT.get().equipSound()),
 								eq.assetId(),
 								eq.cameraOverlay(),
 								eq.allowedEntities(),
@@ -95,7 +95,7 @@ public final class EquipmentData {
 								eq.damageOnHurt(),
 								eq.equipOnInteract(),
 								eq.canBeSheared(),
-								Optional.ofNullable(v).map(sound -> resolveSoundEvent(sound)).orElseGet(() -> DEFAULT.get().equipSound())));
+								Optional.ofNullable(v).map(EquipmentData::resolveSoundEvent).orElseGet(() -> DEFAULT.get().equipSound())));
 					})
 					.resetOnDelete((SoundType) null)
 				.create(Aerogel.Keys.EQUIPMENT_ASSET)
@@ -127,7 +127,7 @@ public final class EquipmentData {
 						final @Nullable Equippable equip = h.get(DataComponents.EQUIPPABLE);
 						return equip == null
 								? null
-								: equip.cameraOverlay().map(key -> Converter.asSponge(key)).orElse(null);
+								: equip.cameraOverlay().map(Converter::asSponge).orElse(null);
 					})
 					.set((h, v) -> {
 						h.update(DataComponents.EQUIPPABLE, DEFAULT.get(), eq -> new Equippable(

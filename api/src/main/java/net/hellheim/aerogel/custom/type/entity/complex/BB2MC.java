@@ -7,10 +7,11 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 
-import net.hellheim.aerogel.util.ModelUtil;
+import org.ejml.simple.SimpleMatrix;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
+import org.spongepowered.math.TrigMath;
 import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.matrix.Matrix4d;
@@ -22,6 +23,7 @@ import net.hellheim.aerogel.resourcepack.ModelPart;
 import net.hellheim.aerogel.resourcepack.ModelPartFace;
 import net.hellheim.aerogel.resourcepack.ModelPartRotation;
 import net.hellheim.aerogel.resourcepack.TextureSlot;
+import net.hellheim.aerogel.util.ModelUtil;
 
 /**
  * BlockBench -> Minecraft model converter
@@ -30,17 +32,19 @@ public final class BB2MC {
 	
 	public static Map<ResourceKey, Model> convert(
 			final ResourceKey key, final BlockBenchModel bbmodel,
-			final ItemTransform display, boolean flatten) {
+			final ItemTransform display, boolean flatten
+	) {
 		final Matrix4d initialTransform = Matrix4d.fromDiagonal(1, 1, 1, 1);
 		final Map<Integer, ResolvedTexture> textures = new HashMap<>();
-		bbmodel.textures().forEach(texture ->
-				textures.put(Integer.valueOf(texture.id()), new ResolvedTexture(
-						BB2MC.calculateUVScale(texture.uvWidth()),
-						BB2MC.calculateUVScale(texture.uvHeight()),
-						TextureSlot.of("slot" + texture.id()),
-						ModelUtil.suffix(key, "/" + texture.id())
-				))
-		);
+		for (final BlockBenchModel.Texture texture : bbmodel.textures()) {
+			final int textureId = textures.size();
+			textures.put(textureId, new ResolvedTexture(
+					BB2MC.calculateUVScale(texture.uvWidth()),
+					BB2MC.calculateUVScale(texture.uvHeight()),
+					TextureSlot.of("slot" + textureId),
+					ModelUtil.affix(key, "item/", "/" + textureId)
+			));
+		}
 		
 		final Map<ResourceKey, Model> models = new HashMap<>();
 		if (flatten) {
@@ -55,10 +59,10 @@ public final class BB2MC {
 		return models;
 	}
 	
-	private static void iterate(final String groupId,
-								final List<BlockBenchModel.TreeMember> members,
-								final Matrix4d additionalTransform,
-								final BiConsumer<String, Map<BlockBenchModel.Element.Cube, Matrix4d>> cubesConsumer) {
+	private static void iterate(
+			final String groupId, final List<BlockBenchModel.TreeMember> members, final Matrix4d additionalTransform,
+			final BiConsumer<String, Map<BlockBenchModel.Element.Cube, Matrix4d>> cubesConsumer
+	) {
 		
 		final List<BlockBenchModel.Group> groups = new ArrayList<>();
 		final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes = new HashMap<>();
@@ -80,10 +84,12 @@ public final class BB2MC {
 		});
 	}
 	
-	public static Model convertCubes(final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes,
-									 final IntFunction<ResolvedTexture> textureMapper,
-									 final ItemTransform display) {
-		final double positionScale = BB2MC.calculatePositionScale(cubes.keySet() );
+	public static Model convertCubes(
+			final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes,
+			final IntFunction<ResolvedTexture> textureMapper,
+			final ItemTransform display
+	) {
+		final double positionScale = BB2MC.calculatePositionScale(cubes.keySet());
 		final double inversePositionScale = 1.0D / positionScale;
 		final Transform zeroTransform = Transform.of(Vector3d.ZERO, Vector3d.ZERO, Vector3d.ONE);
 		final Transform displayTransform = Transform.of(
@@ -112,10 +118,10 @@ public final class BB2MC {
 				.build();
 	}
 	
-	public static ModelPart convertCube(final BlockBenchModel.Element.Cube cube,
-										final Matrix4d additionalTransform,
-										final double positionScale,
-										final IntFunction<ResolvedTexture> textureMapper) {
+	public static ModelPart convertCube(
+			final BlockBenchModel.Element.Cube cube, final Matrix4d additionalTransform,
+			final double positionScale, final IntFunction<ResolvedTexture> textureMapper
+	) {
 		final double inflate = cube.inflate();
 		
 		final Matrix4d selfTransform = rotationToMatrix(cube.rotation().origin().mul(positionScale), cube.rotation().rotation());
@@ -125,15 +131,15 @@ public final class BB2MC {
 		final ModelPart.Builder builder = ModelPart.builder()
 				.from(cube.from().sub(inflate, inflate, inflate).mul(positionScale))
 				.to(cube.to().add(inflate, inflate, inflate).mul(positionScale))
-				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), false));
+				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), true));
 		
 		cube.faces().forEach((dir, face) -> {
 			final ResolvedTexture texture = textureMapper.apply(face.texture());
 			final Matrix2d uv = face.uv();
 			builder.face(dir, ModelPartFace.builder()
 					.uv(Matrix2d.from(
-							uv.get(0,0)*texture.uScale(), uv.get(0, 1)*texture.vScale(),
-							uv.get(1,0)*texture.uScale(), uv.get(1, 1)*texture.vScale())
+							uv.get(0, 0) * texture.uScale(), uv.get(0, 1) * texture.vScale(),
+							uv.get(1, 0) * texture.uScale(), uv.get(1, 1) * texture.vScale())
 					)
 					.texture(texture.slot())
 					.build());
@@ -141,7 +147,7 @@ public final class BB2MC {
 		
 		return builder.build();
 	}
-	
+
 //	TODO check if UV mirroring is done properly when FROM components are greater than TO components
 //	public static ModelPart convert(final BlockBenchModel.Element.Cube cube, final double scale) {
 //		final double inflate = cube.inflate();
@@ -221,7 +227,9 @@ public final class BB2MC {
 	
 	public static Matrix4d rotationToMatrix(final Vector3d origin, final Vector3d rotation) {
 		return Matrix4d.createTranslation(origin)
-				.mul(Matrix4d.createRotation(Quaterniond.fromAxesAnglesDeg(rotation.x(), rotation.y(), rotation.z())))
+				.mul(Matrix4d.createRotation(Quaterniond.fromAngleDegAxis(rotation.z(), Vector3d.UNIT_Z)
+										.mul(Quaterniond.fromAngleDegAxis(rotation.y(), Vector3d.UNIT_Y))
+										.mul(Quaterniond.fromAngleDegAxis(rotation.x(), Vector3d.UNIT_X))))
 				.mul(Matrix4d.createTranslation(origin.negate()));
 	}
 	
@@ -232,15 +240,14 @@ public final class BB2MC {
 				m20 = m.get(2, 0), m21 = m.get(2, 1), m22 = m.get(2, 2), m23 = m.get(2, 3),
 				m30 = m.get(3, 0), m31 = m.get(3, 1), m32 = m.get(3, 2), m33 = m.get(3, 3);
 		
-		final double D = 1 - m20*m20, d = Math.sqrt(D);// -Math.sqrt(D) can also be used
+		final double D = 1 - m20 * m20, d = Math.sqrt(D);// -Math.sqrt(D) can also be used
 		
 		final double
-				sinA = m21/d, cosA = m22/d,
-				sinB = m20,   cosB = d,
-				sinY = m10/d, cosY = m00/d;
+				sinA = m21 / d,	cosA = m22 / d,
+				sinB = -m20,	cosB = d,
+				sinY = m10 / d,	cosY = m00 / d;
 		
-		double
-				A = Math.asin(Math.clamp(sinA, -1, 1)),
+		double	A = Math.asin(Math.clamp(sinA, -1, 1)),
 				B = Math.asin(Math.clamp(sinB, -1, 1)),
 				Y = Math.asin(Math.clamp(sinY, -1, 1));
 		if (cosA < 0) {
@@ -253,79 +260,36 @@ public final class BB2MC {
 			Y = Math.PI - Y;
 		}
 		
-		final Vector3d rotation = new Vector3d(A, B, Y);
-		final Vector3d origin = BB2MC.solveEquations(
-				new double[][] {
-						{(1 - m00) * D, (m00*m21*m20 + m10*m22),     (m00*m22 - m10*m21)},
-						{(-m10)    * D, (D + m10*m21*m20 - m00*m22), (m10*m22*m20 + m00*m21)},
-						{(-m20)    * D, (-m21) * D,                  (1 - m22) * D}
-				},
-				new double[] {
-						m03*D,
-						m13*D,
-						m23*D
-				});
+		final double
+				a00 = (1 - m00) * D,	a01 = (m00 * m21 * m20 + m10 * m22),		a02 = (m00 * m22 * m20 - m10 * m21),
+				a10 = (-m10) * D,		a11 = (D + m10 * m21 * m20 - m00 * m22),	a12 = (m10 * m22 * m20 + m00 * m21),
+				a20 = (-m20),			a21 = (-m21),								a22 = (1 - m22);
+		final double
+				b0 = m03 * D,
+				b1 = m13 * D,
+				b2 = m23;
+		final SimpleMatrix lhs = new SimpleMatrix(3, 3, false,
+				a00, a10, a20,
+				a01, a11, a21,
+				a02, a12, a22
+		);
+		final SimpleMatrix rhs = new SimpleMatrix(3, 1, false, b0, b1, b2);
+		final SimpleMatrix result = lhs.pseudoInverse().mult(rhs);
+		final Vector3d origin = new Vector3d(
+				round(result.get(0, 0)),
+				round(result.get(1, 0)),
+				round(result.get(2, 0)));
+		
+		final Vector3d rotation = new Vector3d(round(A * TrigMath.RAD_TO_DEG), round(B * TrigMath.RAD_TO_DEG), round(Y * TrigMath.RAD_TO_DEG));
 		
 		return new BlockBenchModel.Rotation(origin, rotation);
 	}
 	
-	//public static Vector3d solve
-	
-	// Метод гаусса, взят напрямую от ИИ гугла, вроде выглядит верно
-	private static Vector3d solveEquations(double[][] A, double[] b) {
-		int n = b.length;
-		
-		// Прямой ход метода Гаусса
-		for (int p = 0; p < n; p++) {
-			// Поиск главного элемента в столбце p
-			int max = p;
-			for (int i = p + 1; i < n; i++) {
-				if (Math.abs(A[i][p]) > Math.abs(A[max][p])) {
-					max = i;
-				}
-			}
-			
-			// Перестановка строк в матрице A и векторе b
-			double[] tempRow = A[p];
-			A[p] = A[max];
-			A[max] = tempRow;
-			
-			double tempVal = b[p];
-			b[p] = b[max];
-			b[max] = tempVal;
-			
-			// Можно не делать, решение должно быть всегда
-			// Проверка на вырожденность матрицы
-			//if (Math.abs(A[p][p]) <= 1e-10) {
-			//	throw new ArithmeticException("Матрица вырождена или система не имеет единственного решения.");
-			//}
-			
-			// Исключение переменных ниже текущей строки
-			for (int i = p + 1; i < n; i++) {
-				double alpha = A[i][p] / A[p][p];
-				b[i] -= alpha * b[p];
-				for (int j = p; j < n; j++) {
-					A[i][j] -= alpha * A[p][j];
-				}
-			}
-		}
-		
-		// Обратный ход (нахождение корней)
-		double[] x = new double[n];
-		for (int i = n - 1; i >= 0; i--) {
-			double sum = 0.0;
-			for (int j = i + 1; j < n; j++) {
-				sum += A[i][j] * x[j];
-			}
-			x[i] = (b[i] - sum) / A[i][i];
-		}
-		
-		return new Vector3d(x[0], x[1], x[2]);
+	public record ResolvedTexture(double uScale, double vScale, TextureSlot slot, ResourceKey key) {
 	}
 	
-	public record ResolvedTexture(double uScale, double vScale, TextureSlot slot, ResourceKey key) {
-	
-	
+	private static double round(final double value) {
+		return Math.round(value * 1E8D) / 1E8D;
 	}
 	
 	private BB2MC() {
