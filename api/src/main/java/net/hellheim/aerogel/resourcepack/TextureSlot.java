@@ -9,7 +9,6 @@ import org.spongepowered.api.data.type.StringRepresentable;
 import org.spongepowered.api.util.annotation.CatalogedBy;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 
 import net.hellheim.aerogel.codec.LateBoundIdMapper;
 
@@ -23,12 +22,10 @@ public final class TextureSlot implements StringRepresentable {
 	private static final LateBoundIdMapper<String, TextureSlot> ID_MAPPER = new LateBoundIdMapper<>();
 	
 	public static final Codec<TextureSlot> CODEC = TextureSlot.ID_MAPPER.codec(Codec.STRING);
-	public static final Codec<TextureSlot> CODEC_HASHED = TextureSlot.ID_MAPPER.codec(Codec.STRING
-			.flatComapMap(
-					id -> "#" + id,
-					id -> !id.isEmpty() && id.charAt(0) == '#'
-							? DataResult.success(id.substring(1))
-							: DataResult.error(() -> "id must have # in the begining")));
+	public static final Codec<TextureSlot> CODEC_HASHED = TextureSlot.ID_MAPPER.codec(Codec.STRING.xmap(
+			id -> !id.isEmpty() && id.charAt(0) == '#' ? id.substring(1) : id,
+			id -> "#" + id
+	));
 	
 	private final String id;
 	private final Optional<TextureSlot> parent;

@@ -23,9 +23,9 @@ public final class ModelPartRotation {
 					Codec.DOUBLE.fieldOf("angle").forGetter(Pair::getSecond)
 			).apply(instance, Pair::of)),
 			RecordCodecBuilder.<Vector3d>mapCodec(instance -> instance.group(
-					Codec.DOUBLE.optionalFieldOf("x", 0.0D).forGetter(Vector3d::x),
-					Codec.DOUBLE.optionalFieldOf("y", 0.0D).forGetter(Vector3d::y),
-					Codec.DOUBLE.optionalFieldOf("z", 0.0D).forGetter(Vector3d::z)
+					Codec.DOUBLE.fieldOf("x").forGetter(Vector3d::x),
+					Codec.DOUBLE.fieldOf("y").forGetter(Vector3d::y),
+					Codec.DOUBLE.fieldOf("z").forGetter(Vector3d::z)
 			).apply(instance, Vector3d::new))
 	);
 	

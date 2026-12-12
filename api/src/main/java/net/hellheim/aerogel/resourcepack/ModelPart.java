@@ -25,7 +25,7 @@ public final class ModelPart {
 	public static final Codec<ModelPart> CODEC = RecordCodecBuilder.create(
 			instance -> instance.group(
 					MathCodecs.VECTOR3D.validate(ModelPart::validatePoint).fieldOf("from").forGetter(ModelPart::from),
-					MathCodecs.VECTOR3D.validate(ModelPart::validatePoint).fieldOf("to").forGetter(ModelPart::from),
+					MathCodecs.VECTOR3D.validate(ModelPart::validatePoint).fieldOf("to").forGetter(ModelPart::to),
 					ModelPartRotation.CODEC.fieldOf("rotation").forGetter(ModelPart::rotation),
 					Codec.BOOL.optionalFieldOf("shade", ModelPart.DEFAULT_SHADE).forGetter(ModelPart::shade),
 					Codec.INT.validate(ModelPart::validateLight).optionalFieldOf("light_emission", ModelPart.DEFAULT_LIGHT_EMISSION).forGetter(ModelPart::lightEmission),

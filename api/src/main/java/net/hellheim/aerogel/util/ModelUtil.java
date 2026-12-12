@@ -15,6 +15,10 @@ public final class ModelUtil {
 		return ResourceKey.of(key.namespace(), key.value() + Objects.requireNonNull(suffix, "suffix"));
 	}
 	
+	public static ResourceKey affix(final ResourceKey key, final String prefix, final String suffix) {
+		return ResourceKey.of(key.namespace(), Objects.requireNonNull(prefix, "prefix") + key.value() + Objects.requireNonNull(suffix, "suffix"));
+	}
+	
 	public static ResourceKey path(final ResourceKey key, final UnaryOperator<String> pathModifier) {
 		return ResourceKey.of(key.namespace(), pathModifier.apply(key.value()));
 	}

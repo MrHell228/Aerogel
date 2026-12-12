@@ -71,7 +71,7 @@ public record TexturedModel(ModelTemplate parent, Textures textures) implements 
 		final Set<TextureSlot> required = Set.copyOf(model.parent.slots());
 		final Set<TextureSlot> provided = model.textures.slots();
 		
-		if (required.equals(provided)) {
+		if (Sets.difference(required, provided).isEmpty()/*required.equals(provided)*/) {
 			return Optional.empty();
 		}
 		
@@ -116,7 +116,7 @@ public record TexturedModel(ModelTemplate parent, Textures textures) implements 
 	}
 	
 	// TODO remove?
-	public static interface Provider {
+	public interface Provider {
 		
 		TexturedModel get(ResourceKey key);
 		
