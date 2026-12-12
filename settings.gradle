@@ -13,8 +13,8 @@ pluginManagement {
 
 	plugins {
 		id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-		id 'com.gradleup.shadow' version '9.4.1'
-		id 'org.spongepowered.gradle.plugin' version '2.3.0'
+		id 'com.gradleup.shadow' version '9.6.1'
+		id 'org.spongepowered.gradle.plugin' version '2.5.1'
 		id 'org.spongepowered.gradle.vanilla' version '0.3.2'
 	}
 }

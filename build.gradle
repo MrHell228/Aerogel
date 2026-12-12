@@ -25,12 +25,21 @@ subprojects {
 }
 
 project(":$sub_api") {
+	configurations {
+		extraLibs
+	}
+
 	dependencies {
 		// SpongeAPI
 		api "org.spongepowered:spongeapi:${spongeapi_version}"
 
 		// DataFixerUpper
 		api "com.mojang:datafixerupper:${lib_version_dfu}"
+
+		api 'org.apache.commons:commons-lang3:3.22.0'
+
+		api "org.ejml:ejml-all:0.46.0"
+		extraLibs "org.ejml:ejml-all:0.46.0"
 	}
 
 	base.archivesName = project.plugin_name + "-api"
@@ -58,6 +67,7 @@ project(":$sub_common") {
 
 	jar {
 		from project(":$sub_api").sourceSets.main.output
+		from project(":$sub_api").configurations.extraLibs.collect { it.isDirectory() ? it : zipTree(it) }
 
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
@@ -75,6 +85,7 @@ project(":$sub_vanilla") {
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
+		from project(":$sub_api").configurations.extraLibs.collect { it.isDirectory() ? it : zipTree(it) }
 
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
@@ -92,6 +103,7 @@ project(":$sub_forge") {
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
+		from project(":$sub_api").configurations.extraLibs.collect { it.isDirectory() ? it : zipTree(it) }
 
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
@@ -109,6 +121,7 @@ project(":$sub_neoforge") {
 	jar {
 		from project(":$sub_api").sourceSets.main.output
 		from project(":$sub_common").sourceSets.main.output
+		from project(":$sub_api").configurations.extraLibs.collect { it.isDirectory() ? it : zipTree(it) }
 
 		manifest {
 			attributes "MixinConfigs": "mixins.aerogel.json"
