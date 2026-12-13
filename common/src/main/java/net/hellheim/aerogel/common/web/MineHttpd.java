@@ -2,6 +2,7 @@ package net.hellheim.aerogel.common.web;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.util.Optional;
 
@@ -29,7 +30,8 @@ public class MineHttpd extends Thread {
 	
 	public MineHttpd(Logger logger, File pack, int port) throws IOException {
 		this.port = port;
-		this.socket = new ServerSocket(port);
+		final String address = System.getProperty("aerogel.resourcePackBindAddress");
+		this.socket = new ServerSocket(port, 50, address == null ? null : InetAddress.getByName(address));
 		this.socket.setReuseAddress(true);
 		this.logger = logger;
 		this.pack = pack;
