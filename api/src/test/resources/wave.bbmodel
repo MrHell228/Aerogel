@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "free",
+    "box_uv": false
+  },
+  "elements": [
+    {
+      "type": "cube",
+      "uuid": "00000000-0000-0000-0000-000000000003",
+      "name": "tip",
+      "origin": [
+        16,
+        0,
+        0
+      ],
+      "from": [
+        8,
+        0,
+        -2
+      ],
+      "to": [
+        16,
+        4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": 0
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000004",
+      "id": "0",
+      "name": "white.png",
+      "width": 1,
+      "height": 1,
+      "uv_width": 16,
+      "uv_height": 16,
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+    }
+  ],
+  "groups": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000001",
+      "name": "arm",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000002",
+      "name": "hand",
+      "origin": [
+        16,
+        0,
+        0
+      ]
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000001",
+      "children": [
+        {
+          "uuid": "00000000-0000-0000-0000-000000000002",
+          "children": [
+            "00000000-0000-0000-0000-000000000003"
+          ]
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "wave",
+      "uuid": "00000000-0000-0000-0000-000000000010",
+      "length": 1,
+      "loop": "loop",
+      "animators": {
+        "00000000-0000-0000-0000-000000000001": {
+          "name": "arm",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "00000000-0000-0000-0000-000000000011",
+              "time": 1,
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": 0,
+                  "y": 0,
+                  "z": 180
+                }
+              ]
+            },
+            {
+              "uuid": "00000000-0000-0000-0000-000000000012",
+              "time": 0,
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ]
+            }
+          ]
+        },
+        "00000000-0000-0000-0000-000000000002": {
+          "name": "hand",
+          "type": "bone",
+          "keyframes": [
+            {
+              "uuid": "00000000-0000-0000-0000-000000000013",
+              "time": 0,
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": 2,
+                  "y": 1,
+                  "z": 1
+                }
+              ]
+            },
+            {
+              "uuid": "00000000-0000-0000-0000-000000000014",
+              "time": 0,
+              "channel": "position",
+              "data_points": [
+                {
+                  "x": 16,
+                  "y": 0,
+                  "z": 0
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "name": "wave"
+}
