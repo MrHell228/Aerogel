@@ -307,17 +307,22 @@ public final class RegistryEventListener {
 					item.models().forEach(step::register));
 		}, bbmodels, modeledEntities, modeledBlocks, modeledItems);
 		
-		event.registry(RegistryTypes.ENTITY_TYPE, (_, step) -> {
-			modeledEntities.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledEntities);
+		// SpongeVanilla freezes built-in registries before the custom registries. Defer to
+		// the built-in freeze hook without requiring the modeled registry to be frozen.
+		event.registry(RegistryTypes.ENTITY_TYPE, (holder, step) -> {
+			holder.findRegistry(modeledEntities).ifPresent(registry ->
+					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
+		}, new RegistryType<?>[0]);
 		
-		event.registry(RegistryTypes.BLOCK_TYPE, (_, step) -> {
-			modeledBlocks.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledBlocks);
+		event.registry(RegistryTypes.BLOCK_TYPE, (holder, step) -> {
+			holder.findRegistry(modeledBlocks).ifPresent(registry ->
+					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
+		}, new RegistryType<?>[0]);
 		
-		event.registry(RegistryTypes.ITEM_TYPE, (_, step) -> {
-			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledItems);
+		event.registry(RegistryTypes.ITEM_TYPE, (holder, step) -> {
+			holder.findRegistry(modeledItems).ifPresent(registry ->
+					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
+		}, new RegistryType<?>[0]);
 		
 		event.registry(BlockDefinition.registry(), (_, step) ->
 			BlockStateEventListener.fireEvents(event.game(), event.cause(), this.logger)
