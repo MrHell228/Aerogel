@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -113,6 +114,11 @@ public record BlockBenchModel(
 	}
 	
 	public sealed interface TreeNode extends ModelTreeNode permits Element, Group {
+
+		@Override
+		default String uniqueIdAsName() {
+			return this.uniqueId().toString().replace("-", "");
+		}
 	}
 	
 	public record Rotation(Vector3d origin, Vector3d rotation) {
@@ -218,12 +224,17 @@ public record BlockBenchModel(
 				return MAP_CODEC;
 			}
 			
-			public record Face(Matrix2d uv, int texture) {
+			public record Face(Matrix2d uv, int texture, int rotation) {
+
+				public Face(final Matrix2d uv, final int texture) {
+					this(uv, texture, 0);
+				}
 				
 				public static final Codec<Face> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 						MathCodecs.MATRIX2D.fieldOf("uv").forGetter(Face::uv),
 						// texture can be NULL so its skipped there
-						Codec.INT.optionalFieldOf("texture", -1).forGetter(Face::texture)
+						Codec.INT.optionalFieldOf("texture", -1).forGetter(Face::texture),
+						Codec.INT.optionalFieldOf("rotation", 0).forGetter(Face::rotation)
 				).apply(instance, Face::new));
 				
 				public static final Codec<Map<Direction, Face>> MAP_CODEC = Codec.unboundedMap(SpongeCodecs.CARDINAL_DIRECTION, Face.CODEC).xmap(
@@ -352,26 +363,43 @@ public record BlockBenchModel(
 				Codec.INT.fieldOf("height").forGetter(Texture::height),
 				Codec.INT.fieldOf("uv_width").forGetter(Texture::uvWidth),
 				Codec.INT.fieldOf("uv_height").forGetter(Texture::uvHeight),
-				Codec.STRING.fieldOf("source").forGetter(Texture::source)
+				Codec.STRING.optionalFieldOf("source", "").forGetter(Texture::source)
 		).apply(instance, Texture::new));
 	}
 	
-	public record Animation(UUID uuid, String name, String group, double length, int snapping, Map<UUID, Animator> animators, Optional<Animator> effects) {
+	public record Animation(UUID uuid, String name, String group, double length, int snapping, Map<UUID, Animator> animators, Optional<Animator> effects, Loop loop) {
+
+		public enum Loop implements StringRepresentable {
+			ONCE, HOLD, LOOP;
+
+			public static final Codec<Loop> CODEC = StringRepresentableCodec.fromValues(Loop::values);
+
+			@Override
+			public String serializationString() {
+				return this.name().toLowerCase(Locale.ROOT);
+			}
+		}
+
+		public Animation(final UUID uuid, final String name, final String group, final double length, final int snapping,
+				final Map<UUID, Animator> animators, final Optional<Animator> effects) {
+			this(uuid, name, group, length, snapping, animators, effects, Loop.ONCE);
+		}
 		
 		public static final Codec<Animation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Animation::uuid),
 				Codec.STRING.fieldOf("name").forGetter(Animation::name),
 				Codec.STRING.optionalFieldOf("group", "").forGetter(Animation::group),
-				Codec.DOUBLE.fieldOf("length").forGetter(Animation::length),
-				Codec.INT.fieldOf("snapping").forGetter(Animation::snapping),
-				Animator.MAP_CODEC.optionalFieldOf("animators", Pair.of(Map.of(), Optional.empty())).forGetter(anim -> Pair.of(anim.animators(), anim.effects()))
-		).apply(instance, (uuid, name, group, length, snapping, pair) -> new Animation(uuid, name, group, length, snapping, pair.getFirst(), pair.getSecond())));
+				Codec.doubleRange(0, Double.MAX_VALUE).optionalFieldOf("length", 0.0D).forGetter(Animation::length),
+				Codec.INT.optionalFieldOf("snapping", 20).forGetter(Animation::snapping),
+				Animator.MAP_CODEC.optionalFieldOf("animators", Pair.of(Map.of(), Optional.empty())).forGetter(anim -> Pair.of(anim.animators(), anim.effects())),
+				Loop.CODEC.optionalFieldOf("loop", Loop.ONCE).forGetter(Animation::loop)
+		).apply(instance, (uuid, name, group, length, snapping, pair, loop) -> new Animation(uuid, name, group, length, snapping, pair.getFirst(), pair.getSecond(), loop)));
 		
 		public record Animator(String name, String type, boolean globalRotation, boolean quaternionInterpolation, List<Keyframe<?>> keyframes) {
 			
 			public static final Codec<Animator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-					Codec.STRING.fieldOf("name").forGetter(Animator::name),
-					Codec.STRING.fieldOf("type").forGetter(Animator::type),
+					Codec.STRING.optionalFieldOf("name", "").forGetter(Animator::name),
+					Codec.STRING.optionalFieldOf("type", "bone").forGetter(Animator::type),
 					Codec.BOOL.optionalFieldOf("rotation_global", false).forGetter(Animator::globalRotation),
 					Codec.BOOL.optionalFieldOf("quaternion_interpolation", false).forGetter(Animator::quaternionInterpolation),
 					Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(Animator::keyframes)
@@ -393,7 +421,22 @@ public record BlockBenchModel(
 					}
 			));
 			
-			public record Keyframe<T extends Keyframe.DataPoint>(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<T> dataPoints) {
+			public record Keyframe<T extends Keyframe.DataPoint>(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<T> dataPoints, Handles handles) {
+
+				public Keyframe(final UUID uuid, final double time, final Interpolation interpolation, final Channel<T> channel, final List<T> dataPoints) {
+					this(uuid, time, interpolation, channel, dataPoints, Handles.DEFAULT);
+				}
+
+				public record Handles(Vector3d leftTime, Vector3d leftValue, Vector3d rightTime, Vector3d rightValue) {
+
+					public static final Handles DEFAULT = new Handles(Vector3d.ONE.mul(-0.1), Vector3d.ZERO, Vector3d.ONE.mul(0.1), Vector3d.ZERO);
+					public static final MapCodec<Handles> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+							MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_time", DEFAULT.leftTime()).forGetter(Handles::leftTime),
+							MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_value", DEFAULT.leftValue()).forGetter(Handles::leftValue),
+							MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_time", DEFAULT.rightTime()).forGetter(Handles::rightTime),
+							MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_value", DEFAULT.rightValue()).forGetter(Handles::rightValue)
+					).apply(instance, Handles::new));
+				}
 				
 				private static final MapCodec<Pair<Channel<?>, List<?>>> DATA_POINTS_CODEC = new MapCodec<Pair<Channel<?>, List<?>>>() {
 					
@@ -436,21 +479,22 @@ public record BlockBenchModel(
 				
 				public static final Codec<Keyframe<?>> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 						ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Keyframe::uuid),
-						Codec.DOUBLE.fieldOf("time").forGetter(Keyframe::time),
-						Interpolation.CODEC.fieldOf("interpolation").forGetter(Keyframe::interpolation),
-						DATA_POINTS_CODEC.forGetter(frame -> Pair.of(frame.channel(), frame.dataPoints()))
-				).apply(instance, (uuid, time, interpolation, pair) -> Keyframe.fromRaw(uuid, time, interpolation, pair.getFirst(), pair.getSecond())));
+						Codec.doubleRange(0, Double.MAX_VALUE).fieldOf("time").forGetter(Keyframe::time),
+						Interpolation.CODEC.optionalFieldOf("interpolation", Interpolation.LINEAR).forGetter(Keyframe::interpolation),
+						DATA_POINTS_CODEC.forGetter(frame -> Pair.of(frame.channel(), frame.dataPoints())),
+						Handles.MAP_CODEC.forGetter(Keyframe::handles)
+				).apply(instance, (uuid, time, interpolation, pair, handles) -> Keyframe.fromRaw(uuid, time, interpolation, pair.getFirst(), pair.getSecond(), handles)));
 				
-				private static <T extends DataPoint> Keyframe<T> fromRaw(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<?> dataPoints) {
-					return new Keyframe<>(uuid, time, interpolation, channel, (List<T>) dataPoints);
+				private static <T extends DataPoint> Keyframe<T> fromRaw(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<?> dataPoints, Handles handles) {
+					return new Keyframe<>(uuid, time, interpolation, channel, (List<T>) dataPoints, handles);
 				}
 				
 				public record Channel<T extends DataPoint>(String name, Codec<List<T>> listCodec) {
 					
 					private static final BiMap<String, Channel<?>> ID_MAPPER = HashBiMap.create();
 					
-					public static final Channel<DataPoint.XYZ> ROTATION = new Channel<>("rotation", DataPoint.XYZ.CODEC.listOf(1, 1));
-					public static final Channel<DataPoint.XYZ> POSITION = new Channel<>("position", DataPoint.XYZ.CODEC.listOf(1, 1));
+					public static final Channel<DataPoint.XYZ> ROTATION = new Channel<>("rotation", DataPoint.XYZ.CODEC.listOf(1, 2));
+					public static final Channel<DataPoint.XYZ> POSITION = new Channel<>("position", DataPoint.XYZ.CODEC.listOf(1, 2));
 					public static final Channel<DataPoint.XYZ> SCALE = new Channel<>("scale", DataPoint.XYZ.CODEC.listOf(1, 2));
 					public static final Channel<DataPoint.Particle> PARTICLE = new Channel<>("particle", DataPoint.Particle.CODEC.listOf(1, Integer.MAX_VALUE));
 					public static final Channel<DataPoint.Sound> SOUND = new Channel<>("sound", DataPoint.Sound.CODEC.listOf(1, Integer.MAX_VALUE));
@@ -467,7 +511,9 @@ public record BlockBenchModel(
 					
 					record XYZ(double x, double y, double z) implements DataPoint {
 						
-						private static final Codec<Double> DOUBLE_STRING = ExtraCodecs.catchDecoderException(Codec.STRING.xmap(Double::valueOf, Object::toString));
+						private static final Codec<Double> DOUBLE_STRING = Codec.withAlternative(
+								ExtraCodecs.catchDecoderException(Codec.STRING.xmap(Double::valueOf, Object::toString)), Codec.DOUBLE)
+								.validate(value -> Double.isFinite(value) ? DataResult.success(value) : DataResult.error(() -> "Non-finite keyframe value"));
 						
 						public static final Codec<XYZ> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 								DOUBLE_STRING.fieldOf("x").forGetter(XYZ::x),
@@ -479,10 +525,10 @@ public record BlockBenchModel(
 					record Particle(String effect, String locator, String script, String file, boolean bindToActor) implements DataPoint {
 						
 						public static final Codec<Particle> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-								Codec.STRING.fieldOf("effect").forGetter(Particle::effect),
-								Codec.STRING.fieldOf("locator").forGetter(Particle::locator),
-								Codec.STRING.fieldOf("script").forGetter(Particle::script),
-								Codec.STRING.fieldOf("file").forGetter(Particle::file),
+								Codec.STRING.optionalFieldOf("effect", "").forGetter(Particle::effect),
+								Codec.STRING.optionalFieldOf("locator", "").forGetter(Particle::locator),
+								Codec.STRING.optionalFieldOf("script", "").forGetter(Particle::script),
+								Codec.STRING.optionalFieldOf("file", "").forGetter(Particle::file),
 								Codec.BOOL.optionalFieldOf("bind_to_actor", false).forGetter(Particle::bindToActor)
 						).apply(instance, Particle::new));
 					}
@@ -490,9 +536,9 @@ public record BlockBenchModel(
 					record Sound(String effect, String locator, String file, boolean bindToActor) implements DataPoint {
 						
 						public static final Codec<Sound> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-								Codec.STRING.fieldOf("effect").forGetter(Sound::effect),
-								Codec.STRING.fieldOf("locator").forGetter(Sound::locator),
-								Codec.STRING.fieldOf("file").forGetter(Sound::file),
+								Codec.STRING.optionalFieldOf("effect", "").forGetter(Sound::effect),
+								Codec.STRING.optionalFieldOf("locator", "").forGetter(Sound::locator),
+								Codec.STRING.optionalFieldOf("file", "").forGetter(Sound::file),
 								Codec.BOOL.optionalFieldOf("bind_to_actor", false).forGetter(Sound::bindToActor)
 						).apply(instance, Sound::new));
 					}
@@ -500,7 +546,7 @@ public record BlockBenchModel(
 					record Timeline(String script) implements DataPoint {
 						
 						public static final Codec<Timeline> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-								Codec.STRING.fieldOf("script").forGetter(Timeline::script)
+								Codec.STRING.optionalFieldOf("script", "").forGetter(Timeline::script)
 						).apply(instance, Timeline::new));
 					}
 				}
@@ -515,7 +561,7 @@ public record BlockBenchModel(
 					
 					@Override
 					public String serializationString() {
-						return this.name().toLowerCase();
+						return this.name().toLowerCase(Locale.ROOT);
 					}
 				}
 			}

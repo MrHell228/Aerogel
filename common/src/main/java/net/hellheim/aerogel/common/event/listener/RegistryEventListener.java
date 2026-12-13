@@ -2,6 +2,7 @@ package net.hellheim.aerogel.common.event.listener;
 
 import java.io.File;
 import java.io.FileReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -288,10 +289,17 @@ public final class RegistryEventListener {
 			// TODO load from configs
 		}, bbmodels);
 		
+		final Map<ResourceKey, ItemDefinition> modelItems = new HashMap<>();
 		event.registry(Model.registry(), (_, step) -> {
 			bbmodels.get().streamEntries().forEach(entry -> {
 				try {
+					if (!entry.value().animations().isEmpty()) {
+						final Map<ResourceKey, Model> parts = BB2MC.animatedParts(entry.key(), entry.value());
+						parts.forEach(step::register);
+						parts.keySet().forEach(key -> modelItems.put(key, ItemModel.simple(key).asDefinition()));
+					}
 					BB2MC.convert(entry.key(), entry.value(), ItemTransform.DEFAULT, true).forEach(step::register);
+					modelItems.put(entry.key(), ItemModel.simple(ModelUtil.suffix(entry.key(), "/flattened")).asDefinition());
 				} catch (final RuntimeException e) {
 					this.logger.catching(e);
 				}
@@ -348,8 +356,8 @@ public final class RegistryEventListener {
 		event.registry(ItemDefinition.registry(), (_, step) -> {
 			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().definition()));
 			
-			bbmodels.get().streamEntries().forEach(e -> step.register(e.key(), ItemModel.simple(ModelUtil.suffix(e.key(), "/flattened")).asDefinition()));
-			}, modeledItems, RegistryTypes.ITEM_TYPE);
+			modelItems.forEach(step::register);
+		}, Model.registry(), modeledItems, RegistryTypes.ITEM_TYPE);
 	}
 	
 	@Listener
@@ -426,6 +434,9 @@ public final class RegistryEventListener {
 			final RegisterRegistryValueEvent.RegistryStep<T> step,
 			final Codec<T> codec, final FileExtension extension
 	) {
+		if (!this.assetsToLoad.isDirectory()) {
+			return;
+		}
 		for (final File namespaceDir : this.assetsToLoad.listFiles()) {
 			final File registryDir = new File(namespaceDir, registry.location().value());
 			if (!registryDir.exists() || !registryDir.isDirectory()) {
@@ -453,9 +464,8 @@ public final class RegistryEventListener {
 			}
 			
 			final String valueName = fileName.substring(0, fileName.lastIndexOf(ext));
-			try {
-				final ResourceKey valueKey = ResourceKey.of(namespace, valueName);
-				final JsonReader reader = new JsonReader(new FileReader(file));
+			try (final JsonReader reader = new JsonReader(new FileReader(file, StandardCharsets.UTF_8))) {
+				final ResourceKey valueKey = ResourceKey.of(namespace, prefix + valueName);
 				final JsonObject json = AerogelPlugin.GSON.fromJson(reader, JsonObject.class);
 				final T value = codec.decode(JsonOps.INSTANCE, json).map(Pair::getFirst).getOrThrow();
 				step.register(valueKey, value);
