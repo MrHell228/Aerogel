@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.complex;
+package net.hellheim.aerogel.custom.type.entity.model;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,12 +7,9 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 
-import org.ejml.simple.SimpleMatrix;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
-import org.spongepowered.math.TrigMath;
-import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
@@ -78,7 +75,7 @@ public final class BB2MC {
 		cubesConsumer.accept(groupId, cubes);
 		groups.forEach(group -> {
 			final BlockBenchModel.Rotation rotation = group.rotation();
-			final Matrix4d groupTransform = BB2MC.rotationToMatrix(rotation.origin(), rotation.rotation());
+			final Matrix4d groupTransform = ModelMath.rot2mat(rotation.origin(), rotation.rotation());
 			final Matrix4d cumulativeTransform = additionalTransform.mul(groupTransform);
 			BB2MC.iterate(group.uuidAsName(), group.members(), cumulativeTransform, cubesConsumer);
 		});
@@ -124,14 +121,14 @@ public final class BB2MC {
 	) {
 		final double inflate = cube.inflate();
 		
-		final Matrix4d selfTransform = rotationToMatrix(cube.rotation().origin().mul(positionScale), cube.rotation().rotation());
+		final Matrix4d selfTransform = ModelMath.rot2mat(cube.rotation().origin().mul(positionScale), cube.rotation().rotation());
 		final Matrix4d finalTransform = additionalTransform.mul(selfTransform);
-		final BlockBenchModel.Rotation finalRotation = BB2MC.rotationFromMatrix(finalTransform);
+		final BlockBenchModel.Rotation finalRotation = ModelMath.mat2rot(finalTransform);
 		
 		final ModelPart.Builder builder = ModelPart.builder()
 				.from(cube.from().sub(inflate, inflate, inflate).mul(positionScale))
 				.to(cube.to().add(inflate, inflate, inflate).mul(positionScale))
-				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), true));
+				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), false));
 		
 		cube.faces().forEach((dir, face) -> {
 			final ResolvedTexture texture = textureMapper.apply(face.texture());
@@ -147,34 +144,6 @@ public final class BB2MC {
 		
 		return builder.build();
 	}
-
-//	TODO check if UV mirroring is done properly when FROM components are greater than TO components
-//	public static ModelPart convert(final BlockBenchModel.Element.Cube cube, final double scale) {
-//		final double inflate = cube.inflate();
-//		final Vector3d fromOriginal = cube.from();
-//		final Vector3d fromAdjusted = fromOriginal.sub(inflate, inflate, inflate);
-//
-//		final Vector3d toOriginal = cube.to();
-//		final Vector3d toAdjusted = fromOriginal.add(inflate, inflate, inflate);
-//
-//		final Vector3d fromFinal = fromAdjusted.min(toAdjusted);
-//		final Vector3d toFinal = fromAdjusted.max(toAdjusted);
-//		final boolean invertX = fromFinal.x() != fromAdjusted.x();
-//		final boolean invertY = fromFinal.y() != fromAdjusted.y();
-//		final boolean invertZ = fromFinal.z() != fromAdjusted.z();
-//
-//		final ModelPart.Builder builder = ModelPart.builder()
-//				.from(cube.from().sub(inflate, inflate, inflate))
-//				.to(fromFinal.mul(scale))
-//				.rotation(ModelPartRotation.of(cube.origin(), cube.rotation(), false));
-//
-//		//Axis.X
-//		cube.faces().forEach((dir, face) -> {
-//
-//		});
-//
-//		return builder.build();
-//	}
 	
 	public static double calculateUVScale(double original) {
 		final double target = 16.0D;
@@ -195,7 +164,7 @@ public final class BB2MC {
 		if (original == target) {
 			return scale;
 		} else {
-			throw new IllegalArgumentException("UV of texture must be a power of 2");
+			throw new IllegalArgumentException("UV size of texture must be a power of 2");
 		}
 	}
 	
@@ -225,71 +194,7 @@ public final class BB2MC {
 		return scale;
 	}
 	
-	public static Matrix4d rotationToMatrix(final Vector3d origin, final Vector3d rotation) {
-		return Matrix4d.createTranslation(origin)
-				.mul(Matrix4d.createRotation(Quaterniond.fromAngleDegAxis(rotation.z(), Vector3d.UNIT_Z)
-										.mul(Quaterniond.fromAngleDegAxis(rotation.y(), Vector3d.UNIT_Y))
-										.mul(Quaterniond.fromAngleDegAxis(rotation.x(), Vector3d.UNIT_X))))
-				.mul(Matrix4d.createTranslation(origin.negate()));
-	}
-	
-	public static BlockBenchModel.Rotation rotationFromMatrix(final Matrix4d m) {
-		final double
-				m00 = m.get(0, 0), m01 = m.get(0, 1), m02 = m.get(0, 2), m03 = m.get(0, 3),
-				m10 = m.get(1, 0), m11 = m.get(1, 1), m12 = m.get(1, 2), m13 = m.get(1, 3),
-				m20 = m.get(2, 0), m21 = m.get(2, 1), m22 = m.get(2, 2), m23 = m.get(2, 3),
-				m30 = m.get(3, 0), m31 = m.get(3, 1), m32 = m.get(3, 2), m33 = m.get(3, 3);
-		
-		final double D = 1 - m20 * m20, d = Math.sqrt(D);// -Math.sqrt(D) can also be used
-		
-		final double
-				sinA = m21 / d,	cosA = m22 / d,
-				sinB = -m20,	cosB = d,
-				sinY = m10 / d,	cosY = m00 / d;
-		
-		double	A = Math.asin(Math.clamp(sinA, -1, 1)),
-				B = Math.asin(Math.clamp(sinB, -1, 1)),
-				Y = Math.asin(Math.clamp(sinY, -1, 1));
-		if (cosA < 0) {
-			A = Math.PI - A;
-		}
-		if (cosB < 0) {
-			B = Math.PI - B;
-		}
-		if (cosY < 0) {
-			Y = Math.PI - Y;
-		}
-		
-		final double
-				a00 = (1 - m00) * D,	a01 = (m00 * m21 * m20 + m10 * m22),		a02 = (m00 * m22 * m20 - m10 * m21),
-				a10 = (-m10) * D,		a11 = (D + m10 * m21 * m20 - m00 * m22),	a12 = (m10 * m22 * m20 + m00 * m21),
-				a20 = (-m20),			a21 = (-m21),								a22 = (1 - m22);
-		final double
-				b0 = m03 * D,
-				b1 = m13 * D,
-				b2 = m23;
-		final SimpleMatrix lhs = new SimpleMatrix(3, 3, false,
-				a00, a10, a20,
-				a01, a11, a21,
-				a02, a12, a22
-		);
-		final SimpleMatrix rhs = new SimpleMatrix(3, 1, false, b0, b1, b2);
-		final SimpleMatrix result = lhs.pseudoInverse().mult(rhs);
-		final Vector3d origin = new Vector3d(
-				round(result.get(0, 0)),
-				round(result.get(1, 0)),
-				round(result.get(2, 0)));
-		
-		final Vector3d rotation = new Vector3d(round(A * TrigMath.RAD_TO_DEG), round(B * TrigMath.RAD_TO_DEG), round(Y * TrigMath.RAD_TO_DEG));
-		
-		return new BlockBenchModel.Rotation(origin, rotation);
-	}
-	
 	public record ResolvedTexture(double uScale, double vScale, TextureSlot slot, ResourceKey key) {
-	}
-	
-	private static double round(final double value) {
-		return Math.round(value * 1E8D) / 1E8D;
 	}
 	
 	private BB2MC() {

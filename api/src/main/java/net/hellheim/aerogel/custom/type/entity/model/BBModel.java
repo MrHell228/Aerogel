@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.complex;
+package net.hellheim.aerogel.custom.type.entity.model;
 
 import java.util.ArrayList;
 import java.util.List;

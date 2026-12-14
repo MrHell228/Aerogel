@@ -1,6 +1,6 @@
 package net.hellheim.aerogel;
 
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.block.BlockSoundGroup;

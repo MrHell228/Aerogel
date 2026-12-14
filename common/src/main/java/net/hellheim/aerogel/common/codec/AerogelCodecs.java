@@ -2,7 +2,7 @@ package net.hellheim.aerogel.common.codec;
 
 import org.spongepowered.api.ResourceKey;
 
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.item.ConditionalProperty;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
 import net.hellheim.aerogel.resourcepack.item.RangeSelectProperty;

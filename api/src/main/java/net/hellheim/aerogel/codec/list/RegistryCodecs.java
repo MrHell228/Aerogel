@@ -1,6 +1,6 @@
 package net.hellheim.aerogel.codec.list;
 
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.advancement.Advancement;
 import org.spongepowered.api.advancement.AdvancementType;
