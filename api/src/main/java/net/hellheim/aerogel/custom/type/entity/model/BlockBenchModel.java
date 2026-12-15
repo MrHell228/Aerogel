@@ -49,7 +49,7 @@ public record BlockBenchModel(
 		List<Outliner> outliner,
 		List<Texture> textures,
 		List<Animation> animations,
-		List<TreeMember> root
+		List<TreeNode> root
 ) {
 	
 	public static final Codec<String> VERSION_CODEC = Codec.STRING.fieldOf("format_version").codec().fieldOf("meta").codec();
@@ -68,7 +68,7 @@ public record BlockBenchModel(
 				.toList());
 	}
 	
-	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations, final List<TreeMember> root) {
+	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations, final List<TreeNode> root) {
 		this.elements = Map.copyOf(elements);
 		this.groups = Map.copyOf(groups);
 		this.outliner = List.copyOf(outliner);
@@ -97,10 +97,10 @@ public record BlockBenchModel(
 						.map(Pair::getFirst));
 	}
 	
-	private static TreeMember resolve(final Map<UUID, Group> groups, final Map<UUID, Element> elements, final Outliner outliner) {
+	private static TreeNode resolve(final Map<UUID, Group> groups, final Map<UUID, Element> elements, final Outliner outliner) {
 		final @Nullable Group group = groups.get(outliner.uuid());
 		if (group != null) {
-			outliner.children().forEach(child -> group.members.add(resolve(groups, elements, child)));
+			outliner.children().forEach(child -> group.children.add(resolve(groups, elements, child)));
 			return group;
 		}
 		
@@ -112,13 +112,7 @@ public record BlockBenchModel(
 		throw new IllegalArgumentException("Unknown uuid " + outliner.uuid());
 	}
 	
-	public sealed interface TreeMember permits Element, Group {
-		UUID uuid();
-		String name();
-		
-		default String uuidAsName() {
-			return this.uuid().toString().replace("-", "");
-		}
+	public sealed interface TreeNode extends ModelTreeNode permits Element, Group {
 	}
 	
 	public record Rotation(Vector3d origin, Vector3d rotation) {
@@ -130,7 +124,7 @@ public record BlockBenchModel(
 	}
 	
 	public static abstract sealed class Element
-			implements MapCodecProxy<Element>, TreeMember
+			implements MapCodecProxy<Element>, TreeNode
 			permits Element.Cube, Element.Locator, Element.BoundingBox {
 		
 		public static final LateBoundIdMapper<String, MapCodec<? extends Element>> ID_MAPPER = new LateBoundIdMapper<>();
@@ -140,7 +134,7 @@ public record BlockBenchModel(
 		
 		public static final Codec<Map<UUID, Element>> MAP_CODEC = Element.CODEC.listOf().xmap(
 				list -> list.stream()
-						.collect(Collectors.toUnmodifiableMap(Element::uuid, Function.identity())),
+						.collect(Collectors.toUnmodifiableMap(Element::uniqueId, Function.identity())),
 				map -> List.copyOf(map.values())
 		);
 		
@@ -153,7 +147,7 @@ public record BlockBenchModel(
 		}
 		
 		@Override
-		public UUID uuid() {
+		public UUID uniqueId() {
 			return this.uuid;
 		}
 		
@@ -175,7 +169,7 @@ public record BlockBenchModel(
 		public static final class Cube extends Element {
 			
 			public static final MapCodec<Cube> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uniqueId),
 					Codec.STRING.fieldOf("name").forGetter(Element::name),
 					MathCodecs.VECTOR3D.fieldOf("from").forGetter(Cube::from),
 					MathCodecs.VECTOR3D.fieldOf("to").forGetter(Cube::to),
@@ -244,7 +238,7 @@ public record BlockBenchModel(
 		public static final class Locator extends Element {
 			
 			public static final MapCodec<Locator> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uniqueId),
 					Codec.STRING.fieldOf("name").forGetter(Element::name),
 					MathCodecs.VECTOR3D.fieldOf("position").forGetter(Locator::position),
 					MathCodecs.VECTOR3D.fieldOf("rotation").forGetter(Locator::rotation)
@@ -276,7 +270,7 @@ public record BlockBenchModel(
 		public static final class BoundingBox extends Element {
 			
 			public static final MapCodec<BoundingBox> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uuid),
+					ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Element::uniqueId),
 					Codec.STRING.fieldOf("name").forGetter(Element::name),
 					MathCodecs.VECTOR3D.fieldOf("from").forGetter(BoundingBox::from),
 					MathCodecs.VECTOR3D.fieldOf("to").forGetter(BoundingBox::to),
@@ -315,25 +309,25 @@ public record BlockBenchModel(
 		}
 	}
 	
-	public record Group(UUID uuid, String name, Rotation rotation, List<TreeMember> members)
-			implements TreeMember {
+	public record Group(UUID uniqueId, String name, Rotation rotation, List<TreeNode> children)
+			implements TreeNode, ModelTreeNode.Group {
 		
-		public static final Codec<Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uuid),
+		public static final Codec<BlockBenchModel.Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uniqueId),
 				Codec.STRING.fieldOf("name").forGetter(Group::name),
-				Rotation.MAP_CODEC.forGetter(Group::rotation)
+				Rotation.MAP_CODEC.forGetter(BlockBenchModel.Group::rotation)
 		).apply(instance, (uuid, name, rotation) ->
-				new Group(uuid, name, rotation, new ArrayList<>())));
+				new BlockBenchModel.Group(uuid, name, rotation, new ArrayList<>())));
 		
-		public static final Codec<Map<UUID, Group>> MAP_CODEC = Group.CODEC.listOf().xmap(
+		public static final Codec<Map<UUID, BlockBenchModel.Group>> MAP_CODEC = BlockBenchModel.Group.CODEC.listOf().xmap(
 				list -> list.stream()
-						.collect(Collectors.toUnmodifiableMap(Group::uuid, Function.identity())),
+						.collect(Collectors.toUnmodifiableMap(Group::uniqueId, Function.identity())),
 				map -> List.copyOf(map.values())
 		);
 		
 		@Override
-		public List<TreeMember> members() {
-			return Collections.unmodifiableList(this.members);
+		public List<TreeNode> children() {
+			return Collections.unmodifiableList(this.children);
 		}
 	}
 	

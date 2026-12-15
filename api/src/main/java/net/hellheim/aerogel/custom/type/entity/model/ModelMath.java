@@ -1,12 +1,21 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
 import org.ejml.simple.SimpleMatrix;
+import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.TrigMath;
 import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
 public final class ModelMath {
+	
+	public static boolean equals(final double a, final double b) {
+		return Math.abs(a - b) <= GenericMath.DBL_EPSILON;
+	}
+	
+	public static boolean collinear(final Vector3d a, final Vector3d b) {
+		return ModelMath.equals(a.dot(b), 0);
+	}
 	
 	public static Matrix4d rot2mat(final Vector3d origin, final Vector3d rotation) {
 		return Matrix4d.createTranslation(origin)

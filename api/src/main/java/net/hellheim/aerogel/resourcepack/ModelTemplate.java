@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.util.annotation.CatalogedBy;
@@ -26,7 +25,7 @@ public record ModelTemplate(Optional<ResourceKey> key, Optional<String> suffix, 
 	) {
 		this.key = Objects.requireNonNull(key, "key");
 		this.suffix = Objects.requireNonNull(suffix, "suffix");
-		this.slots = slots.stream().distinct().collect(Collectors.toUnmodifiableList());
+		this.slots = slots.stream().distinct().toList();
 		
 		this.key.ifPresent(k -> ModelTemplate.MULTIMAP.put(k, this));
 	}

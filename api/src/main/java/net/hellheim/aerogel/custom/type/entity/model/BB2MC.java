@@ -10,6 +10,7 @@ import java.util.function.IntFunction;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.display.ItemDisplayTypes;
 import org.spongepowered.api.util.Transform;
+import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
@@ -57,14 +58,14 @@ public final class BB2MC {
 	}
 	
 	private static void iterate(
-			final String groupId, final List<BlockBenchModel.TreeMember> members, final Matrix4d additionalTransform,
+			final String groupId, final List<BlockBenchModel.TreeNode> members, final Matrix4d additionalTransform,
 			final BiConsumer<String, Map<BlockBenchModel.Element.Cube, Matrix4d>> cubesConsumer
 	) {
 		
 		final List<BlockBenchModel.Group> groups = new ArrayList<>();
 		final Map<BlockBenchModel.Element.Cube, Matrix4d> cubes = new HashMap<>();
 		final List<BlockBenchModel.Element> otherElements = new ArrayList<>();
-		for (final BlockBenchModel.TreeMember member : members) {
+		for (final BlockBenchModel.TreeNode member : members) {
 			switch (member) {
 				case BlockBenchModel.Group group -> groups.add(group);
 				case BlockBenchModel.Element.Cube cube -> cubes.put(cube, additionalTransform);
@@ -77,7 +78,7 @@ public final class BB2MC {
 			final BlockBenchModel.Rotation rotation = group.rotation();
 			final Matrix4d groupTransform = ModelMath.rot2mat(rotation.origin(), rotation.rotation());
 			final Matrix4d cumulativeTransform = additionalTransform.mul(groupTransform);
-			BB2MC.iterate(group.uuidAsName(), group.members(), cumulativeTransform, cubesConsumer);
+			BB2MC.iterate(group.uniqueIdAsName(), group.children(), cumulativeTransform, cubesConsumer);
 		});
 	}
 	
@@ -145,24 +146,9 @@ public final class BB2MC {
 		return builder.build();
 	}
 	
-	public static double calculateUVScale(double original) {
-		final double target = 16.0D;
-		
-		double scale = 1.0D;
-		if (original < target) {
-			while (original < target) {
-				original *= 2;
-				scale *= 2;
-			}
-		} else if (original > target) {
-			while (original > target) {
-				original /= 2;
-				scale /= 2;
-			}
-		}
-		
-		if (original == target) {
-			return scale;
+	public static double calculateUVScale(int original) {
+		if (GenericMath.isPowerOfTwo(original)) {
+			return 16.0D / original;
 		} else {
 			throw new IllegalArgumentException("UV size of texture must be a power of 2");
 		}

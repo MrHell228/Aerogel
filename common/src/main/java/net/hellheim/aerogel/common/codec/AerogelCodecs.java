@@ -1,5 +1,7 @@
 package net.hellheim.aerogel.common.codec;
 
+import net.hellheim.aerogel.custom.type.entity.model.AnimationDetailing;
+import net.hellheim.aerogel.custom.type.entity.model.AnimationInterpolation;
 import org.spongepowered.api.ResourceKey;
 
 import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
@@ -28,6 +30,8 @@ public final class AerogelCodecs {
 		itemDefinitions();
 		
 		blockBenchElements();
+		animationInterpolations();
+		animationDetailings();
 	}
 	
 	private static void guiScalings() {
@@ -132,6 +136,20 @@ public final class AerogelCodecs {
 		BlockBenchModel.Element.ID_MAPPER.put("cube", BlockBenchModel.Element.Cube.MAP_CODEC);
 		BlockBenchModel.Element.ID_MAPPER.put("locator", BlockBenchModel.Element.Locator.MAP_CODEC);
 		BlockBenchModel.Element.ID_MAPPER.put("bounding_box", BlockBenchModel.Element.BoundingBox.MAP_CODEC);
+	}
+	
+	private static void animationInterpolations() {
+		AnimationInterpolation.ID_MAPPER.put("step", AnimationInterpolation.Step.MAP_CODEC);
+		AnimationInterpolation.ID_MAPPER.put("linear", AnimationInterpolation.Linear.MAP_CODEC);
+		AnimationInterpolation.ID_MAPPER.put("bezier2", AnimationInterpolation.Bezier2.MAP_CODEC);
+		AnimationInterpolation.ID_MAPPER.put("bezier3", AnimationInterpolation.Bezier3.MAP_CODEC);
+	}
+	
+	private static void animationDetailings() {
+		AnimationDetailing.ID_MAPPER.put("step", AnimationDetailing.Step.MAP_CODEC);
+		AnimationDetailing.ID_MAPPER.put("linear", AnimationDetailing.Linear.MAP_CODEC);
+		AnimationDetailing.ID_MAPPER.put("regular", AnimationDetailing.Regular.MAP_CODEC);
+		AnimationDetailing.ID_MAPPER.put("smooth", AnimationDetailing.Smooth.MAP_CODEC);
 	}
 	
 	private AerogelCodecs() {
