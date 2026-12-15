@@ -27,3 +27,31 @@ sponge {
 minecraft {
 	version(project.game_version)
 }
+
+// Optional integration test plugin. Kept off the production classpath.
+sourceSets {
+	serverTest
+}
+
+dependencies {
+	serverTestImplementation project(":$sub_api")
+}
+
+tasks.named("check") {
+	dependsOn tasks.named("serverTestClasses")
+}
+
+tasks.named("processServerTestResources") {
+	def targetVersion = project.version.toString()
+	inputs.property("aerogelVersion", targetVersion)
+	filesMatching("META-INF/sponge_plugins.json") {
+		expand(aerogelVersion: targetVersion)
+	}
+}
+
+tasks.register("serverTestJar", Jar) {
+	group = "verification"
+	archiveClassifier = "server-test"
+	from sourceSets.serverTest.output
+	from project(":$sub_api").file("src/test/resources/wave.bbmodel")
+}

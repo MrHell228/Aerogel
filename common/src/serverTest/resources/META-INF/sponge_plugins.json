@@ -1,0 +1,11 @@
+{
+  "loader": { "name": "java_plain", "version": "1.0" },
+  "license": "MIT",
+  "plugins": [{
+    "id": "aerogel_test",
+    "name": "Aerogel server tests",
+    "version": "1.0.0",
+    "entrypoint": "net.hellheim.aerogel.test.BlockBenchServerTest",
+    "dependencies": [{ "id": "aerogel", "version": "$aerogelVersion", "load-order": "after", "optional": false }]
+  }]
+}
