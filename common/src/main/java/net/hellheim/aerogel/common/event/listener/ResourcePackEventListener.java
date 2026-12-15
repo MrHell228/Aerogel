@@ -209,8 +209,11 @@ public final class ResourcePackEventListener {
 		final String name, final String prefix,
 		final ResourceKey key, final T value
 	) throws IOException {
-		this.writeEntry(out, codec, name,
-				"assets/" + key.namespace() + "/" + prefix + "/" + key.value() + ".json", value);
+		final String path = key.namespace() + "/" + prefix + "/" + key.value() + ".json";
+		// Explicit assets were already copied into this archive, including item definitions.
+		if (!new File(this.assetsToCopy, path).isFile()) {
+			this.writeEntry(out, codec, name, "assets/" + path, value);
+		}
 	}
 	
 	private <T> void writeEntry(

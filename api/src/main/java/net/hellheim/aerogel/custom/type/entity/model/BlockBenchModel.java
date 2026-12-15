@@ -75,6 +75,23 @@ public record BlockBenchModel(
 		this.root = List.copyOf(root);
 	}
 	
+	/** Keep the first occurrence addressable by name. Disambiguate later clips by their file IDs. */
+	public Map<String, Animation> namedAnimations() {
+		final Map<String, Animation> named = new HashMap<>();
+		for (final Animation animation : this.animations) {
+			named.putIfAbsent(animation.name(), animation);
+		}
+		for (final Animation animation : this.animations) {
+			if (named.get(animation.name()) != animation) {
+				String alias = animation.name() + "#" + animation.uuid();
+				while (named.putIfAbsent(alias, animation) != null) {
+					alias += "#";
+				}
+			}
+		}
+		return Map.copyOf(named);
+	}
+
 	public static DefaultedRegistryType<BlockBenchModel> registry() {
 		return Aerogel.Registries.BLOCKBENCH_MODEL;
 	}

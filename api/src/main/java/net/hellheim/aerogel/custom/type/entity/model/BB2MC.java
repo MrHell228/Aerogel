@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.IntFunction;
 
 import org.spongepowered.api.ResourceKey;
@@ -66,12 +68,11 @@ public final class BB2MC {
 	}
 
 	/** Resource pack geometry and display attachments are generated together from the same groups. */
-	public record Compiled(Model flattened, Map<ResourceKey, Model> parts, AnimatedEntityModel entity) {
+	public record Compiled(Model flattened, Map<ResourceKey, Model> parts, Optional<AnimatedEntityModel> entity) {
 	}
 
 	public static Compiled compile(final ResourceKey key, final BlockBenchModel model) {
 		final Geometry geometry = new Geometry(model);
-		final ModelRig rig = new ModelRig(geometry.joints);
 		final Map<Integer, ResolvedTexture> textures = textures(key, model);
 		final Map<ResourceKey, Model> models = new HashMap<>();
 		final List<AnimatedEntityModel.Part> parts = new ArrayList<>();
@@ -85,15 +86,15 @@ public final class BB2MC {
 			parts.add(AnimatedEntityModel.Part.item(group.joint(), displayTransform(scale), item));
 		}
 
-		final Map<String, ModelRig.Clip> clips = new HashMap<>();
-		for (final BlockBenchModel.Animation animation : model.animations()) {
-			final ModelRig.Clip clip = BlockBenchAnimation.compile(rig, model.groups(), animation);
-			if (clips.putIfAbsent(animation.name(), clip) != null) {
-				throw new IllegalArgumentException("Duplicate animation " + animation.name() + " in " + key);
-			}
+		final Model flattened = geometry.flatten(textures::get, ItemTransform.DEFAULT);
+		if (parts.isEmpty()) {
+			return new Compiled(flattened, Map.of(), Optional.empty());
 		}
-		return new Compiled(geometry.flatten(textures::get, ItemTransform.DEFAULT),
-				Map.copyOf(models), new AnimatedEntityModel(rig, parts, clips));
+		final ModelRig rig = new ModelRig(geometry.joints);
+		final Map<String, ModelRig.Clip> clips = new HashMap<>();
+		model.namedAnimations().forEach((name, animation) ->
+				clips.put(name, BlockBenchAnimation.compile(rig, geometry.bones, animation)));
+		return new Compiled(flattened, Map.copyOf(models), Optional.of(new AnimatedEntityModel(rig, parts, clips)));
 	}
 
 	// Undo item centering, the renderer's half turn and the exporter's coordinate scaling.
@@ -117,6 +118,7 @@ public final class BB2MC {
 
 	private static final class Geometry {
 
+		private final Map<UUID, BlockBenchModel.Group> bones = new HashMap<>();
 		private final List<ModelRig.Joint> joints = new ArrayList<>();
 		private final List<Group> groups = new ArrayList<>();
 
@@ -131,6 +133,7 @@ public final class BB2MC {
 				if (member instanceof final Cube cube) {
 					cubes.add(cube);
 				} else if (member instanceof final BlockBenchModel.Group group) {
+					this.bones.put(group.uuid(), group);
 					final var transform = group.rotation();
 					final Quaterniond rotation = ModelMath.rot2quat(transform.rotation());
 					final Vector3d origin = transform.origin();

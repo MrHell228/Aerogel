@@ -298,12 +298,12 @@ public final class RegistryEventListener {
 					final BB2MC.Compiled compiled = BB2MC.compile(entry.key(), entry.value());
 					final ResourceKey flattened = BB2MC.flattenedKey(entry.key());
 					step.register(flattened, compiled.flattened());
-					modelItems.put(entry.key(), ItemModel.simple(flattened).asDefinition());
+					modelItems.putIfAbsent(entry.key(), ItemModel.simple(flattened).asDefinition());
 					compiled.parts().forEach((key, part) -> {
 						step.register(key, part);
 						modelItems.put(key, ItemModel.simple(key).asDefinition());
 					});
-					entities.put(entry.key(), compiled.entity());
+					compiled.entity().ifPresent(entity -> entities.put(entry.key(), entity));
 				} catch (final RuntimeException e) {
 					this.logger.error("Could not compile Blockbench model {}", entry.key(), e);
 				}
@@ -342,10 +342,16 @@ public final class RegistryEventListener {
 					}),
 			modeledBlocks, RegistryTypes.BLOCK_TYPE);
 		
-		event.registry(ItemDefinition.registry(), (_, step) -> {
+		event.registry(ItemDefinition.registry(), (holder, step) -> {
 			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().definition()));
-			
-			modelItems.forEach(step::register);
+
+			// A generated item is a default for models without an explicit definition.
+			final var definitions = holder.registry(ItemDefinition.registry());
+			modelItems.forEach((key, definition) -> {
+				if (definitions.findEntry(key).isEmpty()) {
+					step.register(key, definition);
+				}
+			});
 		}, Model.registry(), modeledItems, RegistryTypes.ITEM_TYPE);
 	}
 	
