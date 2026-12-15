@@ -9,11 +9,10 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import net.hellheim.aerogel.custom.type.entity.model.AnimatedEntityModel;
 import net.hellheim.aerogel.custom.type.entity.model.BB2MC;
 import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
-import net.hellheim.aerogel.resourcepack.ItemTransform;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
-import net.hellheim.aerogel.util.ModelUtil;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.api.ResourceKey;
@@ -84,6 +83,7 @@ import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
 import net.hellheim.aerogel.custom.behavior.util.SignalBias;
 import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
 import net.hellheim.aerogel.custom.behavior.util.SwingType;
+import net.hellheim.aerogel.custom.type.ModeledCustomType;
 import net.hellheim.aerogel.custom.type.block.BlockArchetypes;
 import net.hellheim.aerogel.custom.type.block.BlockSoundGroupBuilder;
 import net.hellheim.aerogel.custom.type.block.BlockStateDispatcher;
@@ -217,6 +217,7 @@ public final class RegistryEventListener {
 		event.register(ModeledBlock.registry().location(), true);
 		event.register(ModeledItem.registry().location(), true);
 		event.register(Model.registry().location(), true);
+		event.register(AnimatedEntityModel.registry().location(), true);
 		event.register(EquipmentAsset.registry().location(), true);
 		event.register(BlockDefinition.registry().location(), true);
 		event.register(ItemDefinition.registry().location(), true);
@@ -289,19 +290,22 @@ public final class RegistryEventListener {
 			// TODO load from configs
 		}, bbmodels);
 		
+		final Map<ResourceKey, AnimatedEntityModel> entities = new HashMap<>();
 		final Map<ResourceKey, ItemDefinition> modelItems = new HashMap<>();
 		event.registry(Model.registry(), (_, step) -> {
 			bbmodels.get().streamEntries().forEach(entry -> {
 				try {
-					if (!entry.value().animations().isEmpty()) {
-						final Map<ResourceKey, Model> parts = BB2MC.animatedParts(entry.key(), entry.value());
-						parts.forEach(step::register);
-						parts.keySet().forEach(key -> modelItems.put(key, ItemModel.simple(key).asDefinition()));
-					}
-					BB2MC.convert(entry.key(), entry.value(), ItemTransform.DEFAULT, true).forEach(step::register);
-					modelItems.put(entry.key(), ItemModel.simple(ModelUtil.suffix(entry.key(), "/flattened")).asDefinition());
+					final BB2MC.Compiled compiled = BB2MC.compile(entry.key(), entry.value());
+					final ResourceKey flattened = BB2MC.flattenedKey(entry.key());
+					step.register(flattened, compiled.flattened());
+					modelItems.put(entry.key(), ItemModel.simple(flattened).asDefinition());
+					compiled.parts().forEach((key, part) -> {
+						step.register(key, part);
+						modelItems.put(key, ItemModel.simple(key).asDefinition());
+					});
+					entities.put(entry.key(), compiled.entity());
 				} catch (final RuntimeException e) {
-					this.logger.catching(e);
+					this.logger.error("Could not compile Blockbench model {}", entry.key(), e);
 				}
 			});
 			
@@ -315,23 +319,8 @@ public final class RegistryEventListener {
 					item.models().forEach(step::register));
 		}, bbmodels, modeledEntities, modeledBlocks, modeledItems);
 		
-		// SpongeVanilla freezes built-in registries before the custom registries. Defer to
-		// the built-in freeze hook without requiring the modeled registry to be frozen.
-		event.registry(RegistryTypes.ENTITY_TYPE, (holder, step) -> {
-			holder.findRegistry(modeledEntities).ifPresent(registry ->
-					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
-		}, new RegistryType<?>[0]);
-		
-		event.registry(RegistryTypes.BLOCK_TYPE, (holder, step) -> {
-			holder.findRegistry(modeledBlocks).ifPresent(registry ->
-					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
-		}, new RegistryType<?>[0]);
-		
-		event.registry(RegistryTypes.ITEM_TYPE, (holder, step) -> {
-			holder.findRegistry(modeledItems).ifPresent(registry ->
-					registry.streamEntries().forEach(e -> step.register(e.key(), e.value().type())));
-		}, new RegistryType<?>[0]);
-		
+		event.registry(AnimatedEntityModel.registry(), (_, step) -> entities.forEach(step::register), Model.registry());
+
 		event.registry(BlockDefinition.registry(), (_, step) ->
 			BlockStateEventListener.fireEvents(event.game(), event.cause(), this.logger)
 					.entrySet().stream()
@@ -360,6 +349,22 @@ public final class RegistryEventListener {
 		}, Model.registry(), modeledItems, RegistryTypes.ITEM_TYPE);
 	}
 	
+	// Built-ins freeze before custom registries on SpongeVanilla. Register their values
+	// after plugins have populated modeled types, within the normal registration event.
+	@Listener(order = Order.LAST)
+	public void registerModeledTypes(final RegisterRegistryValueEvent.GameScoped event) {
+		registerTypes(event, ModeledEntity.registry(), RegistryTypes.ENTITY_TYPE);
+		registerTypes(event, ModeledBlock.registry(), RegistryTypes.BLOCK_TYPE);
+		registerTypes(event, ModeledItem.registry(), RegistryTypes.ITEM_TYPE);
+	}
+
+	private static <T, M extends ModeledCustomType<T>> void registerTypes(
+			final RegisterRegistryValueEvent event, final RegistryType<M> models, final RegistryType<T> types
+	) {
+		event.registry(types, (holder, step) -> holder.registry(models).streamEntries()
+				.forEach(entry -> step.register(entry.key(), entry.value().type())));
+	}
+
 	@Listener
 	public void freezeRegistries(final FreezeRegistryEvent.Post.GameScoped event) {
 		EntityEventListener.fireEvents(event.game(), event.cause());

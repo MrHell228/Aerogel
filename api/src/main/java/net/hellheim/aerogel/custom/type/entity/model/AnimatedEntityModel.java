@@ -19,7 +19,6 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.scheduler.ScheduledTask;
 import org.spongepowered.api.scheduler.Task;
 import org.spongepowered.api.util.Ticks;
-import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
@@ -33,7 +32,7 @@ import net.hellheim.aerogel.util.TaskUtil;
  * A reusable skeleton with display attachments. Build once and spawn on the server thread.
  * Clips and parts can be provided by plugins without a Blockbench file.
  */
-public class AnimatedEntityModel implements EntityModel {
+public class AnimatedEntityModel {
 
 	private final ModelRig rig;
 	private final List<Part> parts;
@@ -108,18 +107,23 @@ public class AnimatedEntityModel implements EntityModel {
 		}
 	}
 
-	@Override
+	/** Create an unbound model for a caller that supplies the EntityModel callbacks. */
+	public Instance instance() {
+		return new Instance();
+	}
+
 	public Stream<Entity> create(final Entity owner) {
 		return this.spawn(owner).displays().stream();
 	}
 
+	/** Bind to one owner and run the callbacks on the server scheduler. */
 	public Instance spawn(final Entity owner) {
 		return new Instance(owner);
 	}
 
-	public class Instance implements AutoCloseable {
+	public class Instance implements EntityModel, AutoCloseable {
 
-		private final Entity owner;
+		private @Nullable Entity owner;
 		private final List<Entity> displays = new ArrayList<>();
 		private ModelRig.Frame frame = rig.rest();
 		private final Matrix4d[] matrices = new Matrix4d[parts.size()];
@@ -128,11 +132,35 @@ public class AnimatedEntityModel implements EntityModel {
 		private long ticks;
 		private boolean closed;
 		private double lastYaw = Double.NaN;
+		private double lastPitch = Double.NaN;
 		private @Nullable ModelRig.Frame lastFrame;
 		private Matrix4d heading = Matrix4d.IDENTITY;
 
+		protected Instance() {
+		}
+
 		protected Instance(final Entity owner) {
-			this.owner = owner;
+			this.bind(owner);
+			try {
+				this.task = TaskUtil.server(Sponge.pluginManager().plugin(Aerogel.NAMESPACE).orElseThrow(),
+						Task.builder().interval(Ticks.single()).execute(this::tick));
+			} catch (final RuntimeException e) {
+				this.close();
+				throw e;
+			}
+		}
+
+		@Override
+		public Stream<Entity> create(final Entity owner) {
+			this.bind(owner);
+			return this.displays().stream();
+		}
+
+		private void bind(final Entity owner) {
+			if (this.closed || this.owner != null) {
+				throw new IllegalStateException("Model instance already bound or closed");
+			}
+			this.owner = Objects.requireNonNull(owner, "owner");
 			try {
 				for (final Part part : parts) {
 					final Entity display = part.display().create(owner).orElseThrow(
@@ -142,9 +170,8 @@ public class AnimatedEntityModel implements EntityModel {
 					display.offer(Keys.INTERPOLATION_DURATION, Ticks.single());
 					display.offer(Keys.TELEPORT_DURATION, Ticks.single());
 				}
-				this.update();
-				this.task = TaskUtil.server(Sponge.pluginManager().plugin(Aerogel.NAMESPACE).orElseThrow(),
-						Task.builder().interval(Ticks.single()).execute(this::tick));
+				final Vector3d rotation = owner.rotation();
+				this.update(rotation.y(), rotation.x());
 			} catch (final RuntimeException e) {
 				this.close();
 				throw e;
@@ -175,25 +202,43 @@ public class AnimatedEntityModel implements EntityModel {
 
 		/** Set a manually sampled pose until play or stop is called. */
 		public void show(final ModelRig.Frame frame) {
-			if (this.closed) {
-				throw new IllegalStateException("Model is closed");
+			if (this.closed || this.owner == null) {
+				throw new IllegalStateException("Model is closed or unbound");
 			}
 			if (frame.rig() != rig) {
 				throw new IllegalArgumentException("Pose belongs to a different rig");
 			}
 			this.clip = null;
 			this.frame = frame;
-			this.update();
+			this.update(this.lastYaw, this.lastPitch);
 		}
 
 		public void stop() {
-			if (!this.closed) {
+			if (!this.closed && this.owner != null) {
 				this.show(rig.rest());
 			}
 		}
 
-		private void tick() {
-			if (this.closed || this.owner.isRemoved() || !this.owner.isLoaded()) {
+		@Override
+		public void onYawChange(final double oldYaw, final double newYaw) {
+			if (!this.closed && this.owner != null) {
+				this.update(newYaw, this.lastPitch);
+			}
+		}
+
+		@Override
+		public void onPitchChange(final double oldPitch, final double newPitch) {
+			if (!this.closed && this.owner != null) {
+				this.update(this.lastYaw, newPitch);
+			}
+		}
+
+		@Override
+		public void tick() {
+			if (this.closed || this.owner == null) {
+				return;
+			}
+			if (this.owner.isRemoved() || !this.owner.isLoaded()) {
 				this.close();
 				return;
 			}
@@ -213,22 +258,27 @@ public class AnimatedEntityModel implements EntityModel {
 						this.clip = null;
 					}
 				}
-				this.update();
+				if (this.task == null) {
+					this.update(this.lastYaw, this.lastPitch);
+				} else {
+					final Vector3d rotation = this.owner.rotation();
+					this.update(rotation.y(), rotation.x());
+				}
 			} catch (final RuntimeException e) {
 				this.close();
 				throw e;
 			}
 		}
 
-		private void update() {
-			final double angle = this.owner.rotation().y();
-			if (angle == this.lastYaw && this.frame == this.lastFrame) {
+		private void update(final double yaw, final double pitch) {
+			final boolean turned = yaw != this.lastYaw || pitch != this.lastPitch;
+			if (!turned && this.frame == this.lastFrame) {
 				return;
 			}
-			final boolean turned = angle != this.lastYaw;
 			if (turned) {
-				this.heading = Matrix4d.createRotation(Quaterniond.fromAngleDegAxis(-angle, Vector3d.UNIT_Y));
-				this.lastYaw = angle;
+				this.heading = Matrix4d.createRotation(ModelMath.rot2quat(new Vector3d(pitch, -yaw, 0)));
+				this.lastYaw = yaw;
+				this.lastPitch = pitch;
 			}
 			for (int i = 0; i < parts.size(); i++) {
 				final Part part = parts.get(i);

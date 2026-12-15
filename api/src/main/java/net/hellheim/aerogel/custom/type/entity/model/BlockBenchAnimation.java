@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.complex;
+package net.hellheim.aerogel.custom.type.entity.model;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -7,106 +7,77 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.ToDoubleFunction;
 
-import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.imaginary.Quaterniond;
-import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation.Animator;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation.Animator.Keyframe;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation.Animator.Keyframe.Channel;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation.Animator.Keyframe.DataPoint.XYZ;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel.Animation.Animator.Keyframe.Interpolation;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator.Keyframe;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator.Keyframe.Channel;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator.Keyframe.DataPoint.XYZ;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator.Keyframe.Handles;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel.Animation.Animator.Keyframe.Interpolation;
 
-/**
- * Sorted bone tracks shared by all instances of a model. Times are in seconds.
- */
-public final class BlockBenchAnimation {
+/** Converts editor channels into runtime motions once, when the model is registered. */
+final class BlockBenchAnimation {
 
-	private final Animation animation;
-	private final Map<UUID, Bone> bones = new HashMap<>();
-	private final double length;
+	private static final AnimationInterpolation.Linear LINEAR = AnimationInterpolation.Linear.INSTANCE;
 
-	public BlockBenchAnimation(final Animation animation) {
-		this.animation = animation;
-		animation.animators().forEach((id, animator) -> this.bones.put(id, new Bone(animator)));
-		this.length = Math.max(animation.length(), animation.animators().values().stream()
-				.flatMap(animator -> animator.keyframes().stream()).mapToDouble(Keyframe::time).max().orElse(0));
+	private BlockBenchAnimation() {
 	}
 
-	public Animation animation() {
-		return this.animation;
-	}
-
-	public double length() {
-		return this.length;
-	}
-
-	public boolean finished(final double elapsed) {
-		return this.animation.loop() == Animation.Loop.ONCE && elapsed > this.length;
-	}
-
-	public double time(final double elapsed) {
-		if (this.length == 0) {
-			return 0;
+	static ModelRig.Clip compile(final ModelRig rig, final Map<UUID, BlockBenchModel.Group> groups, final Animation animation) {
+		final Map<String, ModelRig.Motion> motions = new HashMap<>();
+		double length = animation.length();
+		for (final var entry : animation.animators().entrySet()) {
+			final BlockBenchModel.Group group = groups.get(entry.getKey());
+			if (group == null || entry.getValue().keyframes().isEmpty()) {
+				continue;
+			}
+			final Animator animator = entry.getValue();
+			final Vector3d rest = group.rotation().rotation();
+			final Track position = new Track(animator, Channel.POSITION);
+			final Track rotation = new Track(animator, Channel.ROTATION);
+			final Track scale = new Track(animator, Channel.SCALE);
+			final boolean global = animator.globalRotation();
+			final boolean quaternion = animator.quaternionInterpolation();
+			final Quaterniond fixed = ModelMath.rot2quat(rest);
+			motions.put(group.uniqueIdAsName(), time -> new ModelRig.Transform(
+					position.sample(time, Vector3d.ZERO),
+					rotation.frames().isEmpty() ? fixed : quaternion ? rotation.slerp(time, rest)
+							: ModelMath.rot2quat(rest.add(rotation.sample(time, Vector3d.ZERO))),
+					scale.sample(time, Vector3d.ONE), global));
+			for (final Keyframe<?> frame : animator.keyframes()) {
+				length = Math.max(length, frame.time());
+			}
 		}
-		if (this.animation.loop() != Animation.Loop.LOOP) {
-			return Math.min(elapsed, this.length);
-		}
-		final double time = elapsed % this.length;
-		return this.length - time <= Math.ulp(elapsed) ? 0 : time;
+		return rig.bind(length, animation.loop(), motions);
 	}
 
-	Pose pose(final BlockBenchModel.Group group, final double time, final Pose parent) {
-		return this.bones.getOrDefault(group.uuid(), Bone.DEFAULT).pose(group.rotation(), time, parent);
-	}
+		record Key(double time, Vector3d in, Vector3d out, Interpolation interpolation, Handles handles) {
 
-	record Pose(Matrix4d matrix, Quaterniond rotation) {
-
-		static final Pose ROOT = new Pose(Matrix4d.IDENTITY, Quaterniond.IDENTITY);
-	}
-
-	record Bone(Track position, Track rotation, Track scale, boolean global, boolean quaternion) {
-
-		static final Bone DEFAULT = new Bone(Track.EMPTY, Track.EMPTY, Track.EMPTY, false, false);
-
-		Bone(final Animator animator) {
-			this(new Track(animator, Channel.POSITION), new Track(animator, Channel.ROTATION),
-					new Track(animator, Channel.SCALE), animator.globalRotation(), animator.quaternionInterpolation());
+		private static Key of(final Keyframe<?> frame) {
+			final double factor = frame.channel() == Channel.POSITION ? 1.0 / 16 : 1;
+			final Vector3d in = vector((XYZ) frame.dataPoints().getFirst(), factor);
+			final Vector3d out = frame.dataPoints().size() == 1 ? in : vector((XYZ) frame.dataPoints().getLast(), factor);
+			Handles handles = frame.handles();
+			if (factor != 1 && frame.interpolation() == Interpolation.BEZIER) {
+				handles = new Handles(handles.leftTime(), handles.leftValue().mul(factor),
+						handles.rightTime(), handles.rightValue().mul(factor));
+			}
+			return new Key(frame.time(), in, out, frame.interpolation(), handles);
 		}
 
-		Pose pose(final BlockBenchModel.Rotation rest, final double time, final Pose parent) {
-			final Vector3d origin = rest.origin().div(16);
-			final Vector3d offset = this.position.sample(time, Vector3d.ZERO).div(16);
-			final Vector3d scale = this.scale.sample(time, Vector3d.ONE);
-			final Quaterniond rotation = this.quaternion
-					? this.rotation.slerp(time, rest.rotation())
-					: BB2MC.rotation(rest.rotation().add(this.rotation.sample(time, Vector3d.ZERO)));
-			final Quaterniond local = this.global ? parent.rotation().invert().mul(rotation) : rotation;
-
-			// Blockbench stores pivots in model space, including those of nested groups.
-			final Matrix4d matrix = parent.matrix()
-					.mul(Matrix4d.createTranslation(origin.add(offset)))
-					.mul(Matrix4d.createRotation(local))
-					.mul(Matrix4d.createScaling(scale.x(), scale.y(), scale.z(), 1))
-					.mul(Matrix4d.createTranslation(origin.negate()));
-			return new Pose(matrix, parent.rotation().mul(local));
+		private static Vector3d vector(final XYZ point, final double factor) {
+			return new Vector3d(point.x() * factor, point.y() * factor, point.z() * factor);
 		}
 	}
 
-	private record Track(List<Keyframe<?>> frames) {
-
-		static final Track EMPTY = new Track(List.of());
+	record Track(List<Key> frames) {
 
 		Track(final Animator animator, final Channel<XYZ> channel) {
 			this(animator.keyframes().stream().filter(frame -> frame.channel() == channel)
-					.sorted(Comparator.comparingDouble(Keyframe::time)).toList());
-		}
-
-		private static Vector3d point(final Keyframe<?> frame, final boolean outgoing) {
-			final XYZ xyz = (XYZ) (outgoing ? frame.dataPoints().getLast() : frame.dataPoints().getFirst());
-			return new Vector3d(xyz.x(), xyz.y(), xyz.z());
+					.map(Key::of).sorted(Comparator.comparingDouble(Key::time)).toList());
 		}
 
 		// First frame strictly after time. A split key uses its outgoing value at the key.
@@ -125,13 +96,16 @@ public final class BlockBenchAnimation {
 
 		Quaterniond slerp(final double time, final Vector3d rest) {
 			final int i = this.next(time);
-			if (i == 0 || i == this.frames.size()) {
-				return BB2MC.rotation(rest.add(this.sample(time, Vector3d.ZERO)));
+			if (i == 0) {
+				return ModelMath.rot2quat(rest.add(this.frames.getFirst().in()));
 			}
-			final Keyframe<?> a = this.frames.get(i - 1), b = this.frames.get(i);
-			final Quaterniond start = BB2MC.rotation(rest.add(point(a, true)));
-			return a.interpolation() == Interpolation.STEP ? start
-					: GenericMath.slerp(start, BB2MC.rotation(rest.add(point(b, false))), (time - a.time()) / (b.time() - a.time()));
+			final Key a = this.frames.get(i - 1);
+			final Quaterniond start = ModelMath.rot2quat(rest.add(a.out()));
+			if (i == this.frames.size() || a.interpolation() == Interpolation.STEP || a.time() == time) {
+				return start;
+			}
+			final Key b = this.frames.get(i);
+			return LINEAR.evaluateSmooth(start, ModelMath.rot2quat(rest.add(b.in())), (time - a.time()) / (b.time() - a.time()));
 		}
 
 		Vector3d sample(final double time, final Vector3d fallback) {
@@ -140,33 +114,33 @@ public final class BlockBenchAnimation {
 			}
 			final int i = this.next(time);
 			if (i == 0) {
-				return point(this.frames.getFirst(), false);
+				return this.frames.getFirst().in();
 			}
-			final Keyframe<?> a = this.frames.get(i - 1);
-			final Vector3d start = point(a, true);
+			final Key a = this.frames.get(i - 1);
+			final Vector3d start = a.out();
 			if (a.time() == time || i == this.frames.size() || a.interpolation() == Interpolation.STEP) {
 				return start;
 			}
-			final Keyframe<?> b = this.frames.get(i);
-			final Vector3d end = point(b, false);
+			final Key b = this.frames.get(i);
+			final Vector3d end = b.in();
 			final double t = (time - a.time()) / (b.time() - a.time());
 			if (a.interpolation() == Interpolation.CATMULLROM || b.interpolation() == Interpolation.CATMULLROM) {
-				final Vector3d prev = i > 1 && a.dataPoints().size() == 1 ? point(this.frames.get(i - 2), true) : start;
-				final Vector3d next = i + 1 < this.frames.size() && b.dataPoints().size() == 1 ? point(this.frames.get(i + 1), false) : end;
+				final Vector3d prev = i > 1 && a.in().equals(a.out()) ? this.frames.get(i - 2).out() : start;
+				final Vector3d next = i + 1 < this.frames.size() && b.in().equals(b.out()) ? this.frames.get(i + 1).in() : end;
 				final double smooth = t * t * (3 - 2 * t);
-				return GenericMath.lerp(start, end, smooth)
+				return LINEAR.evaluate(start, end, smooth)
 						.add(end.sub(prev).mul(0.5 * t * (1 - t) * (1 - t)))
 						.add(next.sub(start).mul(0.5 * t * t * (t - 1)));
 			}
 			if (a.interpolation() == Interpolation.BEZIER || b.interpolation() == Interpolation.BEZIER) {
 				return new Vector3d(bezier(a, b, t, Vector3d::x), bezier(a, b, t, Vector3d::y), bezier(a, b, t, Vector3d::z));
 			}
-			return GenericMath.lerp(start, end, t);
+			return LINEAR.evaluate(start, end, t);
 		}
 
-		private static double bezier(final Keyframe<?> a, final Keyframe<?> b, final double t, final ToDoubleFunction<Vector3d> axis) {
+		private static double bezier(final Key a, final Key b, final double t, final ToDoubleFunction<Vector3d> axis) {
 			final double span = b.time() - a.time();
-			final double start = axis.applyAsDouble(point(a, true)), end = axis.applyAsDouble(point(b, false));
+			final double start = axis.applyAsDouble(a.out()), end = axis.applyAsDouble(b.in());
 			final boolean left = a.interpolation() == Interpolation.BEZIER, right = b.interpolation() == Interpolation.BEZIER;
 			final double x1 = left ? Math.clamp(axis.applyAsDouble(a.handles().rightTime()) / span, 0, 1) : 0;
 			final double x2 = right ? Math.clamp(1 + axis.applyAsDouble(b.handles().leftTime()) / span, 0, 1) : 1;

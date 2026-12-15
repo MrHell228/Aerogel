@@ -35,11 +35,6 @@ public final class ModelMath {
 				m10 = m.get(1, 0), m11 = m.get(1, 1), m12 = m.get(1, 2), m13 = m.get(1, 3),
 				m20 = m.get(2, 0), m21 = m.get(2, 1), m22 = m.get(2, 2), m23 = m.get(2, 3);
 		
-		final double
-				A = Math.atan2(m21, m22),
-				B = Math.atan2(-m20, Math.sqrt(1 - m20 * m20)),
-				Y = Math.atan2(m10, m00);
-		
 		final SimpleMatrix lhs = new SimpleMatrix(3, 3, false,
 				1 - m00, -m01, -m02,
 				-m10, 1 - m11, -m12,
@@ -52,14 +47,21 @@ public final class ModelMath {
 				ModelMath.round(result.get(1, 0)),
 				ModelMath.round(result.get(2, 0)));
 		
-		final Vector3d rotation = new Vector3d(
-				ModelMath.round(A * TrigMath.RAD_TO_DEG),
-				ModelMath.round(B * TrigMath.RAD_TO_DEG),
-				ModelMath.round(Y * TrigMath.RAD_TO_DEG));
-		
-		return new BlockBenchModel.Rotation(origin, rotation);
+		return new BlockBenchModel.Rotation(origin, angles(m));
 	}
-	
+
+	static Vector3d angles(final Matrix4d m) {
+		final double m00 = m.get(0, 0), m10 = m.get(1, 0), m20 = m.get(2, 0);
+		final double m11 = m.get(1, 1), m12 = m.get(1, 2), m21 = m.get(2, 1), m22 = m.get(2, 2);
+		final double d = Math.hypot(m00, m10);
+
+		final double A = d > 1E-7 ? Math.atan2(m21, m22) : Math.atan2(-m12, m11);
+		final double B = Math.atan2(-m20, d);
+		final double Y = d > 1E-7 ? Math.atan2(m10, m00) : 0;
+
+		return new Vector3d(round(A * TrigMath.RAD_TO_DEG), round(B * TrigMath.RAD_TO_DEG), round(Y * TrigMath.RAD_TO_DEG));
+	}
+
 	private static double round(final double value) {
 		return Math.round(value * 1E8D) / 1E8D;
 	}

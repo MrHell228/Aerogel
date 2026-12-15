@@ -1,15 +1,11 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -42,6 +38,7 @@ import net.hellheim.aerogel.codec.StringRepresentableCodec;
 import net.hellheim.aerogel.codec.list.ExtraCodecs;
 import net.hellheim.aerogel.codec.list.MathCodecs;
 import net.hellheim.aerogel.codec.list.SpongeCodecs;
+import net.hellheim.aerogel.custom.type.entity.model.ModelRig.Loop;
 import net.hellheim.aerogel.proxy.solid.codec.MapCodecProxy;
 
 public record BlockBenchModel(
@@ -64,9 +61,9 @@ public record BlockBenchModel(
 	).apply(instance, BlockBenchModel::new));
 	
 	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations) {
-		this(elements, groups, outliner, textures, animations, outliner.stream()
-				.map(child -> resolve(groups, elements, child))
-				.toList());
+		final Map<UUID, Group> resolved = new HashMap<>(groups);
+		final List<TreeNode> root = outliner.stream().map(child -> resolve(resolved, elements, child)).toList();
+		this(elements, resolved, outliner, textures, animations, root);
 	}
 	
 	public BlockBenchModel(final Map<UUID, Element> elements, final Map<UUID, Group> groups, final List<Outliner> outliner, final List<Texture> textures, final List<Animation> animations, final List<TreeNode> root) {
@@ -101,8 +98,10 @@ public record BlockBenchModel(
 	private static TreeNode resolve(final Map<UUID, Group> groups, final Map<UUID, Element> elements, final Outliner outliner) {
 		final @Nullable Group group = groups.get(outliner.uuid());
 		if (group != null) {
-			outliner.children().forEach(child -> group.children.add(resolve(groups, elements, child)));
-			return group;
+			final List<TreeNode> members = outliner.children().stream().map(child -> resolve(groups, elements, child)).toList();
+			final Group resolved = new Group(group.uniqueId(), group.name(), group.rotation(), members);
+			groups.put(resolved.uniqueId(), resolved);
+			return resolved;
 		}
 		
 		final @Nullable Element element = elements.get(outliner.uuid());
@@ -328,7 +327,7 @@ public record BlockBenchModel(
 				Codec.STRING.fieldOf("name").forGetter(Group::name),
 				Rotation.MAP_CODEC.forGetter(BlockBenchModel.Group::rotation)
 		).apply(instance, (uuid, name, rotation) ->
-				new BlockBenchModel.Group(uuid, name, rotation, new ArrayList<>())));
+				new BlockBenchModel.Group(uuid, name, rotation, List.of())));
 		
 		public static final Codec<Map<UUID, BlockBenchModel.Group>> MAP_CODEC = BlockBenchModel.Group.CODEC.listOf().xmap(
 				list -> list.stream()
@@ -336,9 +335,8 @@ public record BlockBenchModel(
 				map -> List.copyOf(map.values())
 		);
 		
-		@Override
-		public List<TreeNode> children() {
-			return Collections.unmodifiableList(this.children);
+		public Group {
+			children = List.copyOf(children);
 		}
 	}
 	
@@ -367,39 +365,27 @@ public record BlockBenchModel(
 		).apply(instance, Texture::new));
 	}
 	
-	public record Animation(UUID uuid, String name, String group, double length, int snapping, Map<UUID, Animator> animators, Optional<Animator> effects, Loop loop) {
+	public record Animation(UUID uuid, String name, double length, Map<UUID, Animator> animators, Optional<Animator> effects, Loop loop) {
 
-		public enum Loop implements StringRepresentable {
-			ONCE, HOLD, LOOP;
+		private static final Codec<Loop> LOOP = Codec.stringResolver(value -> value.name().toLowerCase(Locale.ROOT),
+				name -> switch (name) {
+					case "once" -> Loop.ONCE;
+					case "hold" -> Loop.HOLD;
+					case "loop" -> Loop.LOOP;
+					default -> null;
+				});
 
-			public static final Codec<Loop> CODEC = StringRepresentableCodec.fromValues(Loop::values);
-
-			@Override
-			public String serializationString() {
-				return this.name().toLowerCase(Locale.ROOT);
-			}
-		}
-
-		public Animation(final UUID uuid, final String name, final String group, final double length, final int snapping,
-				final Map<UUID, Animator> animators, final Optional<Animator> effects) {
-			this(uuid, name, group, length, snapping, animators, effects, Loop.ONCE);
-		}
-		
 		public static final Codec<Animation> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Animation::uuid),
 				Codec.STRING.fieldOf("name").forGetter(Animation::name),
-				Codec.STRING.optionalFieldOf("group", "").forGetter(Animation::group),
 				Codec.doubleRange(0, Double.MAX_VALUE).optionalFieldOf("length", 0.0D).forGetter(Animation::length),
-				Codec.INT.optionalFieldOf("snapping", 20).forGetter(Animation::snapping),
 				Animator.MAP_CODEC.optionalFieldOf("animators", Pair.of(Map.of(), Optional.empty())).forGetter(anim -> Pair.of(anim.animators(), anim.effects())),
-				Loop.CODEC.optionalFieldOf("loop", Loop.ONCE).forGetter(Animation::loop)
-		).apply(instance, (uuid, name, group, length, snapping, pair, loop) -> new Animation(uuid, name, group, length, snapping, pair.getFirst(), pair.getSecond(), loop)));
+				LOOP.optionalFieldOf("loop", Loop.ONCE).forGetter(Animation::loop)
+		).apply(instance, (uuid, name, length, pair, loop) -> new Animation(uuid, name, length, pair.getFirst(), pair.getSecond(), loop)));
 		
-		public record Animator(String name, String type, boolean globalRotation, boolean quaternionInterpolation, List<Keyframe<?>> keyframes) {
+		public record Animator(boolean globalRotation, boolean quaternionInterpolation, List<Keyframe<?>> keyframes) {
 			
 			public static final Codec<Animator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-					Codec.STRING.optionalFieldOf("name", "").forGetter(Animator::name),
-					Codec.STRING.optionalFieldOf("type", "bone").forGetter(Animator::type),
 					Codec.BOOL.optionalFieldOf("rotation_global", false).forGetter(Animator::globalRotation),
 					Codec.BOOL.optionalFieldOf("quaternion_interpolation", false).forGetter(Animator::quaternionInterpolation),
 					Keyframe.CODEC.listOf().optionalFieldOf("keyframes", List.of()).forGetter(Animator::keyframes)
@@ -408,10 +394,12 @@ public record BlockBenchModel(
 			public static final Codec<Pair<Map<UUID, Animator>, Optional<Animator>>> MAP_CODEC = ExtraCodecs.catchDecoderException(Codec.unboundedMap(Codec.STRING, Animator.CODEC).xmap(
 					map -> {
 						final Map<UUID, Animator> newMap = new HashMap<>();
-						final Set<String> keys = new HashSet<>(map.keySet());
-						keys.remove("effects");
-						keys.forEach(key -> newMap.put(UUID.fromString(key), map.get(key)));
-						return Pair.of(newMap, Optional.ofNullable(map.get("effects")));
+						map.forEach((key, value) -> {
+							if (!"effects".equals(key)) {
+								newMap.put(UUID.fromString(key), value);
+							}
+						});
+						return Pair.of(Map.copyOf(newMap), Optional.ofNullable(map.get("effects")));
 					},
 					map -> {
 						final Map<String, Animator> newMap = new HashMap<>();
@@ -421,22 +409,23 @@ public record BlockBenchModel(
 					}
 			));
 			
-			public record Keyframe<T extends Keyframe.DataPoint>(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<T> dataPoints, Handles handles) {
+			public record Keyframe<T extends Keyframe.DataPoint>(double time, Interpolation interpolation, Channel<T> channel, List<T> dataPoints, Handles handles) {
 
-				public Keyframe(final UUID uuid, final double time, final Interpolation interpolation, final Channel<T> channel, final List<T> dataPoints) {
-					this(uuid, time, interpolation, channel, dataPoints, Handles.DEFAULT);
+				public Keyframe(final double time, final Interpolation interpolation, final Channel<T> channel, final List<T> dataPoints) {
+					this(time, interpolation, channel, dataPoints, Handles.DEFAULT);
 				}
 
 				public record Handles(Vector3d leftTime, Vector3d leftValue, Vector3d rightTime, Vector3d rightValue) {
 
 					public static final Handles DEFAULT = new Handles(Vector3d.ONE.mul(-0.1), Vector3d.ZERO, Vector3d.ONE.mul(0.1), Vector3d.ZERO);
-					public static final MapCodec<Handles> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-							MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_time", DEFAULT.leftTime()).forGetter(Handles::leftTime),
-							MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_value", DEFAULT.leftValue()).forGetter(Handles::leftValue),
-							MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_time", DEFAULT.rightTime()).forGetter(Handles::rightTime),
-							MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_value", DEFAULT.rightValue()).forGetter(Handles::rightValue)
-					).apply(instance, Handles::new));
 				}
+
+				private static final MapCodec<Handles> HANDLES_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+						MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_time", Handles.DEFAULT.leftTime()).forGetter(Handles::leftTime),
+						MathCodecs.VECTOR3D.optionalFieldOf("bezier_left_value", Handles.DEFAULT.leftValue()).forGetter(Handles::leftValue),
+						MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_time", Handles.DEFAULT.rightTime()).forGetter(Handles::rightTime),
+						MathCodecs.VECTOR3D.optionalFieldOf("bezier_right_value", Handles.DEFAULT.rightValue()).forGetter(Handles::rightValue)
+				).apply(instance, Handles::new));
 				
 				private static final MapCodec<Pair<Channel<?>, List<?>>> DATA_POINTS_CODEC = new MapCodec<Pair<Channel<?>, List<?>>>() {
 					
@@ -478,15 +467,14 @@ public record BlockBenchModel(
 				};
 				
 				public static final Codec<Keyframe<?>> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-						ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Keyframe::uuid),
 						Codec.doubleRange(0, Double.MAX_VALUE).fieldOf("time").forGetter(Keyframe::time),
 						Interpolation.CODEC.optionalFieldOf("interpolation", Interpolation.LINEAR).forGetter(Keyframe::interpolation),
 						DATA_POINTS_CODEC.forGetter(frame -> Pair.of(frame.channel(), frame.dataPoints())),
-						Handles.MAP_CODEC.forGetter(Keyframe::handles)
-				).apply(instance, (uuid, time, interpolation, pair, handles) -> Keyframe.fromRaw(uuid, time, interpolation, pair.getFirst(), pair.getSecond(), handles)));
+						HANDLES_CODEC.forGetter(Keyframe::handles)
+				).apply(instance, (time, interpolation, pair, handles) -> Keyframe.fromRaw(time, interpolation, pair.getFirst(), pair.getSecond(), handles)));
 				
-				private static <T extends DataPoint> Keyframe<T> fromRaw(UUID uuid, double time, Interpolation interpolation, Channel<T> channel, List<?> dataPoints, Handles handles) {
-					return new Keyframe<>(uuid, time, interpolation, channel, (List<T>) dataPoints, handles);
+				private static <T extends DataPoint> Keyframe<T> fromRaw(double time, Interpolation interpolation, Channel<T> channel, List<?> dataPoints, Handles handles) {
+					return new Keyframe<>(time, interpolation, channel, (List<T>) dataPoints, interpolation == Interpolation.BEZIER ? handles : Handles.DEFAULT);
 				}
 				
 				public record Channel<T extends DataPoint>(String name, Codec<List<T>> listCodec) {
@@ -557,7 +545,7 @@ public record BlockBenchModel(
 					BEZIER,
 					STEP;
 					
-					public static final Codec<Interpolation> CODEC = StringRepresentableCodec.fromValues(Interpolation::values);
+					public static final Codec<Interpolation> CODEC = Codec.lazyInitialized(() -> StringRepresentableCodec.fromValues(Interpolation::values));
 					
 					@Override
 					public String serializationString() {
