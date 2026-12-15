@@ -15,7 +15,7 @@ public record BakeableAnimation(String name, int duration, TreeNode tracks) impl
 	
 	
 	public BakedAnimation bake(final AnimationDetailing detailing) {
-	
+		throw new UnsupportedOperationException("Animation baking is not implemented yet");
 	}
 	
 	public record TreeNode(ModelTreeNode node, Map<TreeNode, Track> tracks) {

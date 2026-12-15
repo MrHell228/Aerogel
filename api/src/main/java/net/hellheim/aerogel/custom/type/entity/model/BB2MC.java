@@ -133,7 +133,7 @@ public final class BB2MC {
 				if (member instanceof final Cube cube) {
 					cubes.add(cube);
 				} else if (member instanceof final BlockBenchModel.Group group) {
-					this.bones.put(group.uuid(), group);
+					this.bones.put(group.uniqueId(), group);
 					final var transform = group.rotation();
 					final Quaterniond rotation = ModelMath.rot2quat(transform.rotation());
 					final Vector3d origin = transform.origin();
