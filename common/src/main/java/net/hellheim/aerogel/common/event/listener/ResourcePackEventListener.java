@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
+import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -30,6 +31,8 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 
 import net.hellheim.aerogel.common.AerogelPlugin;
+import net.hellheim.aerogel.custom.type.entity.model.BB2MC;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.Model;
 import net.hellheim.aerogel.resourcepack.block.BlockDefinition;
 import net.hellheim.aerogel.resourcepack.equipment.EquipmentAsset;
@@ -103,6 +106,10 @@ public final class ResourcePackEventListener {
 				this.writeFile(out, copy, path -> path.replaceFirst(pattern, "assets"));
 			}
 			
+			for (final RegistryEntry<BlockBenchModel> entry : holder.registry(BlockBenchModel.registry()).streamEntries().toList()) {
+				this.writeTextures(out, entry);
+			}
+
 			for (final Map.Entry<ResourceKey, ItemDefinition> e : items.entrySet()) {
 				this.writeEntry(out, ItemDefinition.CODEC, "ItemDefinition", "items", e.getKey(), e.getValue());
 			}
@@ -144,6 +151,31 @@ public final class ResourcePackEventListener {
 				});
 	}
 	
+	private void writeTextures(final ZipOutputStream out, final RegistryEntry<BlockBenchModel> entry) throws IOException {
+		final String prefix = "data:image/png;base64,";
+		final var textures = entry.value().textures();
+		for (int i = 0; i < textures.size(); i++) {
+			final ResourceKey key = BB2MC.textureKey(entry.key(), i);
+			final String path = key.namespace() + "/textures/" + key.value() + ".png";
+			if (new File(this.assetsToCopy, path).isFile()) {
+				continue;
+			}
+			final String source = textures.get(i).source();
+			if (!source.startsWith(prefix)) {
+				this.logger.warn("Missing embedded PNG for {}", path);
+				continue;
+			}
+			try {
+				final byte[] png = Base64.getDecoder().decode(source.substring(prefix.length()));
+				out.putNextEntry(new ZipEntry("assets/" + path));
+				out.write(png);
+				out.closeEntry();
+			} catch (final IllegalArgumentException e) {
+				this.logger.warn("Invalid embedded PNG for {}", path, e);
+			}
+		}
+	}
+
 	private void writeFile(
 		final ZipOutputStream out, final File file, final UnaryOperator<String> pathToName
 	) throws IOException {
@@ -177,8 +209,11 @@ public final class ResourcePackEventListener {
 		final String name, final String prefix,
 		final ResourceKey key, final T value
 	) throws IOException {
-		this.writeEntry(out, codec, name,
-				"assets/" + key.namespace() + "/" + prefix + "/" + key.value() + ".json", value);
+		final String path = key.namespace() + "/" + prefix + "/" + key.value() + ".json";
+		// Explicit assets were already copied into this archive, including item definitions.
+		if (!new File(this.assetsToCopy, path).isFile()) {
+			this.writeEntry(out, codec, name, "assets/" + path, value);
+		}
 	}
 	
 	private <T> void writeEntry(
