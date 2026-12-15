@@ -1,5 +1,6 @@
 package net.hellheim.aerogel;
 
+import net.hellheim.aerogel.custom.type.entity.model.AnimatedEntityModel;
 import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.Sponge;
@@ -75,6 +76,8 @@ public final class Aerogel {
 		 * Models from this registry can be referenced to from modeled item/block/entity.
 		 */
 		public static final DefaultedRegistryType<BlockBenchModel> BLOCKBENCH_MODEL = Registries.key("bbmodels");
+
+		public static final DefaultedRegistryType<AnimatedEntityModel> ENTITY_MODEL = Registries.key("entity_model");
 		
 		/**
 		 * Assets from this registry will be included in built ResourcePack.
