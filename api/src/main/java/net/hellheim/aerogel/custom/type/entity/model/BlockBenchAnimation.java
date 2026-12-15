@@ -54,7 +54,7 @@ final class BlockBenchAnimation {
 		return rig.bind(length, animation.loop(), motions);
 	}
 
-		record Key(double time, Vector3d in, Vector3d out, Interpolation interpolation, Handles handles) {
+	record Key(double time, Vector3d in, Vector3d out, Interpolation interpolation, Handles handles) {
 
 		private static Key of(final Keyframe<?> frame) {
 			final double factor = frame.channel() == Channel.POSITION ? 1.0 / 16 : 1;
@@ -82,10 +82,12 @@ final class BlockBenchAnimation {
 
 		// First frame strictly after time. A split key uses its outgoing value at the key.
 		private int next(final double time) {
+			// Modulo can leave a looped sample just below a step key (0.35 % 0.3 < 0.05).
+			final double boundary = time + 1E-9;
 			int low = 0, high = this.frames.size();
 			while (low < high) {
 				final int mid = (low + high) >>> 1;
-				if (this.frames.get(mid).time() <= time) {
+				if (this.frames.get(mid).time() <= boundary) {
 					low = mid + 1;
 				} else {
 					high = mid;
@@ -101,7 +103,7 @@ final class BlockBenchAnimation {
 			}
 			final Key a = this.frames.get(i - 1);
 			final Quaterniond start = ModelMath.rot2quat(rest.add(a.out()));
-			if (i == this.frames.size() || a.interpolation() == Interpolation.STEP || a.time() == time) {
+			if (i == this.frames.size() || a.interpolation() == Interpolation.STEP || time <= a.time()) {
 				return start;
 			}
 			final Key b = this.frames.get(i);
@@ -118,7 +120,7 @@ final class BlockBenchAnimation {
 			}
 			final Key a = this.frames.get(i - 1);
 			final Vector3d start = a.out();
-			if (a.time() == time || i == this.frames.size() || a.interpolation() == Interpolation.STEP) {
+			if (time <= a.time() || i == this.frames.size() || a.interpolation() == Interpolation.STEP) {
 				return start;
 			}
 			final Key b = this.frames.get(i);

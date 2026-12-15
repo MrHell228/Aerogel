@@ -115,6 +115,17 @@ class BlockBenchAnimationTest {
 	}
 
 	@Test
+	void stepKeyDoesNotSlipOneTickAfterLooping() {
+		final Track track = new Track(List.of(key(0, 0, Interpolation.STEP), key(0.05, 1, Interpolation.STEP)));
+		final ModelRig rig = new ModelRig(List.of(ARM));
+		final var clip = rig.bind(0.3, Loop.LOOP, Map.of(
+				"arm", time -> new Transform(track.sample(time, ZERO), IDENTITY, ONE, false)));
+		assertEquals(0, clip.sample(0.3).matrix(1).get(2, 3));
+		assertEquals(1, clip.sample(0.35).matrix(1).get(2, 3));
+		assertEquals(1, clip.sample(3000.05).matrix(1).get(2, 3));
+	}
+
+	@Test
 	void displayOrigin() {
 		final Vector4d center = BB2MC.displayTransform(0.5).transform(new Vector4d(0.5, -0.5, 0.5, 1));
 		assertEquals(0, center.x(), EPSILON);

@@ -137,7 +137,7 @@ public final class ModelRig {
 			double time = Math.min(elapsed, this.length);
 			if (this.loop == Loop.LOOP && this.length > 0) {
 				time = elapsed % this.length;
-				if (this.length - time <= Math.ulp(elapsed)) {
+				if (Math.min(time, this.length - time) <= Math.ulp(elapsed)) {
 					time = 0;
 				}
 			}

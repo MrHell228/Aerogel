@@ -21,9 +21,10 @@ import org.spongepowered.plugin.builtin.jvm.Plugin;
 
 import com.google.gson.JsonParser;
 
-import net.hellheim.aerogel.custom.type.entity.complex.AnimatedEntityModel;
-import net.hellheim.aerogel.custom.type.entity.complex.BB2MC;
-import net.hellheim.aerogel.custom.type.entity.complex.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.AnimatedEntityModel;
+import net.hellheim.aerogel.custom.type.entity.model.BB2MC;
+import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
 import net.hellheim.aerogel.resourcepack.Model;
 import net.hellheim.aerogel.resourcepack.item.ItemDefinition;
 
@@ -45,11 +46,11 @@ public final class BlockBenchServerTest {
 
 	@Listener
 	public void verify(final StartedEngineEvent<Server> event) {
-		final var rotation = BB2MC.rotationFromMatrix(BB2MC.rotationToMatrix(new Vector3d(4, 0, 0), new Vector3d(0, 90, 0)));
+		final var rotation = ModelMath.mat2rot(ModelMath.rot2mat(new Vector3d(4, 0, 0), new Vector3d(0, 90, 0)));
 		check(Math.abs(rotation.rotation().y() - 90) < 1E-6 && Math.abs(rotation.origin().x() - 4) < 1E-6, "Quarter turn");
 
-		final var turn = BB2MC.rotationToMatrix(Vector3d.ZERO, new Vector3d(0, 0, 90));
-		final var reverse = BB2MC.rotationToMatrix(Vector3d.UNIT_X, new Vector3d(0, 0, -90));
+		final var turn = ModelMath.rot2mat(Vector3d.ZERO, new Vector3d(0, 0, 90));
+		final var reverse = ModelMath.rot2mat(Vector3d.UNIT_X, new Vector3d(0, 0, -90));
 		final var cube = new BlockBenchModel.Element.Cube(UUID.randomUUID(), "cube", Vector3d.ZERO, Vector3d.ONE,
 				new BlockBenchModel.Rotation(Vector3d.ZERO, Vector3d.ZERO), 0, Map.of());
 		final var part = BB2MC.convertCube(cube, turn.mul(reverse), 1, _ -> { throw new AssertionError(); });
