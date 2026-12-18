@@ -17,6 +17,12 @@ public final class ModelMath {
 		return ModelMath.equals(a.dot(b), 0);
 	}
 	
+	public static Matrix4d transform(final Vector3d translation, final Vector3d rotation, final Vector3d scale) {
+		return Matrix4d.createTranslation(translation)
+				.mul(ModelMath.rot2mat(Vector3d.ZERO, rotation))
+				.mul(Matrix4d.createScaling(scale.toVector4(1)));
+	}
+	
 	public static Matrix4d rot2mat(final Vector3d origin, final Vector3d rotation) {
 		return Matrix4d.createTranslation(origin)
 				.mul(Matrix4d.createRotation(ModelMath.rot2quat(rotation)))

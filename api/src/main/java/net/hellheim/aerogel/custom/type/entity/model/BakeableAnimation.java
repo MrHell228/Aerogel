@@ -1,26 +1,60 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import org.spongepowered.api.util.Nameable;
+import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
-public record BakeableAnimation(String name, int duration, TreeNode tracks) implements Nameable {
+public record BakeableAnimation(String name, int duration, Map<ModelTreeNode, Track> tracks) implements Nameable {
 	
-	
-	
-	public BakedAnimation bake(final AnimationDetailing detailing) {
-	
+	public BakedAnimation bake(final AnimationDetailing detailing, final Matrix4d baseTransform) {
+		final Set<ModelTreeNode> rootNodes = new HashSet<>(this.tracks.keySet());
+		this.tracks.keySet().forEach(node -> BakeableAnimation.iterate(node, rootNodes::remove));
+		
+		final BakedAnimation.Frame baseFrame = BakedAnimation.Frame.of(baseTransform);
+		final BakedAnimation.Track baseTrack = BakedAnimation.Track.generate(duration, _ -> baseFrame);
+		
+		final Map<ModelTreeNode, BakedAnimation.Track> tracks = new HashMap<>();
+		rootNodes.forEach(rootNode ->
+				this.bakeRecursive(detailing, baseTrack, this.resolve(rootNode), tracks));
+		return new BakedAnimation(tracks);
 	}
 	
-	public record TreeNode(ModelTreeNode node, Map<TreeNode, Track> tracks) {
+	private TreeNode resolve(final ModelTreeNode node) {
+		final List<TreeNode> children = new ArrayList<>();
+		BakeableAnimation.iterate(node, child -> children.add(this.resolve(child)));
+		return new TreeNode(node, Optional.ofNullable(this.tracks.get(node)), children);
+	}
 	
+	private static void iterate(final ModelTreeNode node, final Consumer<ModelTreeNode> action) {
+		node.children().forEach(child -> {
+			action.accept(node);
+			BakeableAnimation.iterate(child, action);
+		});
+	}
 	
+	private void bakeRecursive(
+			final AnimationDetailing detailing, final BakedAnimation.Track parent,
+			final TreeNode node, final Map<ModelTreeNode, BakedAnimation.Track> result
+	) {
+		final BakedAnimation.Track track = node.track
+				.map(t -> t.bake(this.duration, detailing, parent))
+				.orElse(parent);
+		result.put(node.node, track);
+		node.children.forEach(child -> this.bakeRecursive(detailing, track, child, result));
+	}
+	
+	private record TreeNode(ModelTreeNode node, Optional<Track> track, List<TreeNode> children) {
 	}
 	
 	public record Track(
@@ -28,18 +62,18 @@ public record BakeableAnimation(String name, int duration, TreeNode tracks) impl
 			boolean globalRotation, Optional<AnimationDetailing> defaultDetailing
 	) {
 		
-		public BakedAnimation.Track bake(final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent) {
-			var keyframes = new Int2ObjectLinkedOpenHashMap<BakedAnimation.Keyframe>();
-			for (int tick = 0; tick <= duration; ++tick) {
-				
-				
+		public BakedAnimation.Track bake(
+				final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent
+		) {
+			return BakedAnimation.Track.generate(duration, tick -> {
+				// TODO make step & linear changes skippable
 				final Vector3d translation = this.translation.evaluate(tick, duration, detailing::evaluate, Function.identity());
-				final Vector3d rotation = this.translation.evaluate(tick, duration, detailing::evaluate, Function.identity());
-				final Vector3d scale = this.translation.evaluate(tick, duration, detailing::evaluate, Function.identity());
-				
-				
-			}
-			return new BakedAnimation.Track(keyframes);
+				final Vector3d rotation = this.rotation.evaluate(tick, duration, detailing::evaluate, Function.identity());
+				final Vector3d scale = this.scale.evaluate(tick, duration, detailing::evaluate, Function.identity());
+				final Matrix4d selfTransform = ModelMath.transform(translation, rotation, scale);
+				final Matrix4d totalTransform = parent.frames().get(tick).self().mul(selfTransform);
+				return BakedAnimation.Frame.of(totalTransform);
+			});
 		}
 	}
 	

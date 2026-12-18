@@ -7,12 +7,9 @@ import java.util.List;
 
 public interface ModelTreeNode extends Nameable, Identifiable {
 	
+	List<? extends ModelTreeNode> children();
+	
 	default String uniqueIdAsName() {
 		return this.uniqueId().toString();
-	}
-	
-	interface Group extends ModelTreeNode {
-		
-		List<? extends ModelTreeNode> children();
 	}
 }

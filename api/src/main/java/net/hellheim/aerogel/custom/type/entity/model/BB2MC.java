@@ -32,7 +32,7 @@ public final class BB2MC {
 			final ResourceKey key, final BlockBenchModel bbmodel,
 			final ItemTransform display, boolean flatten
 	) {
-		final Matrix4d initialTransform = Matrix4d.fromDiagonal(1, 1, 1, 1);
+		final Matrix4d initialTransform = Matrix4d.IDENTITY;
 		final Map<Integer, ResolvedTexture> textures = new HashMap<>();
 		for (final BlockBenchModel.Texture texture : bbmodel.textures()) {
 			final int textureId = textures.size();
@@ -73,7 +73,10 @@ public final class BB2MC {
 			}
 		}
 		
-		cubesConsumer.accept(groupId, cubes);
+		if (!cubes.isEmpty()) {
+			cubesConsumer.accept(groupId, cubes);
+		}
+		
 		groups.forEach(group -> {
 			final BlockBenchModel.Rotation rotation = group.rotation();
 			final Matrix4d groupTransform = ModelMath.rot2mat(rotation.origin(), rotation.rotation());

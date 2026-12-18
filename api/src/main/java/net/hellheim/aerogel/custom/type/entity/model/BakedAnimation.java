@@ -1,48 +1,43 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMaps;
 import org.spongepowered.math.matrix.Matrix4d;
-import org.spongepowered.math.vector.Vector3d;
 
 import java.util.Map;
-import java.util.Optional;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
 
 public record BakedAnimation(Map<ModelTreeNode, Track> tracks) {
 	
-	public record Track(Int2ObjectSortedMap<Keyframe> keyframe) {
-	
+	public BakedAnimation(final Map<ModelTreeNode, Track> tracks) {
+		this.tracks = Map.copyOf(tracks);
 	}
 	
-	public record Keyframe(Optional<Transformation> self, Transformation nearestLeft, Transformation nearestRight) {
+	public record Track(Int2ObjectSortedMap<Frame> frames) {
 		
-		public static Keyframe of(final Transformation self) {
-			return new Keyframe(Optional.of(self), self, self);
+		public Track(final Int2ObjectSortedMap<Frame> frames) {
+			this.frames = Int2ObjectSortedMaps.unmodifiable(frames);
 		}
 		
-		public static Keyframe of(final Transformation left, final Transformation right) {
-			return new Keyframe(Optional.empty(), left, right);
+		public static Track generate(final int duration, final IntFunction<Frame> generator) {
+			final var keyframes = new Int2ObjectLinkedOpenHashMap<Frame>();
+			IntStream.range(0, duration+1).forEach(tick -> keyframes.put(tick, generator.apply(tick)));
+			return new BakedAnimation.Track(keyframes);
 		}
 	}
 	
-	public record Transformation(Vector3d translation, Vector3d rotation, Vector3d scale, Matrix4d matrix) {
+	public record Frame(Matrix4d self, Matrix4d nearestLeft, Matrix4d nearestRight, boolean skipSelf) {
 		
-		public static Transformation ZERO = Transformation.of(Vector3d.ZERO, Vector3d.ZERO, Vector3d.ONE);
+		public static final Frame ZERO = Frame.of(Matrix4d.IDENTITY);
 		
-		public static Transformation of(final Vector3d translation, final Vector3d rotation, final Vector3d scale) {
-			final Matrix4d matrix = Matrix4d.createTranslation(translation)
-					.mul(ModelMath.rot2mat(Vector3d.ZERO, rotation))
-					.mul(Matrix4d.createScaling(scale.toVector4(1)));
-			return new Transformation(translation, rotation, scale, matrix);
+		public static Frame of(final Matrix4d self) {
+			return new Frame(self, self, self, false);
 		}
 		
-		@Override
-		public int hashCode() {
-			return this.matrix.hashCode();
-		}
-		
-		@Override
-		public boolean equals(Object obj) {
-			return obj == this || (obj instanceof final Transformation that && this.matrix.equals(that.matrix));
+		public static Frame of(final Matrix4d self, final Matrix4d left, final Matrix4d right) {
+			return new Frame(self, left, right, true);
 		}
 	}
 }

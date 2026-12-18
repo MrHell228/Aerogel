@@ -157,6 +157,11 @@ public record BlockBenchModel(
 		}
 		
 		@Override
+		public List<? extends ModelTreeNode> children() {
+			return List.of();
+		}
+		
+		@Override
 		public int hashCode() {
 			return this.uuid.hashCode();
 		}
@@ -310,7 +315,7 @@ public record BlockBenchModel(
 	}
 	
 	public record Group(UUID uniqueId, String name, Rotation rotation, List<TreeNode> children)
-			implements TreeNode, ModelTreeNode.Group {
+			implements TreeNode {
 		
 		public static final Codec<BlockBenchModel.Group> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ExtraCodecs.UNIQUE_ID.fieldOf("uuid").forGetter(Group::uniqueId),
