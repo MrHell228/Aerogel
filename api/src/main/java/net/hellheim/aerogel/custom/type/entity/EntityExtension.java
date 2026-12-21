@@ -5,6 +5,7 @@ import java.util.List;
 import org.spongepowered.api.entity.Entity;
 
 import net.hellheim.aerogel.custom.behavior.BehaviorHolder;
+import net.hellheim.aerogel.custom.type.entity.model.EntityDisplay;
 
 public interface EntityExtension extends BehaviorHolder {
 	
@@ -24,7 +25,7 @@ public interface EntityExtension extends BehaviorHolder {
 	 * 
 	 * @return The entity displays
 	 */
-	List<EntityDisplay> display();
+	EntityDisplay display();
 	
 	/**
 	 * Performs the entity action by its id on the client. <br>

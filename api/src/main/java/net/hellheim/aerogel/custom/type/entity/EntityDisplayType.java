@@ -8,6 +8,7 @@ import org.spongepowered.api.entity.EntityArchetype;
 import org.spongepowered.api.world.volume.archetype.entity.EntityArchetypeEntry;
 import org.spongepowered.math.vector.Vector3d;
 
+@Deprecated(forRemoval = true)
 public interface EntityDisplayType {
 	
 	static Simple simple(final EntityArchetypeEntry entity) {

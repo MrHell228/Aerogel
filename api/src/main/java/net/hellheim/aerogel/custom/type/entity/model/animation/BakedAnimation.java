@@ -1,17 +1,20 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.animation;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMaps;
+import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
+
 import org.spongepowered.math.matrix.Matrix4d;
 
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
-public record BakedAnimation(Map<ModelTreeNode, Track> tracks) {
+public record BakedAnimation(RawAnimation raw, Map<ModelTreeNode, Track> tracks) {
 	
-	public BakedAnimation(final Map<ModelTreeNode, Track> tracks) {
+	public BakedAnimation(final RawAnimation raw, final Map<ModelTreeNode, Track> tracks) {
+		this.raw = raw;
 		this.tracks = Map.copyOf(tracks);
 	}
 	

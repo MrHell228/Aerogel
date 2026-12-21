@@ -14,8 +14,8 @@ import net.hellheim.aerogel.common.util.EntityTypeUtil;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderProxy;
-import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeExtension;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
 @Mixin(net.minecraft.world.entity.EntityType.class)
 public abstract class EntityTypeMixin implements
@@ -25,7 +25,7 @@ public abstract class EntityTypeMixin implements
         BehaviorCallbackHolderProxy<Entity> {
 
     @Unique private EntityTypeUtil.@Nullable AdditionalData aerogel$data;
-    @Unique private List<EntityDisplayType> aerogel$display = List.of();
+    @Unique private List<EntityModel.Configured<?>> aerogel$display = List.of();
     @Unique private BehaviorCallbackHolderLogic<Entity> aerogel$callbacks;
 
     @Override
@@ -34,7 +34,7 @@ public abstract class EntityTypeMixin implements
     }
 
     @Override
-    public List<EntityDisplayType> display() {
+    public List<EntityModel.Configured<?>> display() {
         return this.aerogel$display;
     }
 
@@ -54,7 +54,7 @@ public abstract class EntityTypeMixin implements
     }
 
     @Override
-    public void aerogel$bridge$setDisplay(final List<EntityDisplayType> display) {
+    public void aerogel$bridge$setDisplay(final List<EntityModel.Configured<?>> display) {
         this.aerogel$display = List.copyOf(display);
     }
 

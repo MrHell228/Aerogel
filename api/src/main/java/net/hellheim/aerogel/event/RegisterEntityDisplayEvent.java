@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import org.spongepowered.api.entity.EntityType;
 import org.spongepowered.api.event.lifecycle.LifecycleEvent;
 
-import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
 public interface RegisterEntityDisplayEvent extends LifecycleEvent {
 	
@@ -21,14 +21,14 @@ public interface RegisterEntityDisplayEvent extends LifecycleEvent {
 		
 		EntityType<?> type();
 		
-		List<EntityDisplayType> get();
+		List<EntityModel.Configured<?>> get();
 		
-		EntityDisplayRegistration set(EntityDisplayType... types);
+		EntityDisplayRegistration set(EntityModel.Configured<?>... types);
 		
-		EntityDisplayRegistration set(Iterable<? extends EntityDisplayType> types);
+		EntityDisplayRegistration set(Iterable<? extends EntityModel.Configured<?>> types);
 		
-		EntityDisplayRegistration add(EntityDisplayType... types);
+		EntityDisplayRegistration add(EntityModel.Configured<?>... types);
 		
-		EntityDisplayRegistration add(Iterable<? extends EntityDisplayType> types);
+		EntityDisplayRegistration add(Iterable<? extends EntityModel.Configured<?>> types);
 	}
 }

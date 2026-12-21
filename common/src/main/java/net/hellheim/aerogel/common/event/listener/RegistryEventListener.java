@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
-import net.hellheim.aerogel.custom.type.entity.model.BB2MC;
+import net.hellheim.aerogel.custom.type.entity.model.ConvertedBlockBenchModel;
 import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.ItemTransform;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
@@ -291,7 +291,9 @@ public final class RegistryEventListener {
 		event.registry(Model.registry(), (_, step) -> {
 			bbmodels.get().streamEntries().forEach(entry -> {
 				try {
-					BB2MC.convert(entry.key(), entry.value(), ItemTransform.DEFAULT, true).forEach(step::register);
+					final var converted = new ConvertedBlockBenchModel(entry.key(), entry.value(), ItemTransform.DEFAULT);
+					step.register(converted.flattened().getFirst(), converted.flattened().getSecond());
+					converted.parts().forEach(step::register);
 				} catch (final RuntimeException e) {
 					this.logger.catching(e);
 				}

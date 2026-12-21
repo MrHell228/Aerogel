@@ -14,7 +14,7 @@ public final class ModelMath {
 	}
 	
 	public static boolean collinear(final Vector3d a, final Vector3d b) {
-		return ModelMath.equals(a.dot(b), 0);
+		return ModelMath.equals(a.cross(b).lengthSquared(), 0);
 	}
 	
 	public static Matrix4d transform(final Vector3d translation, final Vector3d rotation, final Vector3d scale) {

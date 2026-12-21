@@ -13,7 +13,7 @@ import org.spongepowered.api.entity.EntityType;
 import org.spongepowered.api.event.Cause;
 import org.spongepowered.common.event.lifecycle.AbstractLifecycleEvent;
 
-import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 import net.hellheim.aerogel.event.RegisterEntityDisplayEvent;
 
 public final class RegisterEntityDisplayEventImpl extends AbstractLifecycleEvent implements RegisterEntityDisplayEvent {
@@ -30,7 +30,7 @@ public final class RegisterEntityDisplayEventImpl extends AbstractLifecycleEvent
 		return this.registrations.computeIfAbsent(type, EntityDisplayRegistrationImpl::new);
 	}
 	
-	public Map<EntityType<?>, List<EntityDisplayType>> display() {
+	public Map<EntityType<?>, List<EntityModel.Configured<?>>> display() {
 		return this.registrations.values().stream()
 				.collect(Collectors.toMap(EntityDisplayRegistrationImpl::type, EntityDisplayRegistrationImpl::get));
 	}
@@ -38,8 +38,8 @@ public final class RegisterEntityDisplayEventImpl extends AbstractLifecycleEvent
 	private static final class EntityDisplayRegistrationImpl implements EntityDisplayRegistration {
 		
 		private final EntityType<?> type;
-		private final List<EntityDisplayType> display = new ArrayList<>();
-		private final List<EntityDisplayType> displayView = Collections.unmodifiableList(this.display);
+		private final List<EntityModel.Configured<?>> display = new ArrayList<>();
+		private final List<EntityModel.Configured<?>> displayView = Collections.unmodifiableList(this.display);
 		
 		public EntityDisplayRegistrationImpl(final EntityType<?> type) {
 			this.type = type;
@@ -51,33 +51,33 @@ public final class RegisterEntityDisplayEventImpl extends AbstractLifecycleEvent
 		}
 		
 		@Override
-		public List<EntityDisplayType> get() {
+		public List<EntityModel.Configured<?>> get() {
 			return this.displayView;
 		}
 		
 		@Override
-		public EntityDisplayRegistration set(final EntityDisplayType... types) {
+		public EntityDisplayRegistration set(final EntityModel.Configured<?>... types) {
 			this.display.clear();
 			return this.add(types);
 		}
 		
 		@Override
-		public EntityDisplayRegistration set(final Iterable<? extends EntityDisplayType> types) {
+		public EntityDisplayRegistration set(final Iterable<? extends EntityModel.Configured<?>> types) {
 			this.display.clear();
 			return this.add(types);
 		}
 		
 		@Override
-		public EntityDisplayRegistration add(final EntityDisplayType... types) {
-			for (final EntityDisplayType type : Objects.requireNonNull(types, "types")) {
+		public EntityDisplayRegistration add(final EntityModel.Configured<?>... types) {
+			for (final EntityModel.Configured<?> type : Objects.requireNonNull(types, "types")) {
 				this.display.add(Objects.requireNonNull(type, "type"));
 			}
 			return this;
 		}
 		
 		@Override
-		public EntityDisplayRegistration add(final Iterable<? extends EntityDisplayType> types) {
-			for (final EntityDisplayType type : Objects.requireNonNull(types, "types")) {
+		public EntityDisplayRegistration add(final Iterable<? extends EntityModel.Configured<?>> types) {
+			for (final EntityModel.Configured<?> type : Objects.requireNonNull(types, "types")) {
 				this.display.add(Objects.requireNonNull(type, "type"));
 			}
 			return this;

@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.common.codec;
 
-import net.hellheim.aerogel.custom.type.entity.model.AnimationDetailing;
-import net.hellheim.aerogel.custom.type.entity.model.AnimationInterpolation;
+import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationDetailing;
+import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationInterpolation;
 import org.spongepowered.api.ResourceKey;
 
 import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;

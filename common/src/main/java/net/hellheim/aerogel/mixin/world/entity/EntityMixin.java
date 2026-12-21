@@ -1,14 +1,12 @@
 package net.hellheim.aerogel.mixin.world.entity;
 
-import java.util.List;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import net.hellheim.aerogel.custom.behavior.BehaviorHolder;
-import net.hellheim.aerogel.custom.type.entity.EntityDisplay;
 import net.hellheim.aerogel.custom.type.entity.EntityExtension;
+import net.hellheim.aerogel.custom.type.entity.model.EntityDisplay;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -16,9 +14,9 @@ import net.minecraft.world.level.Level;
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityExtension, BehaviorHolder.Defaulted {
 
-    @Shadow
-    private Level level;
-    @Unique private List<EntityDisplay> aerogel$display;
+    @Shadow private Level level;
+    
+    @Unique private EntityDisplay aerogel$display;
 
     @Override
     public Object getAsActualBehaviorHolder() {
@@ -31,7 +29,7 @@ public abstract class EntityMixin implements EntityExtension, BehaviorHolder.Def
     }
 
     @Override
-    public List<EntityDisplay> display() {
+    public EntityDisplay display() {
         return this.aerogel$display;
     }
 

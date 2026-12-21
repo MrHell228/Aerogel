@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.animation;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;

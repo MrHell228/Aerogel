@@ -1,10 +1,11 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.animation;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.hellheim.aerogel.codec.LateBoundIdMapper;
 import net.hellheim.aerogel.codec.list.MathCodecs;
+import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
 import net.hellheim.aerogel.proxy.solid.codec.MapCodecProxy;
 import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.imaginary.Quaterniond;

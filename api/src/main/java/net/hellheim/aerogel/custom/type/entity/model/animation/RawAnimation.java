@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.animation;
 
 import org.spongepowered.api.util.Nameable;
 import org.spongepowered.math.matrix.Matrix4d;
@@ -15,31 +15,34 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-public record BakeableAnimation(String name, int duration, Map<ModelTreeNode, Track> tracks) implements Nameable {
+import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
+import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
+
+public record RawAnimation(String name, int duration, Map<ModelTreeNode, Track> tracks) implements Nameable {
 	
 	public BakedAnimation bake(final AnimationDetailing detailing, final Matrix4d baseTransform) {
 		final Set<ModelTreeNode> rootNodes = new HashSet<>(this.tracks.keySet());
-		this.tracks.keySet().forEach(node -> BakeableAnimation.iterate(node, rootNodes::remove));
+		this.tracks.keySet().forEach(node -> RawAnimation.iterate(node, rootNodes::remove));
 		
 		final BakedAnimation.Frame baseFrame = BakedAnimation.Frame.of(baseTransform);
-		final BakedAnimation.Track baseTrack = BakedAnimation.Track.generate(duration, _ -> baseFrame);
+		final BakedAnimation.Track baseTrack = BakedAnimation.Track.generate(this.duration, _ -> baseFrame);
 		
 		final Map<ModelTreeNode, BakedAnimation.Track> tracks = new HashMap<>();
 		rootNodes.forEach(rootNode ->
 				this.bakeRecursive(detailing, baseTrack, this.resolve(rootNode), tracks));
-		return new BakedAnimation(tracks);
+		return new BakedAnimation(this, tracks);
 	}
 	
 	private TreeNode resolve(final ModelTreeNode node) {
 		final List<TreeNode> children = new ArrayList<>();
-		BakeableAnimation.iterate(node, child -> children.add(this.resolve(child)));
+		RawAnimation.iterate(node, child -> children.add(this.resolve(child)));
 		return new TreeNode(node, Optional.ofNullable(this.tracks.get(node)), children);
 	}
 	
 	private static void iterate(final ModelTreeNode node, final Consumer<ModelTreeNode> action) {
 		node.children().forEach(child -> {
 			action.accept(node);
-			BakeableAnimation.iterate(child, action);
+			RawAnimation.iterate(child, action);
 		});
 	}
 	

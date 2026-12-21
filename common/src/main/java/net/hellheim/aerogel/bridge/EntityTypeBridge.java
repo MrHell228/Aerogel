@@ -7,7 +7,7 @@ import org.spongepowered.api.entity.Entity;
 
 import net.hellheim.aerogel.common.util.EntityTypeUtil;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
-import net.hellheim.aerogel.custom.type.entity.EntityDisplayType;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
 public interface EntityTypeBridge {
 
@@ -15,7 +15,7 @@ public interface EntityTypeBridge {
 
     void aerogel$bridge$setData(EntityTypeUtil.AdditionalData data);
 
-    void aerogel$bridge$setDisplay(List<EntityDisplayType> display);
+    void aerogel$bridge$setDisplay(List<EntityModel.Configured<?>> display);
 
     void aerogel$bridge$setCallbacks(BehaviorCallbackHolderLogic<Entity> callbacks);
 }

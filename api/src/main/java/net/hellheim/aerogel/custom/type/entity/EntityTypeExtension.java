@@ -6,6 +6,7 @@ import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.entity.EntityType;
 
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
 public interface EntityTypeExtension extends BehaviorCallbackHolder<Entity> {
 	
@@ -15,5 +16,5 @@ public interface EntityTypeExtension extends BehaviorCallbackHolder<Entity> {
 	
 	EntityType<?> owner();
 	
-	List<EntityDisplayType> display();
+	List<EntityModel.Configured<?>> display();
 }

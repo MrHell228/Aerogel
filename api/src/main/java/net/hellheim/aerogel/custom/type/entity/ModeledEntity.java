@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.entity.EntityType;
@@ -11,17 +13,18 @@ import org.spongepowered.api.registry.DefaultedRegistryType;
 
 import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.ModeledCustomType;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 import net.hellheim.aerogel.resourcepack.Model;
 
 public record ModeledEntity(
 		EntityType<?> type,
-		List<EntityDisplayType> display,
+		List<EntityModel.Configured<?>> display,
 		Map<ResourceKey, Model> models
 		) implements ModeledCustomType<EntityType<?>> {
 	
 	public ModeledEntity(
 		final EntityType<?> type,
-		final List<EntityDisplayType> display,
+		final List<EntityModel.Configured<?>> display,
 		final Map<ResourceKey, Model> models
 	) {
 		this.type = Objects.requireNonNull(type, "type");
@@ -40,24 +43,29 @@ public record ModeledEntity(
 	public static final class Builder
 			extends ModeledCustomType.Builder<EntityType<?>, EntityTypeBuilder, ModeledEntity, Builder> {
 		
-		private final List<EntityDisplayType> display = new ArrayList<>();
+		private final List<EntityModel.Configured<?>> display = new ArrayList<>();
 		
 		public Builder(final ResourceKey key) {
 			super(key);
 			this.reset();
 		}
 		
-		public Builder display(final EntityDisplayType... displays) {
-			for (final EntityDisplayType display : Objects.requireNonNull(displays, "displays")) {
+		public Builder display(final EntityModel.Configured<?>... displays) {
+			for (final EntityModel.Configured<?> display : Objects.requireNonNull(displays, "displays")) {
 				this.display.add(Objects.requireNonNull(display, "display"));
 			}
 			return this;
 		}
 		
-		public Builder display(final Iterable<? extends EntityDisplayType> displays) {
-			for (final EntityDisplayType display : Objects.requireNonNull(displays, "displays")) {
+		public Builder display(final Iterable<? extends EntityModel.Configured<?>> displays) {
+			for (final EntityModel.Configured<?> display : Objects.requireNonNull(displays, "displays")) {
 				this.display.add(Objects.requireNonNull(display, "display"));
 			}
+			return this;
+		}
+		
+		public <C extends EntityModel.Config> Builder display(final Supplier<? extends EntityModel.Type<?, C>> type, final C config) {
+			this.display.add(new EntityModel.Configured<>(Objects.requireNonNull(type, "type").get(), Objects.requireNonNull(config, "config")));
 			return this;
 		}
 		
