@@ -2,9 +2,7 @@ package net.hellheim.aerogel.custom.type.entity.model.type;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
-import org.spongepowered.api.entity.Entity;
 import org.spongepowered.math.matrix.Matrix4d;
 
 import com.mojang.datafixers.util.Pair;
@@ -20,17 +18,8 @@ public final class CompositeEntityModel implements EntityModel {
 	}
 	
 	@Override
-	public Stream<Entity> entities() {
-		Stream<Entity> entities = Stream.empty();
-		for (final var entry : this.entries) {
-			entities = Stream.concat(entities, entry.getSecond().entities());
-		}
-		return entities;
-	}
-	
-	@Override
-	public void tick(final EntityDisplay display) {
-		this.entries.forEach(pair -> pair.getSecond().tick(display));
+	public void tick(final EntityDisplay.ModelController controller) {
+		this.entries.forEach(pair -> pair.getSecond().tick(controller));
 	}
 	
 	@Override
@@ -41,19 +30,19 @@ public final class CompositeEntityModel implements EntityModel {
 	public record Type() implements EntityModel.Type<CompositeEntityModel, CompositeEntityModel.Config> {
 		
 		@Override
-		public CompositeEntityModel load(final EntityDisplay display, final Config config) {
+		public CompositeEntityModel load(final EntityDisplay.ModelController controller, final Config config) {
 			final CompositeEntityModel model = new CompositeEntityModel();
 			config.entries.forEach(configured -> {
-				model.entries.add(Pair.of(configured.type(), configured.load(display)));
+				model.entries.add(Pair.of(configured.type(), configured.load(controller)));
 			});
 			return model;
 		}
 		
 		@Override
-		public Config save(final EntityDisplay display, final CompositeEntityModel model) {
+		public Config save(final EntityDisplay.ModelController controller, final CompositeEntityModel model) {
 			final List<EntityModel.Configured<?>> configs = new ArrayList<>();
 			model.entries.forEach(pair ->
-					configs.add(Type.configured(display, pair.getFirst(), pair.getSecond())));
+					configs.add(Type.configured(controller, pair.getFirst(), pair.getSecond())));
 			return new Config(configs);
 		}
 		
@@ -63,9 +52,9 @@ public final class CompositeEntityModel implements EntityModel {
 		}
 		
 		private static <M extends EntityModel, C extends EntityModel.Config> EntityModel.Configured<?> configured(
-				final EntityDisplay display, final EntityModel.Type<M, C> type, final EntityModel model
+				final EntityDisplay.ModelController controller, final EntityModel.Type<M, C> type, final EntityModel model
 		) {
-			return new Configured<>(type, type.save(display, (M) model));
+			return new Configured<>(type, type.save(controller, (M) model));
 		}
 	}
 	

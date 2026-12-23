@@ -26,17 +26,15 @@ public interface EntityModel {
 		return RegistryCodecs.ENTITY_MODEL;
 	}
 	
-	Stream<Entity> entities();
-	
-	void tick(EntityDisplay display);
+	void tick(EntityDisplay.ModelController controller);
 	
 	void apply(Matrix4d transform, int duration);
 	
 	interface Type<M extends EntityModel, C extends EntityModel.Config> {
 		
-		M load(EntityDisplay display, C config);
+		M load(EntityDisplay.ModelController controller, C config);
 		
-		C save(EntityDisplay display, M model);
+		C save(EntityDisplay.ModelController controller, M model);
 		
 		Codec<C> configCodec();
 	}
@@ -66,8 +64,8 @@ public interface EntityModel {
 			}
 		};
 		
-		public EntityModel load(final EntityDisplay display) {
-			return this.type.load(display, this.config);
+		public EntityModel load(final EntityDisplay.ModelController controller) {
+			return this.type.load(controller, this.config);
 		}
 	}
 }

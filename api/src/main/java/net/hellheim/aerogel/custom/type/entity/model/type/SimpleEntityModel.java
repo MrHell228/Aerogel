@@ -1,7 +1,7 @@
 package net.hellheim.aerogel.custom.type.entity.model.type;
 
+import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.entity.EntityArchetype;
@@ -22,15 +22,12 @@ public final class SimpleEntityModel implements EntityModel {
 		this.entity = entity;
 		this.translation = translation;
 		this.rotation = rotation;
+		
+		this.entity.setRotation(this.rotation);
 	}
 	
 	@Override
-	public Stream<Entity> entities() {
-		return Stream.of(this.entity);
-	}
-	
-	@Override
-	public void tick(EntityDisplay display) {
+	public void tick(EntityDisplay.ModelController controller) {
 	
 	}
 	
@@ -40,7 +37,7 @@ public final class SimpleEntityModel implements EntityModel {
 	}
 	
 	public static Config of(final EntityArchetype entity) {
-		return new Config(entity, Vector3d.ZERO, Vector3d.ZERO);
+		return new Config(entity, Vector3d.ZERO, Vector3d.ZERO, List.of());
 	}
 	
 	public record Type() implements EntityModel.Type<SimpleEntityModel, SimpleEntityModel.Config> {
@@ -48,19 +45,21 @@ public final class SimpleEntityModel implements EntityModel {
 		public static final Type INSTANCE = new Type();
 		
 		@Override
-		public SimpleEntityModel load(final EntityDisplay display, final Config config) {
-			final Entity entity = config.entity.apply(display.owner().serverLocation().add(config.translation)).orElseThrow();
-			entity.setRotation(config.rotation);
-			display.add(entity);
-			return new SimpleEntityModel(entity, config.translation, config.rotation);
+		public SimpleEntityModel load(final EntityDisplay.ModelController controller, final Config config) {
+			final Entity entity = config.entity.apply(controller.owner().serverLocation().add(config.translation)).orElseThrow();
+			final var model = new SimpleEntityModel(entity, config.translation, config.rotation);
+			controller.add(model, entity);
+			config.namesForAnimation.forEach(name -> controller.add(model, name));
+			return model;
 		}
 		
 		@Override
-		public Config save(EntityDisplay display, SimpleEntityModel model) {
+		public Config save(final EntityDisplay.ModelController controller, final SimpleEntityModel model) {
 			return new Config(
 					model.entity.createArchetype(),
-					model.entity.position().sub(display.owner().position()),
-					model.entity.rotation()
+					model.entity.position().sub(controller.owner().position()),
+					model.entity.rotation(),
+					controller.namesForAnimation(model)
 			);
 		}
 		
@@ -70,12 +69,13 @@ public final class SimpleEntityModel implements EntityModel {
 		}
 	}
 	
-	public record Config(EntityArchetype entity, Vector3d translation, Vector3d rotation) implements  EntityModel.Config {
+	public record Config(EntityArchetype entity, Vector3d translation, Vector3d rotation, List<String> namesForAnimation) implements  EntityModel.Config {
 		
-		public Config(final EntityArchetype entity, final Vector3d translation, final Vector3d rotation) {
+		public Config(final EntityArchetype entity, final Vector3d translation, final Vector3d rotation, final List<String> namesForAnimation) {
 			this.entity = Objects.requireNonNull(entity, "entity");
 			this.translation = Objects.requireNonNull(translation, "translation");
 			this.rotation = Objects.requireNonNull(rotation, "rotation");
+			this.namesForAnimation = List.copyOf(namesForAnimation);
 		}
 	}
 }
