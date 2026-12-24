@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
-import net.hellheim.aerogel.custom.type.entity.model.ConvertedBlockBenchModel;
-import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.ConvertedBlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.ItemTransform;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
 import net.hellheim.aerogel.util.ModelUtil;

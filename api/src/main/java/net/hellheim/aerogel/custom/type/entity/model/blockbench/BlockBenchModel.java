@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.blockbench;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 
 import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.codec.list.RegistryCodecs;
+import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.type.StringRepresentable;
 import org.spongepowered.api.registry.DefaultedRegistryType;
@@ -454,8 +455,8 @@ public record BlockBenchModel(
 					
 					private static final BiMap<String, Channel<?>> ID_MAPPER = HashBiMap.create();
 					
-					public static final Channel<DataPoint.XYZ> ROTATION = new Channel<>("rotation", DataPoint.XYZ.CODEC.listOf(1, 1));
-					public static final Channel<DataPoint.XYZ> POSITION = new Channel<>("position", DataPoint.XYZ.CODEC.listOf(1, 1));
+					public static final Channel<DataPoint.XYZ> ROTATION = new Channel<>("rotation", DataPoint.XYZ.CODEC.listOf(1, 2));
+					public static final Channel<DataPoint.XYZ> POSITION = new Channel<>("position", DataPoint.XYZ.CODEC.listOf(1, 2));
 					public static final Channel<DataPoint.XYZ> SCALE = new Channel<>("scale", DataPoint.XYZ.CODEC.listOf(1, 2));
 					public static final Channel<DataPoint.Particle> PARTICLE = new Channel<>("particle", DataPoint.Particle.CODEC.listOf(1, Integer.MAX_VALUE));
 					public static final Channel<DataPoint.Sound> SOUND = new Channel<>("sound", DataPoint.Sound.CODEC.listOf(1, Integer.MAX_VALUE));

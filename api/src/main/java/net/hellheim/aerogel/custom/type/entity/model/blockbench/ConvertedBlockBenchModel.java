@@ -1,4 +1,4 @@
-package net.hellheim.aerogel.custom.type.entity.model;
+package net.hellheim.aerogel.custom.type.entity.model.blockbench;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 
+import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
+import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.matrix.Matrix2d;
@@ -33,6 +35,7 @@ public final class ConvertedBlockBenchModel {
 	private final Pair<ResourceKey, Model> flattened;
 	private final Map<ResourceKey, Model> parts;
 	private final List<ResolvedTexture> textures;
+	private final List<RawAnimation> animations;
 	
 	public ConvertedBlockBenchModel(
 			final ResourceKey key, final BlockBenchModel bbmodel, final ItemTransform display
@@ -64,6 +67,13 @@ public final class ConvertedBlockBenchModel {
 				parts.put(ModelUtil.suffix(key, "/" + groupId), ConvertedBlockBenchModel.convertCubes(cubes, textures::get, display, this.scale)));
 		
 		this.parts = Map.copyOf(parts);
+		
+		final List<RawAnimation> animations = new ArrayList<>();
+		bbmodel.animations().forEach(animation -> {
+			// TODO
+			animation.
+		});
+		this.animations = List.copyOf(animations);
 	}
 	
 	public double scale() {

@@ -49,7 +49,7 @@ public final class SimpleEntityModel implements EntityModel {
 			final Entity entity = config.entity.apply(controller.owner().serverLocation().add(config.translation)).orElseThrow();
 			final var model = new SimpleEntityModel(entity, config.translation, config.rotation);
 			controller.add(model, entity);
-			config.namesForAnimation.forEach(name -> controller.add(model, name));
+			config.names.forEach(name -> controller.add(model, name));
 			return model;
 		}
 		
@@ -59,7 +59,7 @@ public final class SimpleEntityModel implements EntityModel {
 					model.entity.createArchetype(),
 					model.entity.position().sub(controller.owner().position()),
 					model.entity.rotation(),
-					controller.namesForAnimation(model)
+					controller.names(model)
 			);
 		}
 		
@@ -69,13 +69,13 @@ public final class SimpleEntityModel implements EntityModel {
 		}
 	}
 	
-	public record Config(EntityArchetype entity, Vector3d translation, Vector3d rotation, List<String> namesForAnimation) implements  EntityModel.Config {
+	public record Config(EntityArchetype entity, Vector3d translation, Vector3d rotation, List<String> names) implements  EntityModel.Config {
 		
-		public Config(final EntityArchetype entity, final Vector3d translation, final Vector3d rotation, final List<String> namesForAnimation) {
+		public Config(final EntityArchetype entity, final Vector3d translation, final Vector3d rotation, final List<String> names) {
 			this.entity = Objects.requireNonNull(entity, "entity");
 			this.translation = Objects.requireNonNull(translation, "translation");
 			this.rotation = Objects.requireNonNull(rotation, "rotation");
-			this.namesForAnimation = List.copyOf(namesForAnimation);
+			this.names = List.copyOf(names);
 		}
 	}
 }

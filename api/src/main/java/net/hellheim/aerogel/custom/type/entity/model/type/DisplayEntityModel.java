@@ -1,7 +1,10 @@
 package net.hellheim.aerogel.custom.type.entity.model.type;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.Keys;
 import org.spongepowered.api.entity.EntityArchetype;
 import org.spongepowered.api.entity.display.DisplayEntity;
@@ -23,6 +26,10 @@ public final class DisplayEntityModel implements EntityModel {
 		this.offer(this.additionalTransform);
 	}
 	
+	public static Config.Builder builder() {
+		return new Config.Builder();
+	}
+	
 	@Override
 	public void tick(final EntityDisplay.ModelController display) {
 	
@@ -30,8 +37,9 @@ public final class DisplayEntityModel implements EntityModel {
 	
 	@Override
 	public void apply(final Matrix4d transform, final int duration) {
-		this.entity.offer(Keys.MATRIX, this.additionalTransform.mul(transform));
+		this.entity.offer(Keys.MATRIX, transform.mul(this.additionalTransform));
 		this.entity.offer(Keys.INTERPOLATION_DURATION, Ticks.of(duration));
+		//this.entity.offer(Keys.TELEPORT_DURATION, Ticks.of(0));
 	}
 	
 	private void offer(final Matrix4d matrix) {
@@ -45,7 +53,7 @@ public final class DisplayEntityModel implements EntityModel {
 			final var entity = (DisplayEntity) config.entity.apply(controller.owner().serverLocation()).orElseThrow();
 			final var model = new DisplayEntityModel(entity, config.initialTransform);
 			controller.add(model, entity);
-			config.namesForAnimation.forEach(name -> controller.add(model, name));
+			config.names.forEach(name -> controller.add(model, name));
 			return model;
 		}
 		
@@ -54,7 +62,7 @@ public final class DisplayEntityModel implements EntityModel {
 			return new Config(
 					model.entity.createArchetype(),
 					model.additionalTransform,
-					controller.namesForAnimation(model)
+					controller.names(model)
 			);
 		}
 		
@@ -64,7 +72,39 @@ public final class DisplayEntityModel implements EntityModel {
 		}
 	}
 	
-	public record Config(EntityArchetype entity, Matrix4d initialTransform, List<String> namesForAnimation) implements  EntityModel.Config {
-	
+	public record Config(EntityArchetype entity, Matrix4d initialTransform, List<String> names) implements  EntityModel.Config {
+		
+		public Config(final EntityArchetype entity, final Matrix4d initialTransform, final List<String> names) {
+			this.entity = Objects.requireNonNull(entity, "entity");
+			this.initialTransform = Objects.requireNonNull(initialTransform, "initialTransform");
+			this.names = List.copyOf(names);
+		}
+		
+		public static final class Builder implements org.spongepowered.api.util.Builder<Config, Builder> {
+			
+			private @Nullable EntityArchetype entity;
+			private Matrix4d initialTransform;
+			private final List<String> names = new ArrayList<>();
+			
+			public Builder() {
+				this.reset();
+			}
+			
+			@Override
+			public Builder reset() {
+				this.entity = null;
+				this.initialTransform = Matrix4d.IDENTITY;
+				this.names.clear();
+				return this;
+			}
+			
+			@Override
+			public Config build() {
+				if (this.entity == null) {
+					throw new IllegalStateException("entity must be set");
+				}
+				return new Config(this.entity, this.initialTransform, this.names);
+			}
+		}
 	}
 }

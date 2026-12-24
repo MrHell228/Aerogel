@@ -1,5 +1,6 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
 import org.ejml.simple.SimpleMatrix;
 import org.spongepowered.math.GenericMath;
 import org.spongepowered.math.TrigMath;
@@ -17,16 +18,30 @@ public final class ModelMath {
 		return ModelMath.equals(a.cross(b).lengthSquared(), 0);
 	}
 	
+	public static Matrix4d transform(final Vector3d translation, final Quaterniond rotation, final Vector3d scale) {
+		return Matrix4d.createTranslation(translation)
+				.mul(ModelMath.quat2mat(rotation))
+				.mul(Matrix4d.createScaling(scale.toVector4(1)));
+	}
+	
 	public static Matrix4d transform(final Vector3d translation, final Vector3d rotation, final Vector3d scale) {
 		return Matrix4d.createTranslation(translation)
-				.mul(ModelMath.rot2mat(Vector3d.ZERO, rotation))
+				.mul(ModelMath.rot2mat(rotation))
 				.mul(Matrix4d.createScaling(scale.toVector4(1)));
 	}
 	
 	public static Matrix4d rot2mat(final Vector3d origin, final Vector3d rotation) {
 		return Matrix4d.createTranslation(origin)
-				.mul(Matrix4d.createRotation(ModelMath.rot2quat(rotation)))
+				.mul(ModelMath.rot2mat(rotation))
 				.mul(Matrix4d.createTranslation(origin.negate()));
+	}
+	
+	public static Matrix4d rot2mat(final Vector3d rotation) {
+		return ModelMath.quat2mat(ModelMath.rot2quat(rotation));
+	}
+	
+	public static Matrix4d quat2mat(final Quaterniond rotation) {
+		return Matrix4d.createRotation(rotation);
 	}
 	
 	public static Quaterniond rot2quat(final Vector3d rotation) {

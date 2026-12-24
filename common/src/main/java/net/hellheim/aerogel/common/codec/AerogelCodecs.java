@@ -4,7 +4,7 @@ import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationDetailin
 import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationInterpolation;
 import org.spongepowered.api.ResourceKey;
 
-import net.hellheim.aerogel.custom.type.entity.model.BlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
 import net.hellheim.aerogel.resourcepack.item.ConditionalProperty;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
 import net.hellheim.aerogel.resourcepack.item.RangeSelectProperty;

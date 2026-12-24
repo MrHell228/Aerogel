@@ -3,17 +3,19 @@ package net.hellheim.aerogel.custom.type.entity.model.animation;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMaps;
-import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
 
 import org.spongepowered.math.matrix.Matrix4d;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
-public record BakedAnimation(RawAnimation raw, Map<ModelTreeNode, Track> tracks) {
+public record BakedAnimation(RawAnimation raw, Map<String, Track> tracks) {
 	
-	public BakedAnimation(final RawAnimation raw, final Map<ModelTreeNode, Track> tracks) {
+	protected static final Map<CacheKey, BakedAnimation> CACHE = new HashMap<>();
+	
+	public BakedAnimation(final RawAnimation raw, final Map<String, Track> tracks) {
 		this.raw = raw;
 		this.tracks = Map.copyOf(tracks);
 	}
@@ -31,16 +33,9 @@ public record BakedAnimation(RawAnimation raw, Map<ModelTreeNode, Track> tracks)
 		}
 	}
 	
-	public record Frame(Matrix4d self, Matrix4d nearestLeft, Matrix4d nearestRight, boolean skipSelf) {
-		
-		public static final Frame ZERO = Frame.of(Matrix4d.IDENTITY);
-		
-		public static Frame of(final Matrix4d self) {
-			return new Frame(self, self, self, false);
-		}
-		
-		public static Frame of(final Matrix4d self, final Matrix4d left, final Matrix4d right) {
-			return new Frame(self, left, right, true);
-		}
+	public record Frame(Matrix4d self, int nearestLeft, int nearestRight, boolean skippable) {
+	}
+	
+	public record CacheKey(RawAnimation raw, AnimationDetailing detailing, Matrix4d baseTransform) {
 	}
 }

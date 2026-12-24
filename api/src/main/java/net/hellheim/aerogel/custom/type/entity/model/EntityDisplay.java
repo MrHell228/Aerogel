@@ -1,5 +1,6 @@
 package net.hellheim.aerogel.custom.type.entity.model;
 
+import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationDetailing;
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.world.server.ServerWorld;
 
@@ -11,7 +12,6 @@ import java.util.Optional;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
-import net.hellheim.aerogel.custom.type.entity.model.animation.BakedAnimation;
 import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
 import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
@@ -19,9 +19,9 @@ public final class EntityDisplay {
 	
 	private final Entity owner;
 	private final Map<EntityModel.Type<?, ?>, EntityModelInstance<?, ?>> modelByType = new HashMap<>();
-	private final Multimap<String, EntityModel> modelByNameForAnimation = HashMultimap.create();
 	private final Multimap<EntityModel, Entity> entityByModel = HashMultimap.create();
-	private final Map<RawAnimation, AnimationInstance> animations = new HashMap<>();
+	protected final Multimap<String, EntityModel> modelByName = HashMultimap.create();
+	protected final Map<RawAnimation, AnimationInstance> animations = new HashMap<>();
 	
 	public EntityDisplay(final Entity owner) {
 		this.owner = owner;
@@ -44,12 +44,15 @@ public final class EntityDisplay {
 		this.modelByType.put(type, instance);
 		// TODO
 		final ModelController controller = instance.controller;
-		this.modelByNameForAnimation.putAll(controller.modelByNameForAnimation);
+		this.modelByName.putAll(controller.modelByName);
 		this.entityByModel.putAll(controller.entityByModel);
+		
+		// TODO maybe it should be done off-thread
+		this.owner.world().spawnEntities(controller.entityByModel.values());
 	}
 	
 	public void remove(final EntityModel.Type<?, ?> model) {
-	
+		// TODO
 	}
 	
 	public ServerWorld world() {
@@ -60,8 +63,9 @@ public final class EntityDisplay {
 		return Optional.ofNullable(this.animations.get(animation));
 	}
 	
-	public AnimationInstance getOrCreate(final RawAnimation animation) {
-		return this.animations.computeIfAbsent(animation, AnimationInstance::new);
+	public AnimationInstance getOrCreate(final RawAnimation animation, final AnimationDetailing detailing) {
+		return this.animations.computeIfAbsent(animation, _ ->
+				new AnimationInstance(this, animation.bakeCached(detailing)));
 	}
 	
 	public void tick() {
@@ -95,8 +99,8 @@ public final class EntityDisplay {
 	
 	public final class ModelController {
 		
-		private final Multimap<String, EntityModel> modelByNameForAnimation = HashMultimap.create();
-		private final Multimap<EntityModel, String> nameForAnimationByModel = HashMultimap.create();
+		private final Multimap<String, EntityModel> modelByName = HashMultimap.create();
+		private final Multimap<EntityModel, String> nameByModel = HashMultimap.create();
 		private final Multimap<EntityModel, Entity> entityByModel = HashMultimap.create();
 		
 		private ModelController() {
@@ -106,8 +110,12 @@ public final class EntityDisplay {
 			return EntityDisplay.this.owner;
 		}
 		
-		public List<String> namesForAnimation(final EntityModel model) {
-			return List.copyOf(this.nameForAnimationByModel.get(model));
+		public List<String> names(final EntityModel model) {
+			return List.copyOf(this.nameByModel.get(model));
+		}
+		
+		public Iterable<EntityModel> models(final String name) {
+			return this.modelByName.get(name);
 		}
 		
 		public void add(final EntityModel model, final Entity entity) {
@@ -115,52 +123,12 @@ public final class EntityDisplay {
 		}
 		
 		public void add(final EntityModel model, final String nameForAnimation) {
-			this.modelByNameForAnimation.put(nameForAnimation, model);
-			this.nameForAnimationByModel.put(model, nameForAnimation);
+			this.modelByName.put(nameForAnimation, model);
+			this.nameByModel.put(model, nameForAnimation);
 		}
 		
 		// TODO is this needed?
 		public void remove(final Entity entity) {
-		
-		}
-	}
-	
-	public final class AnimationInstance {
-		
-		private final BakedAnimation animation;
-		private double speed;
-		
-		private AnimationInstance(final BakedAnimation animation) {
-			this.animation = animation;
-			this.speed = 1.0D;
-		}
-		
-		public AnimationInstance speed(final double speed) {
-			if (speed <= 0 || speed > this.animation.raw().duration()) {
-				throw new IllegalArgumentException("Speed must be in range (1; duration]");
-			}
-			this.speed = speed;
-			return this;
-		}
-		
-		public void start() {
-		
-		}
-		
-		public void pause() {
-		
-		}
-		
-		public void proceed(final int ticks) {
-		
-		}
-		
-		public void stop() {
-			this.pause();
-			EntityDisplay.this.animations.remove(this.animation);
-		}
-		
-		public void tick() {
 		
 		}
 	}
