@@ -88,6 +88,7 @@ import net.hellheim.aerogel.custom.behavior.util.InteractionResult;
 import net.hellheim.aerogel.custom.behavior.util.SignalBias;
 import net.hellheim.aerogel.custom.behavior.util.SignalOrientation;
 import net.hellheim.aerogel.custom.behavior.util.SwingType;
+import net.hellheim.aerogel.custom.type.ModeledCustomType;
 import net.hellheim.aerogel.custom.type.block.BlockArchetypes;
 import net.hellheim.aerogel.custom.type.block.BlockSoundGroupBuilder;
 import net.hellheim.aerogel.custom.type.block.BlockStateDispatcher;
@@ -324,18 +325,6 @@ public final class RegistryEventListener {
 					model.animations().forEach(step::register));
 		}, bbmodels);
 		
-		event.registry(RegistryTypes.ENTITY_TYPE, (_, step) -> {
-			modeledEntities.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledEntities);
-		
-		event.registry(RegistryTypes.BLOCK_TYPE, (_, step) -> {
-			modeledBlocks.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledBlocks);
-		
-		event.registry(RegistryTypes.ITEM_TYPE, (_, step) -> {
-			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
-		},  modeledItems);
-		
 		event.registry(BlockDefinition.registry(), (_, step) ->
 			BlockStateEventListener.fireEvents(event.game(), event.cause(), this.logger)
 					.entrySet().stream()
@@ -368,6 +357,22 @@ public final class RegistryEventListener {
 		}, modeledItems, bbmodels, RegistryTypes.ITEM_TYPE);
 	}
 	
+	// SpongeVanilla freezes built-in registries before the modeled registries.
+	// Copy entries after plugins register them while the built-ins are still writable.
+	@Listener(order = Order.LAST)
+	public void registerModeledTypes(final RegisterRegistryValueEvent.GameScoped event) {
+		registerTypes(event, ModeledEntity.registry(), RegistryTypes.ENTITY_TYPE);
+		registerTypes(event, ModeledBlock.registry(), RegistryTypes.BLOCK_TYPE);
+		registerTypes(event, ModeledItem.registry(), RegistryTypes.ITEM_TYPE);
+	}
+
+	private static <T, M extends ModeledCustomType<T>> void registerTypes(
+			final RegisterRegistryValueEvent event, final RegistryType<M> models, final RegistryType<T> types
+	) {
+		event.registry(types, (holder, step) -> holder.registry(models).streamEntries()
+				.forEach(entry -> step.register(entry.key(), entry.value().type())));
+	}
+
 	@Listener
 	public void freezeRegistries(final FreezeRegistryEvent.Post.GameScoped event) {
 		EntityEventListener.fireEvents(event.game(), event.cause());
@@ -444,7 +449,11 @@ public final class RegistryEventListener {
 			final FileExtension extension
 	) {
 		codec = ExtraCodecs.catchDecoderException(codec);
-		for (final File namespaceDir : this.assetsToLoad.listFiles()) {
+		final File[] namespaces = this.assetsToLoad.listFiles();
+		if (namespaces == null) {
+			return;
+		}
+		for (final File namespaceDir : namespaces) {
 			final File registryDir = new File(namespaceDir, registry.location().value());
 			if (!registryDir.exists() || !registryDir.isDirectory()) {
 				continue;
