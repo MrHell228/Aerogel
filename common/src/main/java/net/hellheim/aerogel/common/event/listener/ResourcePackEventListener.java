@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
+import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -30,6 +31,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 
 import net.hellheim.aerogel.common.AerogelPlugin;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.ConvertedBlockBenchModel;
 import net.hellheim.aerogel.resourcepack.Model;
 import net.hellheim.aerogel.resourcepack.block.BlockDefinition;
 import net.hellheim.aerogel.resourcepack.equipment.EquipmentAsset;
@@ -102,6 +104,12 @@ public final class ResourcePackEventListener {
 				final String pattern = Pattern.quote(copy.getPath());
 				this.writeFile(out, copy, path -> path.replaceFirst(pattern, "assets"));
 			}
+
+			for (final var model : holder.registry(ConvertedBlockBenchModel.registry()).stream().toList()) {
+				for (final var texture : model.textures()) {
+					this.writeTexture(out, texture);
+				}
+			}
 			
 			for (final Map.Entry<ResourceKey, ItemDefinition> e : items.entrySet()) {
 				this.writeEntry(out, ItemDefinition.CODEC, "ItemDefinition", "items", e.getKey(), e.getValue());
@@ -144,6 +152,30 @@ public final class ResourcePackEventListener {
 				});
 	}
 	
+	private void writeTexture(final ZipOutputStream out, final ConvertedBlockBenchModel.ResolvedTexture texture) throws IOException {
+		final ResourceKey key = texture.key();
+		final String path = key.namespace() + "/textures/" + key.value() + ".png";
+		if (new File(this.assetsToCopy, path).isFile()) {
+			return;
+		}
+		final String prefix = "data:image/png;base64,";
+		final String source = texture.texture().source();
+		if (!source.startsWith(prefix)) {
+			this.logger.warn("No embedded PNG for {}", path);
+			return;
+		}
+		final byte[] png;
+		try {
+			png = Base64.getDecoder().decode(source.substring(prefix.length()));
+		} catch (final IllegalArgumentException e) {
+			this.logger.warn("Invalid embedded PNG for {}", path, e);
+			return;
+		}
+		out.putNextEntry(new ZipEntry("assets/" + path));
+		out.write(png);
+		out.closeEntry();
+	}
+
 	private void writeFile(
 		final ZipOutputStream out, final File file, final UnaryOperator<String> pathToName
 	) throws IOException {
