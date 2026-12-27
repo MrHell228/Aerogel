@@ -21,7 +21,6 @@ public final class EntityDisplayImpl implements EntityDisplay {
 	
 	private final Entity owner;
 	private final Map<EntityModel.Type<?, ?>, EntityModelInstance<?, ?>> modelByType = new HashMap<>();
-	private final Multimap<EntityModel, Entity> entityByModel = HashMultimap.create();
 	protected final Multimap<String, EntityModel> modelByName = HashMultimap.create();
 	protected final Map<RawAnimation, AnimationInstanceImpl> animations = new HashMap<>();
 	
@@ -42,16 +41,24 @@ public final class EntityDisplayImpl implements EntityDisplay {
 		
 		final EntityModelInstance<?, ?> instance = new EntityModelInstance<>(type, config);
 		this.modelByType.put(type, instance);
-		// TODO
-		final ModelControllerImpl controller = instance.controller;
-		this.modelByName.putAll(controller.modelByName);
-		this.entityByModel.putAll(controller.entityByModel);
-		// TODO maybe it should be done off-thread
+		this.modelByName.putAll(instance.controller.modelByName);
+		this.animations.values().forEach(AnimationInstanceImpl::refresh);
 	}
 	
 	@Override
 	public void remove(final EntityModel.Type<?, ?> model) {
-		// TODO
+		final var instance = this.modelByType.remove(model);
+		if (instance != null) {
+			instance.controller.modelByName.forEach(this.modelByName::remove);
+			instance.controller.removeEntities();
+		}
+	}
+
+	public void clear() {
+		this.animations.clear();
+		if (!this.modelByType.isEmpty()) {
+			List.copyOf(this.modelByType.keySet()).forEach(this::remove);
+		}
 	}
 	
 	@Override
@@ -87,7 +94,12 @@ public final class EntityDisplayImpl implements EntityDisplay {
 		private EntityModelInstance(final EntityModel.Type<M, C> type, final C config) {
 			this.type = type;
 			this.controller = new ModelControllerImpl();
-			this.model = this.type.load(this.controller, config);
+			try {
+				this.model = this.type.load(this.controller, config);
+			} catch (final RuntimeException e) {
+				this.controller.removeEntities();
+				throw e;
+			}
 		}
 		
 		private C save() {
@@ -136,7 +148,19 @@ public final class EntityDisplayImpl implements EntityDisplay {
 		
 		@Override
 		public void remove(final Entity entity) {
-			// TODO
+			if (this.entityByModel.values().remove(entity) && !entity.isRemoved()) {
+				entity.remove();
+			}
+		}
+
+		private void removeEntities() {
+			final var entities = List.copyOf(this.entityByModel.values());
+			this.entityByModel.clear();
+			entities.forEach(entity -> {
+				if (!entity.isRemoved()) {
+					entity.remove();
+				}
+			});
 		}
 	}
 }

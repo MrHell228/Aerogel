@@ -5,7 +5,6 @@ import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 import com.mojang.serialization.Codec;
@@ -24,6 +22,13 @@ import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
 import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
 
 public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
+
+	public RawAnimation {
+		if (duration <= 0) {
+			throw new IllegalArgumentException("Animation duration must be positive");
+		}
+		tracks = Map.copyOf(tracks);
+	}
 	
 	public static DefaultedRegistryType<RawAnimation> registry() {
 		return Aerogel.Registries.ANIMATION;
@@ -44,42 +49,36 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	
 	public BakedAnimation bake(final AnimationDetailing detailing, final Matrix4d baseTransform) {
 		final Set<ModelTreeNode> rootNodes = new HashSet<>(this.tracks.keySet());
-		this.tracks.keySet().forEach(node -> RawAnimation.iterate(node, rootNodes::remove));
+		final Set<ModelTreeNode> visited = new HashSet<>();
+		this.tracks.keySet().forEach(node -> removeDescendants(node, rootNodes, visited));
 		
-		final BakedAnimation.Frame baseFrame = new BakedAnimation.Frame(baseTransform, Integer.MIN_VALUE, Integer.MAX_VALUE, true);
+		final BakedAnimation.Frame baseFrame = new BakedAnimation.Frame(baseTransform, 0, this.duration, true);
 		final BakedAnimation.Track baseTrack = BakedAnimation.Track.generate(this.duration, _ -> baseFrame);
 		
 		final Map<String, BakedAnimation.Track> tracks = new HashMap<>();
 		rootNodes.forEach(rootNode ->
-				this.bakeRecursive(detailing, baseTrack, this.resolve(rootNode), tracks));
+				this.bakeRecursive(detailing, baseTrack, rootNode, tracks));
 		return new BakedAnimation(this, tracks);
 	}
 	
-	private TreeNode resolve(final ModelTreeNode node) {
-		final List<TreeNode> children = new ArrayList<>();
-		RawAnimation.iterate(node, child -> children.add(this.resolve(child)));
-		return new TreeNode(node, Optional.ofNullable(this.tracks.get(node)), children);
-	}
-	
-	private static void iterate(final ModelTreeNode node, final Consumer<ModelTreeNode> action) {
-		node.children().forEach(child -> {
-			action.accept(node);
-			RawAnimation.iterate(child, action);
-		});
+	private static void removeDescendants(final ModelTreeNode node, final Set<ModelTreeNode> roots, final Set<ModelTreeNode> visited) {
+		if (visited.add(node)) {
+			for (final ModelTreeNode child : node.children()) {
+				roots.remove(child);
+				removeDescendants(child, roots, visited);
+			}
+		}
 	}
 	
 	private void bakeRecursive(
 			final AnimationDetailing detailing, final BakedAnimation.Track parent,
-			final TreeNode node, final Map<String, BakedAnimation.Track> result
+			final ModelTreeNode node, final Map<String, BakedAnimation.Track> result
 	) {
-		final BakedAnimation.Track track = node.track
-				.map(t -> t.bake(this.duration, detailing, parent))
-				.orElse(parent);
-		result.put(node.node.nameForAnimation(), track);
-		node.children.forEach(child -> this.bakeRecursive(detailing, track, child, result));
-	}
-	
-	private record TreeNode(ModelTreeNode node, Optional<Track> track, List<TreeNode> children) {
+		final Track local = this.tracks.get(node);
+		final BakedAnimation.Track track = local == null
+				? parent : local.bake(this.duration, detailing, parent, node.animationPivot());
+		result.put(node.nameForAnimation(), track);
+		node.children().forEach(child -> this.bakeRecursive(detailing, track, child, result));
 	}
 	
 	public record Track(
@@ -90,30 +89,31 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 		public BakedAnimation.Track bake(
 				final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent
 		) {
+			return this.bake(duration, detailing, parent, Vector3d.ZERO);
+		}
+
+		private BakedAnimation.Track bake(
+				final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent, final Vector3d pivot
+		) {
+			final Matrix4d fromPivot = Matrix4d.createTranslation(pivot.negate());
 			return BakedAnimation.Track.generate(duration, tick -> {
 				final BakedAnimation.Frame parentFrame = parent.frames().get(tick);
 				
 				final PreparedFrame preparedTranslation = this.translation.prepare(tick, duration);
 				final PreparedFrame preparedRotation = this.rotation.prepare(tick, duration);
-				final PreparedFrame preparedScale = this.scale.prepare(tick, duration);
+				final PreparedFrame preparedScale = this.scale.prepare(tick, duration, Vector3d.ONE);
 				
 				final Vector3d translation = preparedTranslation.evaluate(detailing::evaluate, Function.identity());
 				final Quaterniond rotation = preparedRotation.evaluate(detailing::evaluate, ModelMath::rot2quat);
 				final Vector3d scale = preparedScale.evaluate(detailing::evaluate, Function.identity());
-				final Matrix4d selfTransform = ModelMath.transform(translation, rotation, scale);
+				final Matrix4d selfTransform = ModelMath.transform(translation.add(pivot), rotation, scale).mul(fromPivot);
 				final Matrix4d totalTransform = parentFrame.self().mul(selfTransform);
 				
-				final int nearestLeft = this.calculate(Math::max, duration,
-						parentFrame.nearestLeft(),
-						preparedTranslation.left(),
-						preparedRotation.left(),
-						preparedScale.left());
+				final int nearestLeft = Math.max(Math.max(parentFrame.nearestLeft(), preparedTranslation.left()),
+						Math.max(preparedRotation.left(), preparedScale.left()));
 				
-				final int nearestRight = this.calculate(Math::min, duration,
-						parentFrame.nearestRight(),
-						preparedTranslation.right(),
-						preparedRotation.right(),
-						preparedScale.right());
+				final int nearestRight = Math.min(Math.min(parentFrame.nearestRight(), preparedTranslation.right()),
+						Math.min(preparedRotation.right(), preparedScale.right()));
 				
 				final boolean skippable = parentFrame.skippable()
 						&& preparedTranslation.isSkippable(detailing)
@@ -122,27 +122,6 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 				
 				return new BakedAnimation.Frame(totalTransform, nearestLeft, nearestRight, skippable);
 			});
-		}
-		
-		private int calculate(final Operation operation, final int duration, final int... values) {
-			int result = values[0];
-			for (int i = 1; i < values.length; ++i) {
-				result = operation.apply(result, values[i]);
-			}
-			
-			if (result == Integer.MIN_VALUE) {
-				return 0;
-			} else if (result == Integer.MAX_VALUE) {
-				return duration;
-			} else {
-				return result;
-			}
-		}
-		
-		@FunctionalInterface
-		private interface Operation {
-			
-			int apply(int a, int b);
 		}
 	}
 	
@@ -155,13 +134,23 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 		}
 		
 		public PreparedFrame prepare(final int tick, final int maxTick) {
+			return this.prepare(tick, maxTick, Vector3d.ZERO);
+		}
+
+		private PreparedFrame prepare(final int tick, final int maxTick, final Vector3d fallback) {
+			if (this.keyframes.size() <= 1) {
+				final Vector3d value = this.keyframes.isEmpty() ? fallback : this.keyframes.getFirst().post();
+				final Keyframe constant = new Keyframe(0, AnimationInterpolation.Step.INSTANCE, value, value);
+				return new PreparedFrame(constant, constant, 0, maxTick);
+			}
 			final Keyframe a;
 			final Keyframe b;
-			final double t;
-			if (tick < this.first() || tick > this.last()) {
-				a = this.keyframes.getLast();
+			if (tick < this.first()) {
+				a = this.keyframes.getLast().at(this.last() - maxTick);
 				b = this.keyframes.getFirst();
-				t = (double) ((tick < this.first() ? maxTick : 0) + tick - this.last()) / (maxTick - this.last() + this.first());
+			} else if (tick >= this.last()) {
+				a = this.keyframes.getLast();
+				b = this.keyframes.getFirst().at(this.first() + maxTick);
 			} else {
 				int left = 0;
 				int right = this.keyframes.size() - 1;
@@ -176,9 +165,8 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 				
 				a = this.keyframes.get(left - 1);
 				b = this.keyframes.get(left);
-				t = (double) (tick - a.tick()) / (b.tick() - a.tick());
 			}
-			
+			final double t = tick == a.tick() ? 0 : (double) (tick - a.tick()) / (b.tick() - a.tick());
 			return new PreparedFrame(a, b, t, maxTick);
 		}
 		
@@ -198,7 +186,10 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	 * @param post The value to apply interpolation with the next keyframe's pre
 	 */
 	public record Keyframe(int tick, AnimationInterpolation interpolation, Vector3d pre, Vector3d post) {
-	
+
+		private Keyframe at(final int tick) {
+			return new Keyframe(tick, this.interpolation, this.pre, this.post);
+		}
 	}
 	
 	public record PreparedFrame(Keyframe a, Keyframe b, double t, int duration) {
@@ -213,19 +204,32 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 		}
 		
 		public boolean isSkippable(final AnimationDetailing detailing) {
-			return !this.isEndpoint() && this.isStepOrLinear(detailing);
+			if (this.a == this.b) {
+				return true;
+			}
+			// Client interpolation cannot reproduce jumps or split keyframes.
+			if (this.isEndpoint() || !this.b.pre.equals(this.b.post)) {
+				return false;
+			}
+			return switch (detailing.kind(this.a.interpolation, this.a.post, this.b.pre)) {
+				case STEP -> this.a.post.equals(this.b.pre);
+				case LINEAR -> true;
+				case OTHER -> false;
+			};
 		}
 		
 		public int left() {
-			return this.a.tick > this.b.tick ? this.a.tick - this.duration : this.a.tick;
+			return this.a.tick;
 		}
 		
 		public int right() {
-			return this.a.tick > this.b.tick ? this.b.tick + this.duration : this.b.tick;
+			return this.a == this.b ? this.duration : this.b.tick;
 		}
 		
 		public <T> T evaluate(final Interpolator<T> interpolator, final Function<Vector3d, T> vectorMapper) {
-			if (this.t == 1.0D) {
+			if (this.t == 0.0D) {
+				return vectorMapper.apply(this.a.post);
+			} else if (this.t == 1.0D) {
 				return vectorMapper.apply(this.b.post);
 			}
 			

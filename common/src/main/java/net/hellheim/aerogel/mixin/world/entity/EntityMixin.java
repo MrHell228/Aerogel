@@ -3,6 +3,9 @@ package net.hellheim.aerogel.mixin.world.entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.hellheim.aerogel.bridge.EntityBridge;
 import net.hellheim.aerogel.common.entity.EntityDisplayImpl;
@@ -31,6 +34,11 @@ public abstract class EntityMixin implements EntityBridge, BehaviorHolder.Defaul
     @Override
     public EntityDisplayImpl display() {
         return this.aerogel$display;
+    }
+
+    @Inject(method = "setRemoved", at = @At("RETURN"))
+    private void aerogel$removeDisplay(final Entity.RemovalReason reason, final CallbackInfo callback) {
+        this.aerogel$display.clear();
     }
 
     @Override

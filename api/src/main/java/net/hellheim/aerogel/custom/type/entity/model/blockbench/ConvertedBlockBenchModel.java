@@ -1,6 +1,7 @@
 package net.hellheim.aerogel.custom.type.entity.model.blockbench;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +63,7 @@ public final class ConvertedBlockBenchModel {
 	public ConvertedBlockBenchModel(
 			final ResourceKey key, final BlockBenchModel bbmodel
 	) {
-		this(key, bbmodel, Optional.of(new ModelTemplate(Optional.of(ResourceKey.minecraft("item/generated")), Optional.empty(), List.of())), Optional.empty());
+		this(key, bbmodel, Optional.empty(), Optional.empty());
 	}
 	
 	public ConvertedBlockBenchModel(
@@ -92,10 +93,10 @@ public final class ConvertedBlockBenchModel {
 		this.flat = Pair.of(ModelUtil.suffix(this.key, "/flat"), ConvertedBlockBenchModel.convertCubes(allCubes, textures::get, parent, display, this.scale));
 		
 		final double inverseScale = 1.0D / this.scale;
-		final Matrix4d baseEntityTransform = ModelMath.transform(
-				Vector3d.ZERO,
-				Vector3d.ZERO,
-				new Vector3d(inverseScale, inverseScale, inverseScale));
+		// Undo item display centering and its half turn before applying bone transforms.
+		final Matrix4d baseEntityTransform = Matrix4d.createScaling(inverseScale, inverseScale, inverseScale, 1)
+				.mul(Matrix4d.createTranslation(0.5, 0.5, 0.5))
+				.mul(ModelMath.rot2mat(new Vector3d(0, 180, 0)));
 		
 		final Map<ResourceKey, Model> parts = new HashMap<>();
 		final var configuredModelBuilder = CompositeEntityModel.builder();
@@ -107,12 +108,15 @@ public final class ConvertedBlockBenchModel {
 							.name(groupId)
 							.entity(loc -> {
 								final var entity = loc.createEntity(EntityTypes.ITEM_DISPLAY.get());
+								entity.offer(Keys.TRANSIENT, true);
 								entity.offer(Keys.ITEM_STACK_SNAPSHOT, ItemStack.builder()
 												.itemType(ItemTypes.PAPER)
 												.add(Keys.MODEL, modelKey)
 												.build()
 												.asImmutable());
-								loc.world().spawnEntity(entity);
+								if (!loc.world().spawnEntity(entity)) {
+									throw new IllegalStateException("Could not spawn model part " + modelKey);
+								}
 								return entity;
 							})
 							.build()));
@@ -122,26 +126,33 @@ public final class ConvertedBlockBenchModel {
 		this.configuredModel = EntityModels.COMPOSITE.get().configure(configuredModelBuilder.build());
 		
 		final Map<ResourceKey, RawAnimation> animations = new HashMap<>();
-		bbmodel.animations().forEach(animation -> {
-			if (animation.snapping() != Ticks.TICKS_PER_SECOND) {
-				return;
-			}
-			
-			final int duration = (int) Math.round(animation.length() * Ticks.TICKS_PER_SECOND);
-			final Map<ModelTreeNode, RawAnimation.Track> tracks = new HashMap<>();
-			animation.animators().forEach((uuid, animator) -> {
-				final var group = bbmodel.groups().get(uuid);
-				tracks.put(group, new RawAnimation.Track(
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.POSITION),
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.ROTATION),
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.SCALE),
-						animator.globalRotation(),
-						Optional.of(animator.quaternionInterpolation() ? AnimationDetailing.smooth() : AnimationDetailing.regular())
-				));
-			});
-			animations.put(ModelUtil.suffix(key, "/" + animation.name()), new RawAnimation(duration, tracks));
-		});
+		bbmodel.animations().forEach(animation ->
+				animations.put(ModelUtil.suffix(key, "/" + animation.name()), convertAnimation(bbmodel, animation)));
 		this.animations = Map.copyOf(animations);
+	}
+
+	static RawAnimation convertAnimation(final BlockBenchModel bbmodel, final BlockBenchModel.Animation animation) {
+		// Snapping controls the editor grid. Both the length and key times are in seconds.
+		int duration = Math.max(1, (int) Math.round(animation.length() * Ticks.TICKS_PER_SECOND));
+		final Map<ModelTreeNode, RawAnimation.Track> tracks = new HashMap<>();
+		for (final var entry : animation.animators().entrySet()) {
+			final var group = bbmodel.groups().get(entry.getKey());
+			final var animator = entry.getValue();
+			if (group == null || animator.keyframes().isEmpty()) {
+				continue;
+			}
+			for (final var frame : animator.keyframes()) {
+				duration = Math.max(duration, (int) Math.round(frame.time() * Ticks.TICKS_PER_SECOND));
+			}
+			tracks.put(group, new RawAnimation.Track(
+					extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.POSITION),
+					extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.ROTATION),
+					extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.SCALE),
+					animator.globalRotation(),
+					Optional.of(animator.quaternionInterpolation() ? AnimationDetailing.smooth() : AnimationDetailing.regular())
+			));
+		}
+		return new RawAnimation(duration, tracks);
 	}
 	
 	public static DefaultedRegistryType<ConvertedBlockBenchModel> registry() {
@@ -188,13 +199,15 @@ public final class ConvertedBlockBenchModel {
 			final BlockBenchModel.Animation.Animator animator,
 			final BlockBenchModel.Animation.Animator.Keyframe.Channel<BlockBenchModel.Animation.Animator.Keyframe.DataPoint.XYZ> channel
 	) {
+		final double factor = channel == BlockBenchModel.Animation.Animator.Keyframe.Channel.POSITION ? 1.0 / 16 : 1;
 		return new RawAnimation.TrackChannel(animator.keyframes().stream()
 				.filter(keyframe -> keyframe.channel() == channel)
+				.sorted(Comparator.comparingDouble(BlockBenchModel.Animation.Animator.Keyframe::time))
 				.map(keyframe -> new RawAnimation.Keyframe(
 						(int) Math.round(keyframe.time() * Ticks.TICKS_PER_SECOND),
 						convertInterpolation(keyframe.interpolation()),
-						dataPointToVec(keyframe.dataPoints().getFirst()),
-						dataPointToVec(keyframe.dataPoints().getLast())
+						dataPointToVec(keyframe.dataPoints().getFirst()).mul(factor),
+						dataPointToVec(keyframe.dataPoints().getLast()).mul(factor)
 				))
 				.toList());
 	}
@@ -275,14 +288,14 @@ public final class ConvertedBlockBenchModel {
 	) {
 		final double inflate = cube.inflate();
 		
-		final Matrix4d selfTransform = ModelMath.rot2mat(cube.rotation().origin().mul(scale), cube.rotation().rotation());
+		final Matrix4d selfTransform = ModelMath.rot2mat(cube.rotation().origin(), cube.rotation().rotation());
 		final Matrix4d finalTransform = additionalTransform.mul(selfTransform);
 		final BlockBenchModel.Rotation finalRotation = ModelMath.mat2rot(finalTransform);
 		
 		final ModelPart.Builder builder = ModelPart.builder()
 				.from(cube.from().sub(inflate, inflate, inflate).mul(scale))
 				.to(cube.to().add(inflate, inflate, inflate).mul(scale))
-				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), false));
+				.rotation(ModelPartRotation.of(finalRotation.origin().mul(scale), finalRotation.rotation(), false));
 		
 		cube.faces().forEach((dir, face) -> {
 			final ResolvedTexture texture = textureMapper.apply(face.texture());

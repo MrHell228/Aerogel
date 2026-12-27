@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.Keys;
@@ -15,7 +14,6 @@ import org.spongepowered.api.util.Ticks;
 import org.spongepowered.api.world.server.ServerLocation;
 import org.spongepowered.math.matrix.Matrix4d;
 
-import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 
 import net.hellheim.aerogel.custom.type.entity.model.EntityDisplay;
@@ -33,6 +31,7 @@ public final class DisplayEntityModel implements EntityModel {
 		this.entity = entity;
 		this.additionalTransform = additionalTransform;
 		this.forced = false;
+		this.entity.offer(Keys.TELEPORT_DURATION, Ticks.single());
 		
 		this.offer(Matrix4d.IDENTITY, 0);
 	}
@@ -43,6 +42,15 @@ public final class DisplayEntityModel implements EntityModel {
 	
 	@Override
 	public void tick(final EntityDisplay.ModelController display) {
+		final Entity owner = display.owner();
+		final var position = owner.position();
+		if (!this.entity.position().equals(position)) {
+			this.entity.setPosition(position);
+		}
+		final var rotation = owner.rotation();
+		if (!this.entity.rotation().equals(rotation)) {
+			this.entity.setRotation(rotation);
+		}
 		if (this.forced) {
 			this.forced = false;
 			if (this.pendingMatrix != null) {
@@ -69,7 +77,9 @@ public final class DisplayEntityModel implements EntityModel {
 	private void offer(final Matrix4d matrix, final int duration) {
 		this.entity.offer(Keys.MATRIX, matrix.mul(this.additionalTransform));
 		this.entity.offer(Keys.INTERPOLATION_DURATION, Ticks.of(duration));
-		//this.entity.offer(Keys.TELEPORT_DURATION, Ticks.of(0));
+		if (duration > 0) {
+			this.entity.offer(Keys.INTERPOLATION_DELAY, Ticks.zero());
+		}
 	}
 	
 	public record Type() implements EntityModel.Type<DisplayEntityModel, Config> {
