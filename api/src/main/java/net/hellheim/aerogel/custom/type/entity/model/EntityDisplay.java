@@ -4,132 +4,46 @@ import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationDetailin
 import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.world.server.ServerWorld;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-
+import net.hellheim.aerogel.custom.type.entity.model.animation.AnimationInstance;
 import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
 import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
-public final class EntityDisplay {
+public interface EntityDisplay {
 	
-	private final Entity owner;
-	private final Map<EntityModel.Type<?, ?>, EntityModelInstance<?, ?>> modelByType = new HashMap<>();
-	private final Multimap<EntityModel, Entity> entityByModel = HashMultimap.create();
-	protected final Multimap<String, EntityModel> modelByName = HashMultimap.create();
-	protected final Map<RawAnimation, AnimationInstance> animations = new HashMap<>();
+	Entity owner();
 	
-	public EntityDisplay(final Entity owner) {
-		this.owner = owner;
-	}
-	
-	public Entity owner() {
-		return this.owner;
-	}
-	
-	public <C extends EntityModel.Config> void add(final EntityModel.Configured<C> model) {
+	default <C extends EntityModel.Config> void add(final EntityModel.Configured<C> model) {
 		this.add(model.type(), model.config());
 	}
 	
-	public <C extends EntityModel.Config> void add(final EntityModel.Type<?, C> type, final C config) {
-		if (this.modelByType.containsKey(type)) {
-			this.remove(type);
-		}
-		
-		final EntityModelInstance<?, ?> instance = new EntityModelInstance<>(type, config);
-		this.modelByType.put(type, instance);
-		// TODO
-		final ModelController controller = instance.controller;
-		this.modelByName.putAll(controller.modelByName);
-		this.entityByModel.putAll(controller.entityByModel);
-		
-		// TODO maybe it should be done off-thread
-		this.owner.world().spawnEntities(controller.entityByModel.values());
+	<C extends EntityModel.Config> void add(EntityModel.Type<?, C> type, C config);
+	
+	void remove(EntityModel.Type<?, ?> model);
+	
+	default ServerWorld world() {
+		return (ServerWorld) this.owner().world();
 	}
 	
-	public void remove(final EntityModel.Type<?, ?> model) {
-		// TODO
-	}
+	Optional<AnimationInstance> get(RawAnimation animation);
 	
-	public ServerWorld world() {
-		return (ServerWorld) this.owner.world();
-	}
+	AnimationInstance getOrCreate(RawAnimation animation, AnimationDetailing detailing);
 	
-	public Optional<AnimationInstance> get(final RawAnimation animation) {
-		return Optional.ofNullable(this.animations.get(animation));
-	}
-	
-	public AnimationInstance getOrCreate(final RawAnimation animation, final AnimationDetailing detailing) {
-		return this.animations.computeIfAbsent(animation, _ ->
-				new AnimationInstance(this, animation.bakeCached(detailing)));
-	}
-	
-	public void tick() {
-		this.animations.forEach((_, animation) -> animation.tick());
-	}
-	
-	public final class EntityModelInstance<M extends EntityModel, C extends EntityModel.Config> {
+	interface ModelController {
 		
-		private final EntityModel.Type<M, C> type;
-		private final ModelController controller;
-		private final M model;
+		Entity owner();
 		
-		private EntityModelInstance(final EntityModel.Type<M, C> type, final C config) {
-			this.type = type;
-			this.controller = new ModelController();
-			this.model = this.type.load(this.controller, config);
-		}
+		List<String> names(EntityModel model);
 		
-		private C save() {
-			return this.type.save(this.controller, this.model);
-		}
+		Iterable<EntityModel> models(String name);
 		
-		private void tick() {
-			this.model.tick(this.controller);
-		}
+		void add(EntityModel model, Entity entity);
 		
-		public Entity owner() {
-			return EntityDisplay.this.owner;
-		}
-	}
-	
-	public final class ModelController {
-		
-		private final Multimap<String, EntityModel> modelByName = HashMultimap.create();
-		private final Multimap<EntityModel, String> nameByModel = HashMultimap.create();
-		private final Multimap<EntityModel, Entity> entityByModel = HashMultimap.create();
-		
-		private ModelController() {
-		}
-		
-		public Entity owner() {
-			return EntityDisplay.this.owner;
-		}
-		
-		public List<String> names(final EntityModel model) {
-			return List.copyOf(this.nameByModel.get(model));
-		}
-		
-		public Iterable<EntityModel> models(final String name) {
-			return this.modelByName.get(name);
-		}
-		
-		public void add(final EntityModel model, final Entity entity) {
-			this.entityByModel.put(model, entity);
-		}
-		
-		public void add(final EntityModel model, final String nameForAnimation) {
-			this.modelByName.put(nameForAnimation, model);
-			this.nameByModel.put(model, nameForAnimation);
-		}
+		void add(EntityModel model, String nameForAnimation);
 		
 		// TODO is this needed?
-		public void remove(final Entity entity) {
-		
-		}
+		void remove(Entity entity);
 	}
 }

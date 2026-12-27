@@ -11,13 +11,11 @@ import org.spongepowered.api.util.annotation.CatalogedBy;
 @CatalogedBy(ModelTemplates.class)
 public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 	
-	private static ModelTemplate validate(final ModelTemplate template, final int size) {
+	private static void validate(final ModelTemplate template, final int size) {
 		final int slots = Objects.requireNonNull(template, "template").slots().size();
 		if (slots != size) {
 			throw new IllegalArgumentException("Template must have " + size + " slots, " + slots + " provided.");
 		}
-		
-		return template;
 	}
 	
 	static ModelTemplateProvider.T1 t1(final ModelTemplate template) {
@@ -69,7 +67,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		return this.get().slots();
 	}
 	
-	public interface T1 extends ModelTemplateProvider {
+	interface T1 extends ModelTemplateProvider {
 		
 		default TextureSlot slot() {
 			return this.slots().get(0);
@@ -130,7 +128,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T2 extends ModelTemplateProvider {
+	interface T2 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);
@@ -207,7 +205,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T3 extends ModelTemplateProvider {
+	interface T3 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);
@@ -300,7 +298,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T4 extends ModelTemplateProvider {
+	interface T4 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);
@@ -409,7 +407,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T5 extends ModelTemplateProvider {
+	interface T5 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);
@@ -534,7 +532,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T6 extends ModelTemplateProvider {
+	interface T6 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);
@@ -675,7 +673,7 @@ public interface ModelTemplateProvider extends Supplier<ModelTemplate> {
 		}
 	}
 	
-	public interface T7 extends ModelTemplateProvider {
+	interface T7 extends ModelTemplateProvider {
 		
 		default TextureSlot slot1() {
 			return this.slots().get(0);

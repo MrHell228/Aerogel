@@ -17,6 +17,10 @@ public final class CompositeEntityModel implements EntityModel {
 	private CompositeEntityModel() {
 	}
 	
+	public static Config.Builder builder() {
+		return new Config.Builder();
+	}
+	
 	@Override
 	public void tick(final EntityDisplay.ModelController controller) {
 		this.entries.forEach(pair -> pair.getSecond().tick(controller));
@@ -64,6 +68,35 @@ public final class CompositeEntityModel implements EntityModel {
 		
 		public Config(final List<EntityModel.Configured<?>> entries) {
 			this.entries = List.copyOf(entries);
+		}
+		
+		public static final class Builder implements org.spongepowered.api.util.Builder<Config, Builder> {
+			
+			private final List<EntityModel.Configured<?>> entries = new ArrayList<>();
+			
+			public Builder() {
+				this.reset();
+			}
+			
+			public <C extends EntityModel.Config> Builder add(final EntityModel.Type<?, C> type, final C config) {
+				return this.add(type.configure(config));
+			}
+			
+			public Builder add(final EntityModel.Configured<?> entry) {
+				this.entries.add(entry);
+				return this;
+			}
+			
+			@Override
+			public Builder reset() {
+				this.entries.clear();
+				return this;
+			}
+			
+			@Override
+			public Config build() {
+				return new Config(this.entries);
+			}
 		}
 	}
 }

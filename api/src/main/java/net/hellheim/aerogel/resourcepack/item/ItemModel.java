@@ -43,7 +43,7 @@ public interface ItemModel extends ItemDefinitionLike, MapCodecProxy<ItemModel> 
 		return new Composite(List.of(models));
 	}
 	
-	static Composite composote(final Collection<? extends ItemModel> models) {
+	static Composite composite(final Collection<? extends ItemModel> models) {
 		return new Composite(List.copyOf(models));
 	}
 	

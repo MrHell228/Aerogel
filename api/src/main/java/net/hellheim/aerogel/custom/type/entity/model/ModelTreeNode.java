@@ -5,7 +5,9 @@ import org.spongepowered.api.util.Nameable;
 
 import java.util.List;
 
-public interface ModelTreeNode extends Nameable, Identifiable {
+public interface ModelTreeNode extends Identifiable {
+	
+	String nameForAnimation();
 	
 	List<? extends ModelTreeNode> children();
 	

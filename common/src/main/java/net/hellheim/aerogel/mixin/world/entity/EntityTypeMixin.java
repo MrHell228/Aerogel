@@ -14,14 +14,12 @@ import net.hellheim.aerogel.common.util.EntityTypeUtil;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolder;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderProxy;
-import net.hellheim.aerogel.custom.type.entity.EntityTypeExtension;
 import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
 @Mixin(net.minecraft.world.entity.EntityType.class)
 public abstract class EntityTypeMixin implements
         EntityTypeBridge,
         FakeableNetworkValueBridge,
-        EntityTypeExtension,
         BehaviorCallbackHolderProxy<Entity> {
 
     @Unique private EntityTypeUtil.@Nullable AdditionalData aerogel$data;

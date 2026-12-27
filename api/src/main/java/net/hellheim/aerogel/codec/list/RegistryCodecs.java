@@ -1,6 +1,5 @@
 package net.hellheim.aerogel.codec.list;
 
-import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.advancement.Advancement;
 import org.spongepowered.api.advancement.AdvancementType;
@@ -173,6 +172,9 @@ import com.mojang.serialization.MapCodec;
 
 import net.hellheim.aerogel.Aerogel;
 import net.hellheim.aerogel.custom.type.block.BlockTypeArchetype;
+import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.ConvertedBlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 import net.hellheim.aerogel.custom.type.item.CustomItemAction;
 import net.hellheim.aerogel.custom.type.item.ItemTypeArchetype;
 import net.hellheim.aerogel.custom.type.item.LoreProcessor;
@@ -199,7 +201,11 @@ public final class RegistryCodecs {
 	
 	public static final Codec<Model> MODEL = RegistryCodecs.register(Model.class, Model.registry());
 	
-	public static final Codec<BlockBenchModel> BLOCKBENCH_MODEL = RegistryCodecs.register(BlockBenchModel.class, BlockBenchModel.registry());
+	public static final Codec<ConvertedBlockBenchModel> BLOCKBENCH_MODEL = RegistryCodecs.register(ConvertedBlockBenchModel.class, ConvertedBlockBenchModel.registry());
+	
+	public static final Codec<RawAnimation> ANIMATION = RegistryCodecs.register(RawAnimation.class, RawAnimation.registry());
+	
+	public static final Codec<EntityModel.Type<?, ?>> ENTITY_MODEL = RegistryCodecs.register(EntityModel.Type.class, EntityModel.registry());
 	
 	public static final Codec<EquipmentAsset> EQUIPMENT_ASSET = RegistryCodecs.register(EquipmentAsset.class, EquipmentAsset.registry());
 	

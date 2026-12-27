@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import net.hellheim.aerogel.bridge.EntityBridge;
 import net.hellheim.aerogel.bridge.FakeableNetworkValueBridge;
 import net.hellheim.aerogel.common.AerogelPlugin;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
-
+    
     @WrapOperation(
             method = "levelEvent",
             at = @At(
@@ -65,5 +66,23 @@ public abstract class ServerLevelMixin {
         } else {
             original.call(instance, except, x, y, z, distance, dimension, packet);
         }
+    }
+    
+    @WrapOperation(
+            method = {"tickNonPassenger", "tickPassenger"},
+            at = {
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/entity/Entity;tick()V"
+                    ),
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/entity/Entity;rideTick()V"
+                    )
+            }
+    )
+    private void aerogel$tickDisplay(final Entity instance, final Operation<Void> original) {
+        original.call(instance);
+        ((EntityBridge) instance).display().tick();
     }
 }

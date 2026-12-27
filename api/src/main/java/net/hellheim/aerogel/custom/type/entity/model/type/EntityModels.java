@@ -11,6 +11,8 @@ public final class EntityModels {
 	
 	public static DefaultedRegistryReference<CompositeEntityModel.Type> COMPOSITE = EntityModels.key("composite");
 	
+	public static DefaultedRegistryReference<DisplayEntityModel.Type> DISPLAY = EntityModels.key("display");
+	
 	public static DefaultedRegistryReference<SimpleEntityModel.Type> SIMPLE = EntityModels.key("simple");
 	
 	private EntityModels() {

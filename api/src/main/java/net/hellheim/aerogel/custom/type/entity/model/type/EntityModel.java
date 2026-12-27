@@ -1,9 +1,7 @@
 package net.hellheim.aerogel.custom.type.entity.model.type;
 
 import java.util.Optional;
-import java.util.stream.Stream;
 
-import org.spongepowered.api.entity.Entity;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.math.matrix.Matrix4d;
 
@@ -37,6 +35,10 @@ public interface EntityModel {
 		C save(EntityDisplay.ModelController controller, M model);
 		
 		Codec<C> configCodec();
+		
+		default Configured<C> configure(final C config) {
+			return new Configured<>(this, config);
+		}
 	}
 	
 	/**

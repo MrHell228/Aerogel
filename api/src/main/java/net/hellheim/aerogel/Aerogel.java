@@ -1,6 +1,5 @@
 package net.hellheim.aerogel;
 
-import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.block.BlockSoundGroup;
@@ -20,6 +19,9 @@ import net.hellheim.aerogel.custom.type.block.BlockTypeArchetype;
 import net.hellheim.aerogel.custom.type.block.ModeledBlock;
 import net.hellheim.aerogel.custom.type.entity.EntityTypeArchetype;
 import net.hellheim.aerogel.custom.type.entity.ModeledEntity;
+import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
+import net.hellheim.aerogel.custom.type.entity.model.blockbench.ConvertedBlockBenchModel;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 import net.hellheim.aerogel.custom.type.item.CustomItemAction;
 import net.hellheim.aerogel.custom.type.item.ItemTypeArchetype;
 import net.hellheim.aerogel.custom.type.item.LoreProcessor;
@@ -74,7 +76,11 @@ public final class Aerogel {
 		/**
 		 * Models from this registry can be referenced to from modeled item/block/entity.
 		 */
-		public static final DefaultedRegistryType<BlockBenchModel> BLOCKBENCH_MODEL = Registries.key("bbmodels");
+		public static final DefaultedRegistryType<ConvertedBlockBenchModel> BLOCKBENCH_MODEL = Registries.key("bbmodels");
+		
+		public static final DefaultedRegistryType<RawAnimation> ANIMATION = Registries.key("animations");
+		
+		public static final DefaultedRegistryType<EntityModel.Type<?, ?>> ENTITY_MODEL = Registries.key("entity_model");
 		
 		/**
 		 * Assets from this registry will be included in built ResourcePack.

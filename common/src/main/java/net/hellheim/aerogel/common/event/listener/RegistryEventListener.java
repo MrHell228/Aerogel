@@ -5,14 +5,19 @@ import java.io.FileReader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import net.hellheim.aerogel.custom.type.entity.model.animation.RawAnimation;
 import net.hellheim.aerogel.custom.type.entity.model.blockbench.ConvertedBlockBenchModel;
 import net.hellheim.aerogel.custom.type.entity.model.blockbench.BlockBenchModel;
-import net.hellheim.aerogel.resourcepack.ItemTransform;
+import net.hellheim.aerogel.custom.type.entity.model.type.CompositeEntityModel;
+import net.hellheim.aerogel.custom.type.entity.model.type.DisplayEntityModel;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
+import net.hellheim.aerogel.custom.type.entity.model.type.EntityModels;
+import net.hellheim.aerogel.custom.type.entity.model.type.SimpleEntityModel;
 import net.hellheim.aerogel.resourcepack.item.ItemModel;
-import net.hellheim.aerogel.util.ModelUtil;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.api.ResourceKey;
@@ -211,7 +216,14 @@ public final class RegistryEventListener {
 		
 		// ResourcePack-based registries
 		
-		event.register(BlockBenchModel.registry().location(), true);
+		event.register(EntityModel.registry().location(), true, () -> Map.of(
+				EntityModels.COMPOSITE.location(), new CompositeEntityModel.Type(),
+				EntityModels.DISPLAY.location(), new DisplayEntityModel.Type(),
+				EntityModels.SIMPLE.location(), new SimpleEntityModel.Type()
+				));
+		event.register(ConvertedBlockBenchModel.registry().location(), true);
+		event.register(RawAnimation.registry().location(), true);
+		
 		event.register(ModeledEntity.registry().location(), true);
 		event.register(ModeledBlock.registry().location(), true);
 		event.register(ModeledItem.registry().location(), true);
@@ -246,6 +258,8 @@ public final class RegistryEventListener {
 		event.register(ItemTypeArchetype.registry().location(), true, $ -> {
 			final Map<ResourceKey, ItemTypeArchetype> map = new HashMap<>();
 			map.put(ItemArchetypes.BLOCK.location(), ItemTypeUtil.Archetypes.BLOCK);
+			map.put(ItemArchetypes.BOW.location(), ItemTypeUtil.Archetypes.BOW);
+			map.put(ItemArchetypes.CROWWBOW.location(), ItemTypeUtil.Archetypes.CROSSBOW);
 			map.put(ItemArchetypes.DEFAULT.location(), ItemTypeUtil.Archetypes.DEFAULT);
 			map.put(ItemArchetypes.FISHING_ROD.location(), ItemTypeUtil.Archetypes.FISHING_ROD);
 			map.put(ItemArchetypes.SCAFFOLDING.location(), ItemTypeUtil.Archetypes.SCAFFOLDING);
@@ -269,14 +283,15 @@ public final class RegistryEventListener {
 		event.registry(RegistryTypes.ITEM_ACTION_TYPE, ($, step) ->
 			step.register(Aerogel.key("custom"), (ItemActionType) (Object) CustomConsumeEffect.TYPE));
 		
-		final var bbmodels = BlockBenchModel.registry();
+		final var entityModels = EntityModel.registry();
+		final var bbmodels = ConvertedBlockBenchModel.registry();
 		final var modeledEntities = ModeledEntity.registry();
 		final var modeledBlocks = ModeledBlock.registry();
 		final var modeledItems = ModeledItem.registry();
 		
 		event.registry(bbmodels, (_, step) -> {
-			this.loadRegistry(bbmodels, step, BlockBenchModel.CODEC, FileExtension.BBMODEL);
-		});
+			this.loadRegistry(bbmodels, step, BlockBenchModel.CODEC, ConvertedBlockBenchModel::new, FileExtension.BBMODEL);
+		}, entityModels);
 		
 		event.registry(modeledEntities, (_, step) -> {
 			// TODO load from configs
@@ -289,14 +304,9 @@ public final class RegistryEventListener {
 		}, bbmodels);
 		
 		event.registry(Model.registry(), (_, step) -> {
-			bbmodels.get().streamEntries().forEach(entry -> {
-				try {
-					final var converted = new ConvertedBlockBenchModel(entry.key(), entry.value(), ItemTransform.DEFAULT);
-					step.register(converted.flattened().getFirst(), converted.flattened().getSecond());
-					converted.parts().forEach(step::register);
-				} catch (final RuntimeException e) {
-					this.logger.catching(e);
-				}
+			bbmodels.get().stream().forEach(model -> {
+				step.register(model.flat().getFirst(), model.flat().getSecond());
+				model.parts().forEach(step::register);
 			});
 			
 			modeledEntities.get().stream().forEach(entity ->
@@ -308,6 +318,11 @@ public final class RegistryEventListener {
 			modeledItems.get().stream().forEach(item ->
 					item.models().forEach(step::register));
 		}, bbmodels, modeledEntities, modeledBlocks, modeledItems);
+		
+		event.registry(RawAnimation.registry(), (_, step) -> {
+			bbmodels.get().stream().forEach(model ->
+					model.animations().forEach(step::register));
+		}, bbmodels);
 		
 		event.registry(RegistryTypes.ENTITY_TYPE, (_, step) -> {
 			modeledEntities.get().streamEntries().forEach(e -> step.register(e.key(), e.value().type()));
@@ -345,8 +360,12 @@ public final class RegistryEventListener {
 		event.registry(ItemDefinition.registry(), (_, step) -> {
 			modeledItems.get().streamEntries().forEach(e -> step.register(e.key(), e.value().definition()));
 			
-			bbmodels.get().streamEntries().forEach(e -> step.register(e.key(), ItemModel.simple(ModelUtil.suffix(e.key(), "/flattened")).asDefinition()));
-			}, modeledItems, RegistryTypes.ITEM_TYPE);
+			bbmodels.get().stream().forEach(model -> {
+				step.register(model.key(), ItemModel.simple(model.flat().getFirst()).asDefinition());
+				model.parts().keySet().forEach(key ->
+						step.register(key, ItemModel.simple(key).asDefinition()));
+			});
+		}, modeledItems, bbmodels, RegistryTypes.ITEM_TYPE);
 	}
 	
 	@Listener
@@ -418,11 +437,13 @@ public final class RegistryEventListener {
 				);
 	}
 	
-	private <T> void loadRegistry(
+	private <T, C> void loadRegistry(
 			final RegistryType<T> registry,
 			final RegisterRegistryValueEvent.RegistryStep<T> step,
-			final Codec<T> codec, final FileExtension extension
+			Codec<C> codec, final BiFunction<ResourceKey, C, T> valueMapper,
+			final FileExtension extension
 	) {
+		codec = ExtraCodecs.catchDecoderException(codec);
 		for (final File namespaceDir : this.assetsToLoad.listFiles()) {
 			final File registryDir = new File(namespaceDir, registry.location().value());
 			if (!registryDir.exists() || !registryDir.isDirectory()) {
@@ -430,20 +451,21 @@ public final class RegistryEventListener {
 			}
 			
 			final String namespace = namespaceDir.getName();
-			this.loadRegistryRecursive(registryDir, namespace, "", step, codec, extension);
+			this.loadRegistryRecursive(registryDir, namespace, "", step, codec, valueMapper, extension);
 		}
 	}
 	
-	private <T> void loadRegistryRecursive(
+	private <T, C> void loadRegistryRecursive(
 			final File dir, final String namespace, final String prefix,
 			final RegisterRegistryValueEvent.RegistryStep<T> step,
-			final Codec<T> codec, final FileExtension extension
+			final Codec<C> codec, final BiFunction<ResourceKey, C, T> valueMapper,
+			final FileExtension extension
 	) {
 		final String ext = "." + extension.name().toLowerCase();
 		for (final File file : dir.listFiles()) {
 			final String fileName = file.getName();
 			if (file.isDirectory()) {
-				this.loadRegistryRecursive(file, namespace, prefix + file.getName() + "/", step, codec, extension);
+				this.loadRegistryRecursive(file, namespace, prefix + file.getName() + "/", step, codec, valueMapper, extension);
 				continue;
 			} else if (!file.isFile() || !fileName.endsWith(ext)) {
 				continue;
@@ -454,7 +476,10 @@ public final class RegistryEventListener {
 				final ResourceKey valueKey = ResourceKey.of(namespace, valueName);
 				final JsonReader reader = new JsonReader(new FileReader(file));
 				final JsonObject json = AerogelPlugin.GSON.fromJson(reader, JsonObject.class);
-				final T value = codec.decode(JsonOps.INSTANCE, json).map(Pair::getFirst).getOrThrow();
+				final T value = codec.decode(JsonOps.INSTANCE, json)
+						.map(Pair::getFirst)
+						.map(codecValue -> valueMapper.apply(valueKey, codecValue))
+						.getOrThrow();
 				step.register(valueKey, value);
 			} catch (final Exception e) {
 				this.logger.catching(new RuntimeException(

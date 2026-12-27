@@ -1,6 +1,6 @@
 package net.hellheim.aerogel.custom.type.entity.model.animation;
 
-import org.spongepowered.api.util.Nameable;
+import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.math.imaginary.Quaterniond;
 import org.spongepowered.math.matrix.Matrix4d;
 import org.spongepowered.math.vector.Vector3d;
@@ -16,10 +16,22 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import com.mojang.serialization.Codec;
+
+import net.hellheim.aerogel.Aerogel;
+import net.hellheim.aerogel.codec.list.RegistryCodecs;
 import net.hellheim.aerogel.custom.type.entity.model.ModelMath;
 import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
 
-public record RawAnimation(String name, int duration, Map<ModelTreeNode, Track> tracks) implements Nameable {
+public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
+	
+	public static DefaultedRegistryType<RawAnimation> registry() {
+		return Aerogel.Registries.ANIMATION;
+	}
+	
+	public static Codec<RawAnimation> registryCodec() {
+		return RegistryCodecs.ANIMATION;
+	}
 	
 	public BakedAnimation bakeCached(final AnimationDetailing detailing) {
 		return this.bakeCached(detailing, Matrix4d.IDENTITY);
@@ -63,7 +75,7 @@ public record RawAnimation(String name, int duration, Map<ModelTreeNode, Track> 
 		final BakedAnimation.Track track = node.track
 				.map(t -> t.bake(this.duration, detailing, parent))
 				.orElse(parent);
-		result.put(node.node.name(), track);
+		result.put(node.node.nameForAnimation(), track);
 		node.children.forEach(child -> this.bakeRecursive(detailing, track, child, result));
 	}
 	

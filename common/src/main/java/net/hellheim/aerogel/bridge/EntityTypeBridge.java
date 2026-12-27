@@ -7,9 +7,10 @@ import org.spongepowered.api.entity.Entity;
 
 import net.hellheim.aerogel.common.util.EntityTypeUtil;
 import net.hellheim.aerogel.custom.behavior.BehaviorCallbackHolderLogic;
+import net.hellheim.aerogel.custom.type.entity.EntityTypeExtension;
 import net.hellheim.aerogel.custom.type.entity.model.type.EntityModel;
 
-public interface EntityTypeBridge {
+public interface EntityTypeBridge extends EntityTypeExtension {
 
     EntityTypeUtil.@Nullable AdditionalData aerogel$bridge$getData();
 

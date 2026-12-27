@@ -14,12 +14,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import net.hellheim.aerogel.Aerogel;
-import net.hellheim.aerogel.codec.list.RegistryCodecs;
 import net.hellheim.aerogel.custom.type.entity.model.ModelTreeNode;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.data.type.StringRepresentable;
-import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.util.Direction;
 import org.spongepowered.math.matrix.Matrix2d;
 import org.spongepowered.math.vector.Vector3d;
@@ -78,14 +75,6 @@ public record BlockBenchModel(
 		this.root = List.copyOf(root);
 	}
 	
-	public static DefaultedRegistryType<BlockBenchModel> registry() {
-		return Aerogel.Registries.BLOCKBENCH_MODEL;
-	}
-	
-	public static Codec<BlockBenchModel> registryCodec() {
-		return RegistryCodecs.BLOCKBENCH_MODEL;
-	}
-	
 	public static DataResult<BlockBenchModel> parse(final JsonElement json) {
 		Objects.requireNonNull(json, "json");
 		return BlockBenchModel.VERSION_CODEC.decode(JsonOps.INSTANCE, json)
@@ -114,6 +103,11 @@ public record BlockBenchModel(
 	}
 	
 	public sealed interface TreeNode extends ModelTreeNode permits Element, Group {
+		
+		@Override
+		default String nameForAnimation() {
+			return this.uniqueIdAsName();
+		}
 	}
 	
 	public record Rotation(Vector3d origin, Vector3d rotation) {
@@ -152,7 +146,6 @@ public record BlockBenchModel(
 			return this.uuid;
 		}
 		
-		@Override
 		public String name() {
 			return this.name;
 		}
