@@ -19,12 +19,8 @@ public final class ModelMath {
 	}
 	
 	public static Matrix4d transform(final Vector3d translation, final Quaterniond rotation, final Vector3d scale, final Vector3d rotationOrigin) {
-		final Matrix4d rotationTranslation = Matrix4d.createTranslation(rotationOrigin);
-		return Matrix4d.createTranslation(translation)
-				.mul(rotationTranslation)
-				.mul(ModelMath.quat2mat(rotation))
-				.mul(rotationTranslation.negate())
-				.mul(Matrix4d.createScaling(scale.toVector4(1)));
+		return ModelMath.transform(translation.add(rotationOrigin), rotation, scale)
+				.mul(Matrix4d.createTranslation(rotationOrigin.negate()));
 	}
 	
 	public static Matrix4d transform(final Vector3d translation, final Quaterniond rotation, final Vector3d scale) {
