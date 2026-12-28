@@ -328,6 +328,11 @@ public record BlockBenchModel(
 		public List<TreeNode> children() {
 			return Collections.unmodifiableList(this.children);
 		}
+		
+		@Override
+		public Vector3d animationOrigin() {
+			return this.rotation.origin.div(16);
+		}
 	}
 	
 	public record Outliner(UUID uuid, List<Outliner> children) {

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.spongepowered.api.data.Keys;
 import org.spongepowered.api.entity.Entity;
 
 import com.google.common.collect.HashMultimap;
@@ -125,6 +126,7 @@ public final class EntityDisplayImpl implements EntityDisplay {
 		
 		@Override
 		public void add(final EntityModel model, final Entity entity) {
+			entity.offer(Keys.TRANSIENT, true);
 			this.entityByModel.put(model, entity);
 		}
 		

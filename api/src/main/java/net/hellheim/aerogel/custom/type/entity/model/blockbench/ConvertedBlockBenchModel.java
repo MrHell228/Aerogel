@@ -93,7 +93,7 @@ public final class ConvertedBlockBenchModel {
 		
 		final double inverseScale = 1.0D / this.scale;
 		final Matrix4d baseEntityTransform = ModelMath.transform(
-				Vector3d.ZERO,
+				new Vector3d(-0.5, 0.5, -0.5),
 				Vector3d.ZERO,
 				new Vector3d(inverseScale, inverseScale, inverseScale));
 		
@@ -130,11 +130,19 @@ public final class ConvertedBlockBenchModel {
 			final int duration = (int) Math.round(animation.length() * Ticks.TICKS_PER_SECOND);
 			final Map<ModelTreeNode, RawAnimation.Track> tracks = new HashMap<>();
 			animation.animators().forEach((uuid, animator) -> {
+				final RawAnimation.TrackChannel
+						translation = extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.POSITION, 1.0D / 16.0D),
+						rotation = extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.ROTATION, 1.0D),
+						scale = extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.SCALE, 1.0D);
+				if (translation.isEmpty() && rotation.isEmpty() && scale.isEmpty()) {
+					return;
+				}
+				
 				final var group = bbmodel.groups().get(uuid);
 				tracks.put(group, new RawAnimation.Track(
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.POSITION),
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.ROTATION),
-						extractChannel(animator, BlockBenchModel.Animation.Animator.Keyframe.Channel.SCALE),
+						translation,
+						rotation,
+						scale,
 						animator.globalRotation(),
 						Optional.of(animator.quaternionInterpolation() ? AnimationDetailing.smooth() : AnimationDetailing.regular())
 				));
@@ -186,15 +194,16 @@ public final class ConvertedBlockBenchModel {
 	
 	private static RawAnimation.TrackChannel extractChannel(
 			final BlockBenchModel.Animation.Animator animator,
-			final BlockBenchModel.Animation.Animator.Keyframe.Channel<BlockBenchModel.Animation.Animator.Keyframe.DataPoint.XYZ> channel
+			final BlockBenchModel.Animation.Animator.Keyframe.Channel<BlockBenchModel.Animation.Animator.Keyframe.DataPoint.XYZ> channel,
+			final double channelFactor
 	) {
 		return new RawAnimation.TrackChannel(animator.keyframes().stream()
 				.filter(keyframe -> keyframe.channel() == channel)
 				.map(keyframe -> new RawAnimation.Keyframe(
 						(int) Math.round(keyframe.time() * Ticks.TICKS_PER_SECOND),
 						convertInterpolation(keyframe.interpolation()),
-						dataPointToVec(keyframe.dataPoints().getFirst()),
-						dataPointToVec(keyframe.dataPoints().getLast())
+						dataPointToVec(keyframe.dataPoints().getFirst()).mul(channelFactor),
+						dataPointToVec(keyframe.dataPoints().getLast()).mul(channelFactor)
 				))
 				.toList());
 	}

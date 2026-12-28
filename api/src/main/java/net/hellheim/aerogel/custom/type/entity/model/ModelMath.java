@@ -18,6 +18,15 @@ public final class ModelMath {
 		return ModelMath.equals(a.cross(b).lengthSquared(), 0);
 	}
 	
+	public static Matrix4d transform(final Vector3d translation, final Quaterniond rotation, final Vector3d scale, final Vector3d rotationOrigin) {
+		final Matrix4d rotationTranslation = Matrix4d.createTranslation(rotationOrigin);
+		return Matrix4d.createTranslation(translation)
+				.mul(rotationTranslation)
+				.mul(ModelMath.quat2mat(rotation))
+				.mul(rotationTranslation.negate())
+				.mul(Matrix4d.createScaling(scale.toVector4(1)));
+	}
+	
 	public static Matrix4d transform(final Vector3d translation, final Quaterniond rotation, final Vector3d scale) {
 		return Matrix4d.createTranslation(translation)
 				.mul(ModelMath.quat2mat(rotation))

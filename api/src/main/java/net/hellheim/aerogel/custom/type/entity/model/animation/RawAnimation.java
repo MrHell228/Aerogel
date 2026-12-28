@@ -63,7 +63,7 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	
 	private static void iterate(final ModelTreeNode node, final Consumer<ModelTreeNode> action) {
 		node.children().forEach(child -> {
-			action.accept(node);
+			action.accept(child);
 			RawAnimation.iterate(child, action);
 		});
 	}
@@ -73,7 +73,7 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 			final TreeNode node, final Map<String, BakedAnimation.Track> result
 	) {
 		final BakedAnimation.Track track = node.track
-				.map(t -> t.bake(this.duration, detailing, parent))
+				.map(t -> t.bake(this.duration, detailing, parent, node.node.animationOrigin()))
 				.orElse(parent);
 		result.put(node.node.nameForAnimation(), track);
 		node.children.forEach(child -> this.bakeRecursive(detailing, track, child, result));
@@ -88,19 +88,19 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	) {
 		
 		public BakedAnimation.Track bake(
-				final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent
+				final int duration, final AnimationDetailing detailing, final BakedAnimation.Track parent, final Vector3d rotationOrigin
 		) {
 			return BakedAnimation.Track.generate(duration, tick -> {
 				final BakedAnimation.Frame parentFrame = parent.frames().get(tick);
 				
-				final PreparedFrame preparedTranslation = this.translation.prepare(tick, duration);
-				final PreparedFrame preparedRotation = this.rotation.prepare(tick, duration);
-				final PreparedFrame preparedScale = this.scale.prepare(tick, duration);
+				final PreparedFrame preparedTranslation = this.translation.prepare(tick, duration, Vector3d.ZERO);
+				final PreparedFrame preparedRotation = this.rotation.prepare(tick, duration, Vector3d.ZERO);
+				final PreparedFrame preparedScale = this.scale.prepare(tick, duration, Vector3d.ONE);
 				
 				final Vector3d translation = preparedTranslation.evaluate(detailing::evaluate, Function.identity());
 				final Quaterniond rotation = preparedRotation.evaluate(detailing::evaluate, ModelMath::rot2quat);
 				final Vector3d scale = preparedScale.evaluate(detailing::evaluate, Function.identity());
-				final Matrix4d selfTransform = ModelMath.transform(translation, rotation, scale);
+				final Matrix4d selfTransform = ModelMath.transform(translation, rotation, scale, rotationOrigin);
 				final Matrix4d totalTransform = parentFrame.self().mul(selfTransform);
 				
 				final int nearestLeft = this.calculate(Math::max, duration,
@@ -154,14 +154,19 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 					.toList();
 		}
 		
-		public PreparedFrame prepare(final int tick, final int maxTick) {
+		public PreparedFrame prepare(final int tick, final int maxTick, final Vector3d fallback) {
+			if (this.isEmpty()) {
+				return PreparedFrame.empty(maxTick, fallback);
+			}
+			
 			final Keyframe a;
 			final Keyframe b;
-			final double t;
-			if (tick < this.first() || tick > this.last()) {
-				a = this.keyframes.getLast();
+			if (tick < this.first()) {
+				a = this.keyframes.getLast().shift(-maxTick);
 				b = this.keyframes.getFirst();
-				t = (double) ((tick < this.first() ? maxTick : 0) + tick - this.last()) / (maxTick - this.last() + this.first());
+			} else if (tick >= this.last()) {
+				a = this.keyframes.getLast();
+				b = this.keyframes.getFirst().shift(maxTick);
 			} else {
 				int left = 0;
 				int right = this.keyframes.size() - 1;
@@ -176,10 +181,14 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 				
 				a = this.keyframes.get(left - 1);
 				b = this.keyframes.get(left);
-				t = (double) (tick - a.tick()) / (b.tick() - a.tick());
 			}
 			
+			final double t = (double) (tick - a.tick()) / (b.tick() - a.tick());
 			return new PreparedFrame(a, b, t, maxTick);
+		}
+		
+		public boolean isEmpty() {
+			return this.keyframes.isEmpty();
 		}
 		
 		public int first() {
@@ -198,10 +207,26 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	 * @param post The value to apply interpolation with the next keyframe's pre
 	 */
 	public record Keyframe(int tick, AnimationInterpolation interpolation, Vector3d pre, Vector3d post) {
-	
+		
+		private static Keyframe empty(final int tick, final Vector3d fallback) {
+			return new Keyframe(tick, AnimationInterpolation.step(), fallback, fallback);
+		}
+		
+		private Keyframe shift(final int tickShift) {
+			return new Keyframe(this.tick + tickShift, this.interpolation, this.pre, this.post);
+		}
 	}
 	
 	public record PreparedFrame(Keyframe a, Keyframe b, double t, int duration) {
+		
+		private static PreparedFrame empty(final int duration, final Vector3d fallback) {
+			return new PreparedFrame(
+					Keyframe.empty(Integer.MIN_VALUE, fallback),
+					Keyframe.empty(Integer.MAX_VALUE, fallback),
+					1.0D,
+					duration
+			);
+		}
 		
 		public boolean isEndpoint() {
 			return this.t == 0.0D || this.t == 1.0D;
