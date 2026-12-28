@@ -92,8 +92,10 @@ public final class ConvertedBlockBenchModel {
 		this.flat = Pair.of(ModelUtil.suffix(this.key, "/flat"), ConvertedBlockBenchModel.convertCubes(allCubes, textures::get, parent, display, this.scale));
 		
 		final double inverseScale = 1.0D / this.scale;
-		final Matrix4d baseEntityTransform = Matrix4d.createScaling(inverseScale, inverseScale, inverseScale, 1)
-				.mul(Matrix4d.createTranslation(-0.5, 0.5, -0.5));
+		final Matrix4d baseEntityTransformBefore = Matrix4d.createScaling(inverseScale, inverseScale, inverseScale, 1)
+				.mul(Matrix4d.createTranslation(0.5, 0.5, 0.5))
+				.mul(ModelMath.rot2mat(new Vector3d(0, 180, 0)));
+		final Matrix4d baseEntityTransformAfter = ModelMath.rot2mat(new Vector3d(0, 180, 0));
 		
 		final Map<ResourceKey, Model> parts = new HashMap<>();
 		final var configuredModelBuilder = CompositeEntityModel.builder();
@@ -101,7 +103,8 @@ public final class ConvertedBlockBenchModel {
 			final ResourceKey modelKey = ModelUtil.suffix(key, "/" + groupId);
 			parts.put(modelKey, ConvertedBlockBenchModel.convertCubes(cubes, textures::get, parent, display, this.scale));
 			configuredModelBuilder.add(EntityModels.DISPLAY.get().configure(DisplayEntityModel.builder()
-							.transform(baseEntityTransform)
+							.transformBefore(baseEntityTransformBefore)
+							.transformAfter(baseEntityTransformAfter)
 							.name(groupId)
 							.entity(loc -> {
 								final var entity = loc.createEntity(EntityTypes.ITEM_DISPLAY.get());
@@ -121,9 +124,9 @@ public final class ConvertedBlockBenchModel {
 		
 		final Map<ResourceKey, RawAnimation> animations = new HashMap<>();
 		bbmodel.animations().forEach(animation -> {
-			if (animation.snapping() != Ticks.TICKS_PER_SECOND) {
-				return;
-			}
+//			if (animation.snapping() != Ticks.TICKS_PER_SECOND) {
+//				return;
+//			}
 			
 			final int duration = (int) Math.round(animation.length() * Ticks.TICKS_PER_SECOND);
 			final Map<ModelTreeNode, RawAnimation.Track> tracks = new HashMap<>();

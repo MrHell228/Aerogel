@@ -21,15 +21,17 @@ import net.hellheim.aerogel.custom.type.entity.model.EntityDisplay;
 public final class DisplayEntityModel implements EntityModel {
 	
 	private final DisplayEntity entity;
-	private final Matrix4d additionalTransform;
+	private final Matrix4d transformBefore;
+	private final Matrix4d transformAfter;
 	
 	private boolean forced;
 	private @Nullable Matrix4d pendingMatrix;
 	private int pendingDuration;
 	
-	private DisplayEntityModel(final DisplayEntity entity, final Matrix4d additionalTransform) {
+	private DisplayEntityModel(final DisplayEntity entity, final Matrix4d transformBefore, final Matrix4d transformAfter) {
 		this.entity = entity;
-		this.additionalTransform = additionalTransform;
+		this.transformBefore = transformBefore;
+		this.transformAfter = transformAfter;
 		this.forced = false;
 		
 		this.entity.offer(Keys.TELEPORT_DURATION, Ticks.single());
@@ -76,7 +78,7 @@ public final class DisplayEntityModel implements EntityModel {
 	}
 	
 	private void offer(final Matrix4d matrix, final int duration) {
-		this.entity.offer(Keys.MATRIX, matrix.mul(this.additionalTransform));
+		this.entity.offer(Keys.MATRIX, this.transformAfter.mul(matrix).mul(this.transformBefore));
 		this.entity.offer(Keys.INTERPOLATION_DURATION, Ticks.of(duration));
 		this.entity.offer(Keys.INTERPOLATION_DELAY, Ticks.zero());
 		//this.entity.offer(Keys.TELEPORT_DURATION, Ticks.of(0));
@@ -87,7 +89,7 @@ public final class DisplayEntityModel implements EntityModel {
 		@Override
 		public DisplayEntityModel load(final EntityDisplay.ModelController controller, final Config config) {
 			final var entity = (DisplayEntity) config.entity.apply(controller.owner().serverLocation());
-			final var model = new DisplayEntityModel(entity, config.initialTransform);
+			final var model = new DisplayEntityModel(entity, config.transformBefore, config.transformAfter);
 			controller.add(model, entity);
 			config.names.forEach(name -> controller.add(model, name));
 			return model;
@@ -98,7 +100,8 @@ public final class DisplayEntityModel implements EntityModel {
 			final EntityArchetype archetype = model.entity.createArchetype();
 			return new Config(
 					loc -> archetype.apply(loc).orElseThrow(),
-					model.additionalTransform,
+					model.transformBefore,
+					model.transformAfter,
 					controller.names(model)
 			);
 		}
@@ -109,18 +112,20 @@ public final class DisplayEntityModel implements EntityModel {
 		}
 	}
 	
-	public record Config(Function<ServerLocation, ? extends Entity> entity, Matrix4d initialTransform, List<String> names) implements  EntityModel.Config {
+	public record Config(Function<ServerLocation, ? extends Entity> entity, Matrix4d transformBefore, Matrix4d transformAfter, List<String> names) implements  EntityModel.Config {
 		
-		public Config(final Function<ServerLocation, ? extends Entity> entity, final Matrix4d initialTransform, final List<String> names) {
+		public Config(final Function<ServerLocation, ? extends Entity> entity, final Matrix4d transformBefore, final Matrix4d transformAfter, final List<String> names) {
 			this.entity = Objects.requireNonNull(entity, "entity");
-			this.initialTransform = Objects.requireNonNull(initialTransform, "initialTransform");
+			this.transformBefore = Objects.requireNonNull(transformBefore, "transformBefore");
+			this.transformAfter = Objects.requireNonNull(transformAfter, "transformAfter");
 			this.names = List.copyOf(names);
 		}
 		
 		public static final class Builder implements org.spongepowered.api.util.Builder<Config, Builder> {
 			
 			private @Nullable Function<ServerLocation, ? extends Entity> entity;
-			private Matrix4d initialTransform;
+			private Matrix4d transformBefore;
+			private Matrix4d transformAfter;
 			private final List<String> names = new ArrayList<>();
 			
 			public Builder() {
@@ -132,8 +137,13 @@ public final class DisplayEntityModel implements EntityModel {
 				return this;
 			}
 			
-			public Builder transform(final Matrix4d matrix) {
-				this.initialTransform = Objects.requireNonNull(matrix, "matrix");
+			public Builder transformBefore(final Matrix4d transformBefore) {
+				this.transformBefore = Objects.requireNonNull(transformBefore, "transformBefore");
+				return this;
+			}
+			
+			public Builder transformAfter(final Matrix4d transformAfter) {
+				this.transformAfter = Objects.requireNonNull(transformAfter, "transformAfter");
 				return this;
 			}
 			
@@ -145,7 +155,8 @@ public final class DisplayEntityModel implements EntityModel {
 			@Override
 			public Builder reset() {
 				this.entity = null;
-				this.initialTransform = Matrix4d.IDENTITY;
+				this.transformBefore = Matrix4d.IDENTITY;
+				this.transformAfter = Matrix4d.IDENTITY;
 				this.names.clear();
 				return this;
 			}
@@ -155,7 +166,7 @@ public final class DisplayEntityModel implements EntityModel {
 				if (this.entity == null) {
 					throw new IllegalStateException("entity must be set");
 				}
-				return new Config(this.entity, this.initialTransform, this.names);
+				return new Config(this.entity, this.transformBefore, this.transformAfter, this.names);
 			}
 		}
 	}
