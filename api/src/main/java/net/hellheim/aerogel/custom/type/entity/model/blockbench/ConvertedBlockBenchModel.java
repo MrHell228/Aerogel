@@ -92,10 +92,10 @@ public final class ConvertedBlockBenchModel {
 		this.flat = Pair.of(ModelUtil.suffix(this.key, "/flat"), ConvertedBlockBenchModel.convertCubes(allCubes, textures::get, parent, display, this.scale));
 		
 		final double inverseScale = 1.0D / this.scale;
-		final Matrix4d baseEntityTransform = ModelMath.transform(
-				new Vector3d(-0.5, 0.5, -0.5),
-				Vector3d.ZERO,
-				new Vector3d(inverseScale, inverseScale, inverseScale));
+		// Undo the item renderer's half turn and centering before restoring the model scale.
+		final Matrix4d baseEntityTransform = Matrix4d.createScaling(inverseScale, inverseScale, inverseScale, 1)
+				.mul(Matrix4d.createTranslation(0.5, 0.5, 0.5))
+				.mul(ModelMath.rot2mat(new Vector3d(0, 180, 0)));
 		
 		final Map<ResourceKey, Model> parts = new HashMap<>();
 		final var configuredModelBuilder = CompositeEntityModel.builder();
@@ -284,14 +284,14 @@ public final class ConvertedBlockBenchModel {
 	) {
 		final double inflate = cube.inflate();
 		
-		final Matrix4d selfTransform = ModelMath.rot2mat(cube.rotation().origin().mul(scale), cube.rotation().rotation());
+		final Matrix4d selfTransform = ModelMath.rot2mat(cube.rotation().origin(), cube.rotation().rotation());
 		final Matrix4d finalTransform = additionalTransform.mul(selfTransform);
 		final BlockBenchModel.Rotation finalRotation = ModelMath.mat2rot(finalTransform);
 		
 		final ModelPart.Builder builder = ModelPart.builder()
 				.from(cube.from().sub(inflate, inflate, inflate).mul(scale))
 				.to(cube.to().add(inflate, inflate, inflate).mul(scale))
-				.rotation(ModelPartRotation.of(finalRotation.origin(), finalRotation.rotation(), false));
+				.rotation(ModelPartRotation.of(finalRotation.origin().mul(scale), finalRotation.rotation(), false));
 		
 		cube.faces().forEach((dir, face) -> {
 			final ResolvedTexture texture = textureMapper.apply(face.texture());

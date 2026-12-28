@@ -57,7 +57,7 @@ public record RawAnimation(int duration, Map<ModelTreeNode, Track> tracks) {
 	
 	private TreeNode resolve(final ModelTreeNode node) {
 		final List<TreeNode> children = new ArrayList<>();
-		RawAnimation.iterate(node, child -> children.add(this.resolve(child)));
+		node.children().forEach(child -> children.add(this.resolve(child)));
 		return new TreeNode(node, Optional.ofNullable(this.tracks.get(node)), children);
 	}
 	
