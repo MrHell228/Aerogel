@@ -92,10 +92,8 @@ public final class ConvertedBlockBenchModel {
 		this.flat = Pair.of(ModelUtil.suffix(this.key, "/flat"), ConvertedBlockBenchModel.convertCubes(allCubes, textures::get, parent, display, this.scale));
 		
 		final double inverseScale = 1.0D / this.scale;
-		// Undo the item renderer's half turn and centering before restoring the model scale.
 		final Matrix4d baseEntityTransform = Matrix4d.createScaling(inverseScale, inverseScale, inverseScale, 1)
-				.mul(Matrix4d.createTranslation(0.5, 0.5, 0.5))
-				.mul(ModelMath.rot2mat(new Vector3d(0, 180, 0)));
+				.mul(Matrix4d.createTranslation(-0.5, 0.5, -0.5));
 		
 		final Map<ResourceKey, Model> parts = new HashMap<>();
 		final var configuredModelBuilder = CompositeEntityModel.builder();
